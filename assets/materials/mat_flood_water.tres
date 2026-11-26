@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/stylized_flood_water.gdshader" id="1_shader"]
+
+[resource]
+render_priority = -1
+shader = ExtResource("1_shader")
+shader_parameter/shallow_color = Color(0.04, 0.1, 0.095, 0.74)
+shader_parameter/deep_color = Color(0.008, 0.032, 0.036, 0.9)
+shader_parameter/foam_color = Color(0.24, 0.3, 0.28, 0.48)
+shader_parameter/wave_speed = 1.25
+shader_parameter/wave_height = 0.015
+shader_parameter/foam_distance = 0.14

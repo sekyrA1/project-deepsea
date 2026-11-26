@@ -1,0 +1,125 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/modular_route_chunk_3d.gd" id="1_chunk"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_capsule.tscn" id="2_capsule"]
+[ext_resource type="Script" path="res://addons/sonar_radar_3d/sonar_beacon_3d.gd" id="3_beacon"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_scrap_pearl.tscn" id="4_pearl"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_sonar_radar.tscn" id="5_radar"]
+[ext_resource type="Material" path="res://assets/materials/mat_abyss_seabed.tres" id="6_seabed"]
+[ext_resource type="Material" path="res://assets/materials/mat_abyss_rock.tres" id="7_rock"]
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/diegetic_onboarding_board_3d.gd" id="8_board"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(64, 2, 92)
+
+[sub_resource type="StandardMaterial3D" id="Mat_seabed"]
+albedo_color = Color(0.08, 0.13, 0.16, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = ExtResource("6_seabed")
+size = Vector3(64, 2, 92)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall"]
+size = Vector3(6, 36, 92)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rock"]
+albedo_color = Color(0.08, 0.1, 0.1, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = ExtResource("7_rock")
+size = Vector3(6, 36, 92)
+
+[sub_resource type="BoxShape3D" id="BoxShape_barrier"]
+size = Vector3(44, 28, 2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_barrier"]
+transparency = 1
+albedo_color = Color(0.55, 0.24, 0.12, 0.22)
+emission_enabled = true
+emission = Color(0.62, 0.24, 0.08, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_barrier"]
+material = SubResource("Mat_barrier")
+size = Vector3(44, 28, 0.6)
+
+[node name="ChunkBunkerStart" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_id = &"bunker_start"
+chunk_length = 90.0
+
+[node name="Geometry" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="SeabedCol" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14, -45)
+shape = SubResource("BoxShape_floor")
+
+[node name="SeabedMesh" type="MeshInstance3D" parent="Geometry/SeabedCol"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WallLeft" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 2, -45)
+shape = SubResource("BoxShape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallLeft"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="WallRight" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2, -45)
+shape = SubResource("BoxShape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallRight"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="StationCapsule" parent="." instance=ExtResource("2_capsule")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, -0.5, -3.5)
+
+[node name="DepartureBarrier" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -82)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="DepartureBarrier"]
+shape = SubResource("BoxShape_barrier")
+
+[node name="Mesh" type="MeshInstance3D" parent="DepartureBarrier"]
+mesh = SubResource("BoxMesh_barrier")
+
+[node name="BarrierLabel3D" type="Label3D" parent="DepartureBarrier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.5)
+pixel_size = 0.015
+modulate = Color(0.92, 0.58, 0.3, 1)
+text = "SAÍDA BLOQUEADA
+FALE COM O NPC NA DOCA DA ESTAÇÃO"
+font_size = 44
+outline_size = 8
+
+[node name="BunkerBeacon" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.5, -3.5)
+script = ExtResource("3_beacon")
+category = 3
+label = "Cápsula da Estação"
+
+[node name="StarterScrapPearl" parent="." instance=ExtResource("4_pearl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.0, 0.5, -5.0)
+
+[node name="StarterSonarRadar" parent="." instance=ExtResource("5_radar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 0.25, -2.5)
+
+[node name="OnboardingBoardDock01" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.52, 1.62, -3.3)
+script = ExtResource("8_board")
+board_id = &"dock_contract"
+board_size = Vector2(1.75, 1.06)
+
+[node name="OnboardingBoardAirlock02" type="Node3D" parent="."]
+transform = Transform3D(-0.788011, 0, 0.615661, 0, 1, 0, -0.615661, 0, -0.788011, 5.15, 0.35, -0.55)
+script = ExtResource("8_board")
+board_id = &"airlock_eva"
+board_size = Vector2(1.75, 1.06)
+include_support_pylon = true
+pylon_height = 12.8

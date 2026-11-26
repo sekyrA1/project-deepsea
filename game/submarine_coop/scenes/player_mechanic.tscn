@@ -1,0 +1,217 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://addons/modular_character_fp/modular_fp_character.gd" id="1_char"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/ray_interactor_3d.gd" id="2_ray"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/physics_hand_holder_3d.gd" id="3_hand"]
+[ext_resource type="Script" path="res://addons/modular_character_fp/camera_procedural_juice_3d.gd" id="4_juice"]
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/player_fp_controller.gd" id="5_ctrl"]
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/submarine_hud.gd" id="6_hud"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_grid_builder_3d.gd" id="7_builder"]
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/character_ik_animator_3d.gd" id="8_ik"]
+[ext_resource type="Material" path="res://assets/materials/mat_cartoon_post_process.tres" id="9_pp"]
+[ext_resource type="Script" path="res://addons/coop_enet_session/proximity_voice_chat_3d.gd" id="10_voice"]
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/player_vitals_3d.gd" id="11_vitals"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="12_inter"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.26
+height = 1.48
+
+[sub_resource type="QuadMesh" id="QuadMesh_pp"]
+size = Vector2(2, 2)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_revive"]
+radius = 0.55
+height = 1.6
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_player"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("HeadPivot:rotation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath("HeadPivot/Camera3D/Flashlight:visible")
+properties/3/spawn = true
+properties/3/replication_mode = 2
+properties/4/path = NodePath("MainCharacterRig:sync_locomotion_state")
+properties/4/spawn = true
+properties/4/replication_mode = 2
+properties/5/path = NodePath("MainCharacterRig:sync_local_velocity")
+properties/5/spawn = true
+properties/5/replication_mode = 1
+properties/6/path = NodePath("MainCharacterRig:sync_look_pitch")
+properties/6/spawn = true
+properties/6/replication_mode = 1
+properties/7/path = NodePath("MainCharacterRig:sync_right_target_pos")
+properties/7/spawn = true
+properties/7/replication_mode = 1
+properties/8/path = NodePath("MainCharacterRig:sync_right_target_rot")
+properties/8/spawn = true
+properties/8/replication_mode = 1
+properties/9/path = NodePath("MainCharacterRig:sync_left_target_pos")
+properties/9/spawn = true
+properties/9/replication_mode = 1
+properties/10/path = NodePath("MainCharacterRig:sync_left_target_rot")
+properties/10/spawn = true
+properties/10/replication_mode = 1
+properties/11/path = NodePath("MainCharacterRig:sync_right_grip")
+properties/11/spawn = true
+properties/11/replication_mode = 2
+properties/12/path = NodePath("MainCharacterRig:sync_left_grip")
+properties/12/spawn = true
+properties/12/replication_mode = 2
+properties/13/path = NodePath("MainCharacterRig:sync_right_ik_influence")
+properties/13/spawn = true
+properties/13/replication_mode = 2
+properties/14/path = NodePath("MainCharacterRig:sync_left_ik_influence")
+properties/14/spawn = true
+properties/14/replication_mode = 2
+properties/15/path = NodePath("MainCharacterRig:sync_action_seq")
+properties/15/spawn = true
+properties/15/replication_mode = 2
+properties/16/path = NodePath("MainCharacterRig:sync_action_type")
+properties/16/spawn = true
+properties/16/replication_mode = 2
+properties/17/path = NodePath("MainCharacterRig:sync_voice_level")
+properties/17/spawn = true
+properties/17/replication_mode = 1
+
+[node name="PlayerMechanic" type="CharacterBody3D" node_paths=PackedStringArray("head_pivot", "camera_juice", "hand_holder", "vitals")]
+collision_layer = 4
+collision_mask = 7
+platform_on_leave = 0
+script = ExtResource("1_char")
+head_pivot = NodePath("HeadPivot")
+camera_juice = NodePath("CameraProceduralJuice3D")
+hand_holder = NodePath("HeadPivot/Camera3D/HandSlot")
+vitals = NodePath("PlayerVitals3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="MainCharacterRig" type="Node3D" parent="." node_paths=PackedStringArray("character", "head_pivot", "head_camera", "ray_interactor", "hand_holder", "fp_controller")]
+script = ExtResource("8_ik")
+character = NodePath("..")
+head_pivot = NodePath("../HeadPivot")
+head_camera = NodePath("../HeadPivot/Camera3D")
+ray_interactor = NodePath("../HeadPivot/Camera3D/RayInteractor3D")
+hand_holder = NodePath("../HeadPivot/Camera3D/HandSlot")
+fp_controller = NodePath("../PlayerFPController")
+model_scale = 1.56
+
+[node name="HeadPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.11)
+
+[node name="ProximityVoiceChat" type="Node3D" parent="HeadPivot" node_paths=PackedStringArray("character")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, -0.05)
+script = ExtResource("10_voice")
+character = NodePath("../..")
+
+[node name="Camera3D" type="Camera3D" parent="HeadPivot"]
+cull_mask = 1048573
+near = 0.04
+far = 300.0
+
+[node name="PostProcessCartoon" type="MeshInstance3D" parent="HeadPivot/Camera3D"]
+extra_cull_margin = 16384.0
+cast_shadow = 0
+material_override = ExtResource("9_pp")
+mesh = SubResource("QuadMesh_pp")
+
+[node name="Flashlight" type="SpotLight3D" parent="HeadPivot/Camera3D"]
+visible = false
+light_color = Color(0.98, 0.91, 0.72, 1)
+light_energy = 12.0
+light_volumetric_fog_energy = 1.2
+shadow_enabled = true
+spot_range = 38.0
+spot_angle = 28.0
+
+[node name="RayInteractor3D" type="RayCast3D" parent="HeadPivot/Camera3D" node_paths=PackedStringArray("owner_body", "hand_holder")]
+target_position = Vector3(0, 0, -2.6)
+collision_mask = 27
+script = ExtResource("2_ray")
+owner_body = NodePath("../../..")
+hand_holder = NodePath("../HandSlot")
+
+[node name="HandSlot" type="Marker3D" parent="HeadPivot/Camera3D" node_paths=PackedStringArray("holder_body")]
+position = Vector3(0.24, -0.18, -0.32)
+rotation = Vector3(0.244346, 0.174533, 0)
+script = ExtResource("3_hand")
+holder_body = NodePath("../../..")
+
+[node name="CameraProceduralJuice3D" type="Node" parent="." node_paths=PackedStringArray("target_camera")]
+script = ExtResource("4_juice")
+target_camera = NodePath("../HeadPivot/Camera3D")
+headbob_amplitude = 0.0
+
+[node name="CraftGridBuilder3D" type="Node" parent="." node_paths=PackedStringArray("head_camera", "hand_holder")]
+script = ExtResource("7_builder")
+head_camera = NodePath("../HeadPivot/Camera3D")
+hand_holder = NodePath("../HeadPivot/Camera3D/HandSlot")
+
+[node name="PlayerFPController" type="Node" parent="." node_paths=PackedStringArray("character", "ray_interactor", "flashlight", "head_camera", "hud_layer", "network_sync", "grid_builder", "character_ik", "voice_chat")]
+script = ExtResource("5_ctrl")
+character = NodePath("..")
+ray_interactor = NodePath("../HeadPivot/Camera3D/RayInteractor3D")
+flashlight = NodePath("../HeadPivot/Camera3D/Flashlight")
+head_camera = NodePath("../HeadPivot/Camera3D")
+hud_layer = NodePath("../SubmarineHUD")
+network_sync = NodePath("../NetworkSync")
+grid_builder = NodePath("../CraftGridBuilder3D")
+character_ik = NodePath("../MainCharacterRig")
+voice_chat = NodePath("../HeadPivot/ProximityVoiceChat")
+
+[node name="NetworkSync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_player")
+
+[node name="SubmarineHUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("character", "ray_interactor", "fp_controller", "grid_builder", "voice_chat")]
+visible = false
+script = ExtResource("6_hud")
+character = NodePath("..")
+ray_interactor = NodePath("../HeadPivot/Camera3D/RayInteractor3D")
+fp_controller = NodePath("../PlayerFPController")
+grid_builder = NodePath("../CraftGridBuilder3D")
+voice_chat = NodePath("../HeadPivot/ProximityVoiceChat")
+
+[node name="HotbarContainer" type="HBoxContainer" parent="SubmarineHUD"]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -225.0
+offset_top = -84.0
+offset_right = 225.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ReviveInteractable" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitorable = false
+script = ExtResource("12_inter")
+is_enabled = false
+action_prompt = "[E] Reanimar Mecânico"
+
+[node name="Shape" type="CollisionShape3D" parent="ReviveInteractable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_revive")
+disabled = true
+
+[node name="PlayerVitals3D" type="Node" parent="." node_paths=PackedStringArray("character", "revive_interactable", "ray_interactor", "head_camera", "camera_juice")]
+script = ExtResource("11_vitals")
+character = NodePath("..")
+revive_interactable = NodePath("../ReviveInteractable")
+ray_interactor = NodePath("../HeadPivot/Camera3D/RayInteractor3D")
+head_camera = NodePath("../HeadPivot/Camera3D")
+camera_juice = NodePath("../CameraProceduralJuice3D")

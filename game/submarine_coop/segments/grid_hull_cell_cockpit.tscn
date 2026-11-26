@@ -1,0 +1,115 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://game/submarine_coop/segments/grid_hull_cell_basic.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_helm_console.tscn" id="3_helm"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_lantern_housing"]
+albedo_color = Color(0.14, 0.16, 0.17, 1)
+metallic = 0.72
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="Mat_lantern_brass"]
+albedo_color = Color(0.45, 0.34, 0.2, 1)
+metallic = 0.8
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Mat_lantern_lens"]
+albedo_color = Color(1, 0.94, 0.78, 1)
+emission_enabled = true
+emission = Color(1, 0.88, 0.64, 1)
+emission_energy_multiplier = 3.2
+
+[sub_resource type="BoxMesh" id="Mesh_lantern_bracket"]
+size = Vector3(0.14, 0.12, 0.22)
+
+[sub_resource type="CylinderMesh" id="Mesh_lantern_body"]
+top_radius = 0.14
+bottom_radius = 0.17
+height = 0.28
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Mesh_lantern_lens"]
+top_radius = 0.135
+bottom_radius = 0.135
+height = 0.04
+radial_segments = 12
+
+[node name="GridHullCellCockpit" instance=ExtResource("1_base")]
+cell_id = &"bow_cockpit"
+
+[node name="FacePosX" parent="." index="0"]
+is_window = true
+window_border_width = 0.16
+window_bottom_ratio = 0.45
+
+[node name="FaceNegX" parent="." index="1"]
+is_window = true
+window_border_width = 0.16
+window_bottom_ratio = 0.45
+
+[node name="FaceNegZ" parent="." index="5"]
+is_window = true
+window_border_width = 0.16
+window_bottom_ratio = 0.45
+
+[node name="SocketFloorCenter" parent="." index="13"]
+optional_occupant_scene = ExtResource("3_helm")
+
+[node name="BowLanternPort" type="Node3D" parent="." index="14"]
+transform = Transform3D(0.996195, 0.006076, 0.086944, 0, 0.997564, -0.069756, -0.087156, 0.069491, 0.993768, -0.68, 2.15, -1.14)
+
+[node name="Bracket" type="MeshInstance3D" parent="BowLanternPort"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.12)
+material_override = SubResource("Mat_lantern_brass")
+mesh = SubResource("Mesh_lantern_bracket")
+
+[node name="Housing" type="MeshInstance3D" parent="BowLanternPort"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
+material_override = SubResource("Mat_lantern_housing")
+mesh = SubResource("Mesh_lantern_body")
+
+[node name="Lens" type="MeshInstance3D" parent="BowLanternPort"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.145)
+material_override = SubResource("Mat_lantern_lens")
+mesh = SubResource("Mesh_lantern_lens")
+
+[node name="SpotLight" type="SpotLight3D" parent="BowLanternPort"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.18)
+light_color = Color(0.98, 0.90, 0.72, 1)
+light_energy = 32.0
+light_volumetric_fog_energy = 1.65
+shadow_enabled = true
+spot_range = 75.0
+spot_attenuation = 1.2
+spot_angle = 36.0
+
+[node name="BowLanternStarboard" type="Node3D" parent="." index="15"]
+transform = Transform3D(0.996195, -0.006076, -0.086944, 0, 0.997564, -0.069756, 0.087156, 0.069491, 0.993768, 0.68, 2.15, -1.14)
+
+[node name="Bracket" type="MeshInstance3D" parent="BowLanternStarboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.12)
+material_override = SubResource("Mat_lantern_brass")
+mesh = SubResource("Mesh_lantern_bracket")
+
+[node name="Housing" type="MeshInstance3D" parent="BowLanternStarboard"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
+material_override = SubResource("Mat_lantern_housing")
+mesh = SubResource("Mesh_lantern_body")
+
+[node name="Lens" type="MeshInstance3D" parent="BowLanternStarboard"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.145)
+material_override = SubResource("Mat_lantern_lens")
+mesh = SubResource("Mesh_lantern_lens")
+
+[node name="SpotLight" type="SpotLight3D" parent="BowLanternStarboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.18)
+light_color = Color(0.98, 0.90, 0.72, 1)
+light_energy = 32.0
+light_volumetric_fog_energy = 1.65
+shadow_enabled = false
+spot_range = 75.0
+spot_attenuation = 1.2
+spot_angle = 36.0
+
+[connection signal="state_changed" from="ElectricityListener" to="BowLanternPort/SpotLight" method="set_visible"]
+[connection signal="state_changed" from="ElectricityListener" to="BowLanternStarboard/SpotLight" method="set_visible"]

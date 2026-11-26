@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="1_4ev2c"]
+[ext_resource type="ArrayMesh" path="res://game/submarine_coop/segments/hull_joints/meshes/mesh_concave_edge.res" id="2_sqxj4"]
+
+[node name="HullJointConcaveEdge" type="Node3D" unique_id=1378751696]
+
+[node name="JointMesh" type="MeshInstance3D" parent="." unique_id=843317085]
+material_override = ExtResource("1_4ev2c")
+mesh = ExtResource("2_sqxj4")

@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://addons/modular_weapons_3d/weapon_projectile_3d.gd" id="1_proj"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="2_snd"]
+
+[sub_resource type="CapsuleShape3D" id="CapsShape_carrot"]
+radius = 0.055
+height = 0.34
+
+[sub_resource type="StandardMaterial3D" id="Mat_carrot_orange"]
+albedo_color = Color(0.98, 0.45, 0.08, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_carrot_leaves"]
+albedo_color = Color(0.18, 0.72, 0.22, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylMesh_carrot_body"]
+top_radius = 0.015
+bottom_radius = 0.055
+height = 0.28
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_leaf"]
+size = Vector3(0.06, 0.018, 0.1)
+
+[node name="ProjCarrotTorpedo" type="RigidBody3D" node_paths=PackedStringArray("impact_sound")]
+collision_layer = 0
+collision_mask = 15
+mass = 0.65
+script = ExtResource("1_proj")
+lifetime_sec = 5.0
+post_hit_linger_sec = 6.0
+stick_on_impact = true
+impact_sound = NodePath("ImpactSound")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
+shape = SubResource("CapsShape_carrot")
+
+[node name="CarrotBody" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.02)
+material_override = SubResource("Mat_carrot_orange")
+mesh = SubResource("CylMesh_carrot_body")
+
+[node name="LeafFinA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 0.02, 0.015, 0.145)
+material_override = SubResource("Mat_carrot_leaves")
+mesh = SubResource("BoxMesh_leaf")
+
+[node name="LeafFinB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -0.02, -0.015, 0.145)
+material_override = SubResource("Mat_carrot_leaves")
+mesh = SubResource("BoxMesh_leaf")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("2_snd")
+preset_id = &"plunger_pop"
+base_volume_db = 0.0
+max_distance = 24.0

@@ -1,0 +1,125 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/harvestable_loot_node_3d.gd" id="1_harvest"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="2_inter"]
+[ext_resource type="Script" path="res://addons/sonar_radar_3d/sonar_beacon_3d.gd" id="3_beacon"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_abyssal_crystal.tscn" id="5_crystal"]
+
+[sub_resource type="CylinderShape3D" id="CylShape_rock"]
+height = 0.9
+radius = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_mineral_rock"]
+albedo_color = Color(0.14, 0.18, 0.22, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_vein_glow"]
+albedo_color = Color(0.22, 0.9, 1, 1)
+metallic = 0.28
+roughness = 0.14
+emission_enabled = true
+emission = Color(0.14, 0.78, 0.96, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="CylinderMesh" id="Mesh_rock_base"]
+material = SubResource("Mat_mineral_rock")
+top_radius = 0.56
+bottom_radius = 0.78
+height = 0.72
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="Mesh_cluster_main"]
+material = SubResource("Mat_vein_glow")
+top_radius = 0.04
+bottom_radius = 0.2
+height = 0.95
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_cluster_side"]
+material = SubResource("Mat_vein_glow")
+top_radius = 0.03
+bottom_radius = 0.14
+height = 0.68
+radial_segments = 6
+
+[sub_resource type="BoxMesh" id="Mesh_scar"]
+material = SubResource("Mat_mineral_rock")
+size = Vector3(0.55, 0.18, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape_inter"]
+size = Vector3(1.6, 1.8, 1.6)
+
+[node name="NodeHarvestableCrystal" type="StaticBody3D" node_paths=PackedStringArray("interactable", "intact_visuals", "depleted_visuals", "beacon", "harvest_sound")]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_harvest")
+interactable = NodePath("Interactable3D")
+intact_visuals = NodePath("IntactVisuals")
+depleted_visuals = NodePath("DepletedVisuals")
+beacon = NodePath("SonarBeacon3D")
+harvest_sound = NodePath("HarvestSound")
+loot_scene = ExtResource("5_crystal")
+min_drops = 1
+max_drops = 2
+harvest_hold_duration = 1.1
+harvest_prompt = "Extrair Cristal Abissal (Chave Inglesa)"
+
+[node name="RockCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("CylShape_rock")
+
+[node name="RockBaseMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+mesh = SubResource("Mesh_rock_base")
+
+[node name="IntactVisuals" type="Node3D" parent="."]
+
+[node name="CrystalMain" type="MeshInstance3D" parent="IntactVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("Mesh_cluster_main")
+
+[node name="CrystalLeft" type="MeshInstance3D" parent="IntactVisuals"]
+transform = Transform3D(0.92, -0.38, 0, 0.38, 0.92, 0, 0, 0, 1, -0.26, 0.74, 0.1)
+mesh = SubResource("Mesh_cluster_side")
+
+[node name="CrystalRight" type="MeshInstance3D" parent="IntactVisuals"]
+transform = Transform3D(0.92, 0.38, 0, -0.38, 0.92, 0, 0, 0, 1, 0.24, 0.72, -0.14)
+mesh = SubResource("Mesh_cluster_side")
+
+[node name="VeinLight" type="OmniLight3D" parent="IntactVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+light_color = Color(0.25, 0.9, 1, 1)
+light_energy = 2.6
+omni_range = 8.0
+
+[node name="DepletedVisuals" type="Node3D" parent="."]
+visible = false
+
+[node name="ExtractedScar" type="MeshInstance3D" parent="DepletedVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+mesh = SubResource("Mesh_scar")
+
+[node name="Interactable3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_inter")
+action_prompt = "Extrair Cristal Abissal (Chave Inglesa)"
+hold_duration = 1.1
+accepted_item_tags = Array[StringName]([&"tool_wrench", &"tool_mechanical", &"weapon_harpoon"])
+
+[node name="Shape" type="CollisionShape3D" parent="Interactable3D"]
+shape = SubResource("BoxShape_inter")
+
+[node name="SonarBeacon3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+script = ExtResource("3_beacon")
+category = 1
+label = "Veio de Cristal (Ferramenta)"
+
+[node name="HarvestSound" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("4_snd")
+preset_id = &"metal_clank"
+base_volume_db = 1.5
+max_distance = 24.0

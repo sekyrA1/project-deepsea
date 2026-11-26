@@ -1,0 +1,92 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_periscope_3d.gd" id="1_periscope"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="2_inter"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="3_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="4_rib"]
+
+[sub_resource type="CylinderMesh" id="CylMesh_tube"]
+top_radius = 0.065
+bottom_radius = 0.072
+height = 5.6
+
+[sub_resource type="CylinderMesh" id="CylMesh_collar"]
+top_radius = 0.12
+bottom_radius = 0.14
+height = 0.24
+
+[sub_resource type="BoxMesh" id="BoxMesh_eyepiece"]
+size = Vector3(0.16, 0.12, 0.28)
+
+[sub_resource type="CylinderMesh" id="CylMesh_handle"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.18
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+size = Vector3(0.22, 0.22, 0.36)
+
+[sub_resource type="CylinderShape3D" id="CylShape_inter"]
+radius = 0.34
+height = 1.8
+
+[node name="StationPeriscope" type="Node3D" node_paths=PackedStringArray("interactable", "periscope_camera", "head_yaw_pivot", "head_pitch_pivot", "eyepiece_pivot")]
+script = ExtResource("1_periscope")
+interactable = NodePath("PeriscopeInteractable")
+periscope_camera = NodePath("MastHeadYaw/MastHeadPitch/PeriscopeCamera")
+head_yaw_pivot = NodePath("MastHeadYaw")
+head_pitch_pivot = NodePath("MastHeadYaw/MastHeadPitch")
+eyepiece_pivot = NodePath("EyepiecePivot")
+
+[node name="BaseCollar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = ExtResource("4_rib")
+mesh = SubResource("CylMesh_collar")
+
+[node name="PeriscopeColumn" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+material_override = ExtResource("3_hull")
+mesh = SubResource("CylMesh_tube")
+
+[node name="EyepiecePivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0)
+
+[node name="EyepieceBody" type="MeshInstance3D" parent="EyepiecePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+material_override = ExtResource("4_rib")
+mesh = SubResource("BoxMesh_eyepiece")
+
+[node name="HandleLeft" type="MeshInstance3D" parent="EyepiecePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, -0.06, 0.16)
+material_override = ExtResource("3_hull")
+mesh = SubResource("CylMesh_handle")
+
+[node name="HandleRight" type="MeshInstance3D" parent="EyepiecePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, -0.06, 0.16)
+material_override = ExtResource("3_hull")
+mesh = SubResource("CylMesh_handle")
+
+[node name="MastHeadYaw" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
+
+[node name="HeadHousing" type="MeshInstance3D" parent="MastHeadYaw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.06)
+material_override = ExtResource("3_hull")
+mesh = SubResource("BoxMesh_head")
+
+[node name="MastHeadPitch" type="Node3D" parent="MastHeadYaw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.26)
+
+[node name="PeriscopeCamera" type="Camera3D" parent="MastHeadYaw/MastHeadPitch"]
+fov = 55.0
+far = 450.0
+
+[node name="PeriscopeInteractable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_inter")
+action_prompt = "Usar Periscópio 360°"
+
+[node name="InteractShape" type="CollisionShape3D" parent="PeriscopeInteractable"]
+shape = SubResource("CylShape_inter")

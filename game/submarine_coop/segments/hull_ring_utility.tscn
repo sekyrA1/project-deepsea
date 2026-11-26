@@ -1,0 +1,104 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_segment_3d.gd" id="1_seg"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_threshold_listener.gd" id="2_thresh"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_socket_3d.gd" id="3_sock"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_tool_rack.tscn" id="4_rack"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/module_fusebox.tscn" id="5_fuse"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="6_mat_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="7_mat_rib"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(3.4, 0.5, 2.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall"]
+size = Vector3(0.5, 3.0, 2.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(3.4, 0.5, 2.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(0.5, 3.0, 2.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rib"]
+size = Vector3(2.6, 0.12, 0.18)
+
+[node name="HullRingUtility" type="Node3D" node_paths=PackedStringArray("hull_colliders_body")]
+script = ExtResource("1_seg")
+segment_id = &"ring_utility"
+segment_length = 2.0
+interior_bounds_size = Vector3(2.35, 2.35, 2.0)
+interior_bounds_offset = Vector3(0, 1.22, 0)
+hull_colliders_body = NodePath("HullColliders")
+
+[node name="HullColliders" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="ColFloor" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="ColCeiling" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="ColWallLeft" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+shape = SubResource("BoxShape_wall")
+
+[node name="ColWallRight" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, 0)
+shape = SubResource("BoxShape_wall")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WallLeftMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_wall")
+
+[node name="WallRightMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_wall")
+
+[node name="SeamRibRear" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0.91)
+material_override = ExtResource("7_mat_rib")
+mesh = SubResource("BoxMesh_rib")
+
+[node name="UtilityLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+light_color = Color(1, 0.85, 0.65, 1)
+light_energy = 2.0
+omni_range = 6.0
+
+[node name="ElectricityListener" type="Node" parent="."]
+script = ExtResource("2_thresh")
+target_resource_id = &"electricity"
+threshold_ratio = 0.1
+
+[node name="SocketWallLeft" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
+script = ExtResource("3_sock")
+socket_type = &"wall_module"
+optional_occupant_scene = ExtResource("4_rack")
+
+[node name="SocketWallRight" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 1.2, 0, 0)
+script = ExtResource("3_sock")
+socket_type = &"wall_module"
+optional_occupant_scene = ExtResource("5_fuse")
+
+[connection signal="state_changed" from="ElectricityListener" to="UtilityLight" method="set_visible"]

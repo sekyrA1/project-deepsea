@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/stylized_abyss_rock.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/rock_base_color = Color(0.09, 0.105, 0.1, 1)
+shader_parameter/rock_strata_color = Color(0.045, 0.055, 0.055, 1)
+shader_parameter/bio_moss_color = Color(0.07, 0.13, 0.1, 1)
+shader_parameter/caustic_color = Color(0.16, 0.32, 0.34, 1)
+shader_parameter/shadow_tint = Color(0.24, 0.44, 0.58, 1)
+shader_parameter/strata_scale = 0.65
+shader_parameter/caustic_strength = 0.025
+shader_parameter/bio_emission = 0.0
+shader_parameter/normal_strength = 0.28
+shader_parameter/shade_cutoff = 0.46
+shader_parameter/shade_softness = 0.12
+shader_parameter/shadow_floor = 0.22

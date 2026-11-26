@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/stylized_character.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/characters/MainCharacter_albedo.jpg" id="2_tex"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_tex = ExtResource("2_tex")
+shader_parameter/tint_color = Color(0.84, 0.8, 0.74, 1)
+shader_parameter/shadow_tint = Color(0.32, 0.48, 0.62, 1)
+shader_parameter/shade_cutoff = 0.48
+shader_parameter/shade_softness = 0.12
+shader_parameter/shadow_floor = 0.28
+shader_parameter/specular_strength = 0.22
+shader_parameter/rim_strength = 0.0
+shader_parameter/rim_power = 3.2
+shader_parameter/rim_color = Color(0.36, 0.78, 0.92, 1)
+shader_parameter/char_roughness = 0.84

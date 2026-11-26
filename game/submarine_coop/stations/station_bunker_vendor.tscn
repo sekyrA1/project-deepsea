@@ -1,0 +1,637 @@
+[gd_scene load_steps=47 format=3]
+
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/bunker_vendor_3d.gd" id="1_vendor"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/drop_receptor_area_3d.gd" id="2_drop"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="3_inter"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_hull_kit.tscn" id="4_kit"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="5_snd"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="6_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="7_rib"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_thruster_kit.tscn" id="8_thruster_kit"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_window_kit.tscn" id="9_window_kit"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_station_kit.tscn" id="10_station_kit"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_coal.tscn" id="11_coal"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_duct_tape.tscn" id="12_tape"]
+[ext_resource type="Material" path="res://assets/materials/mat_cockpit_glass.tres" id="13_glass"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_counter"]
+material = ExtResource("6_hull")
+size = Vector3(4.65, 1.04, 1.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape_counter"]
+size = Vector3(4.65, 1.04, 1.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shelf_deck"]
+material = ExtResource("7_rib")
+size = Vector3(3.45, 0.12, 0.58)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hopper"]
+material = ExtResource("7_rib")
+size = Vector3(0.86, 0.6, 0.86)
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_repair"]
+albedo_color = Color(0.2, 0.34, 0.22, 1)
+metallic = 0.35
+roughness = 0.65
+emission_enabled = true
+emission = Color(0.14, 0.32, 0.16, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_kit"]
+albedo_color = Color(0.24, 0.28, 0.3, 1)
+metallic = 0.45
+roughness = 0.62
+emission_enabled = true
+emission = Color(0.22, 0.34, 0.36, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_window"]
+albedo_color = Color(0.18, 0.34, 0.42, 1)
+metallic = 0.45
+roughness = 0.52
+emission_enabled = true
+emission = Color(0.2, 0.48, 0.58, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_thruster"]
+albedo_color = Color(0.45, 0.28, 0.14, 1)
+metallic = 0.48
+roughness = 0.58
+emission_enabled = true
+emission = Color(0.65, 0.38, 0.12, 1)
+emission_energy_multiplier = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_station"]
+albedo_color = Color(0.2, 0.36, 0.38, 1)
+metallic = 0.45
+roughness = 0.56
+emission_enabled = true
+emission = Color(0.24, 0.62, 0.68, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_cycle"]
+albedo_color = Color(0.32, 0.28, 0.14, 1)
+metallic = 0.5
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.75, 0.58, 0.18, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_coal"]
+albedo_color = Color(0.15, 0.14, 0.15, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(0.65, 0.24, 0.06, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_tape"]
+albedo_color = Color(0.54, 0.58, 0.62, 1)
+metallic = 0.35
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.32, 0.44, 0.5, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_upgrade"]
+albedo_color = Color(0.46, 0.26, 0.1, 1)
+metallic = 0.4
+roughness = 0.64
+emission_enabled = true
+emission = Color(0.55, 0.32, 0.1, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_hull_upg"]
+albedo_color = Color(0.42, 0.16, 0.1, 1)
+metallic = 0.4
+roughness = 0.66
+emission_enabled = true
+emission = Color(0.5, 0.2, 0.1, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_button_sell"]
+albedo_color = Color(0.42, 0.34, 0.12, 1)
+metallic = 0.38
+roughness = 0.6
+emission_enabled = true
+emission = Color(0.68, 0.52, 0.15, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_btn"]
+size = Vector3(0.4, 0.18, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pedestal"]
+material = ExtResource("6_hull")
+size = Vector3(0.46, 0.12, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy"]
+material = ExtResource("6_hull")
+size = Vector3(4.8, 0.2, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_post"]
+material = ExtResource("7_rib")
+size = Vector3(0.18, 2.55, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shelf"]
+material = ExtResource("6_hull")
+size = Vector3(4.2, 0.1, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_decor_crate"]
+material = ExtResource("7_rib")
+size = Vector3(0.46, 0.34, 0.34)
+
+[sub_resource type="CylinderMesh" id="CylMesh_canister"]
+material = ExtResource("6_hull")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.42
+radial_segments = 24
+
+[sub_resource type="StandardMaterial3D" id="Mat_neon_sign"]
+albedo_color = Color(0.55, 0.42, 0.22, 1)
+emission_enabled = true
+emission = Color(0.75, 0.48, 0.18, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_strip"]
+material = SubResource("Mat_neon_sign")
+size = Vector3(4.3, 0.12, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_preview_hull"]
+material = ExtResource("7_rib")
+size = Vector3(0.24, 0.14, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_preview_glass"]
+material = ExtResource("13_glass")
+size = Vector3(0.24, 0.04, 0.2)
+
+[sub_resource type="TorusMesh" id="TorusMesh_preview_thruster"]
+material = ExtResource("7_rib")
+inner_radius = 0.09
+outer_radius = 0.13
+rings = 24
+ring_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_preview_station"]
+material = ExtResource("6_hull")
+size = Vector3(0.24, 0.18, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_preview_band"]
+size = Vector3(0.26, 0.05, 0.26)
+
+[sub_resource type="BoxShape3D" id="BoxShape_hopper"]
+size = Vector3(1.1, 1.05, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_btn_lower"]
+size = Vector3(0.48, 0.36, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape_btn_upper"]
+size = Vector3(0.48, 0.44, 0.46)
+
+[sub_resource type="BoxShape3D" id="BoxShape_btn_sell"]
+size = Vector3(0.44, 0.34, 0.36)
+
+[node name="StationBunkerVendor" type="Node3D" node_paths=PackedStringArray("loot_receptor", "scrap_receptor", "repair_interactable", "kit_interactable", "upgrade_interactable", "hull_upgrade_interactable", "thruster_kit_interactable", "window_kit_interactable", "station_kit_interactable", "station_cycle_interactable", "coal_interactable", "duct_tape_interactable", "sell_held_interactable", "kit_spawn_marker", "thruster_spawn_marker", "window_spawn_marker", "station_spawn_marker", "utility_spawn_marker", "vendor_sound", "credits_label", "station_preview_label", "station_preview_band")]
+script = ExtResource("1_vendor")
+loot_receptor = NodePath("LootHopperReceptor")
+scrap_receptor = NodePath("FuelHopperReceptor")
+repair_interactable = NodePath("BtnRepairSub")
+kit_interactable = NodePath("BtnBuyHullKit")
+upgrade_interactable = NodePath("BtnUpgradeRadar")
+hull_upgrade_interactable = NodePath("BtnUpgradeHull")
+thruster_kit_interactable = NodePath("BtnBuyThrusterKit")
+window_kit_interactable = NodePath("BtnBuyWindowKit")
+station_kit_interactable = NodePath("BtnBuyStationKit")
+station_cycle_interactable = NodePath("BtnCycleStationKit")
+coal_interactable = NodePath("BtnBuyCoal")
+duct_tape_interactable = NodePath("BtnBuyDuctTape")
+sell_held_interactable = NodePath("BtnSellHeldLoot")
+kit_spawn_marker = NodePath("KitSpawnMarker")
+thruster_spawn_marker = NodePath("ThrusterSpawnMarker")
+window_spawn_marker = NodePath("WindowSpawnMarker")
+station_spawn_marker = NodePath("StationSpawnMarker")
+utility_spawn_marker = NodePath("UtilitySpawnMarker")
+hull_kit_scene = ExtResource("4_kit")
+thruster_kit_scene = ExtResource("8_thruster_kit")
+window_kit_scene = ExtResource("9_window_kit")
+station_kit_scene = ExtResource("10_station_kit")
+coal_item_scene = ExtResource("11_coal")
+duct_tape_item_scene = ExtResource("12_tape")
+vendor_sound = NodePath("VendorSound")
+credits_label = NodePath("KioskDecor/CreditsLabel3D")
+station_preview_label = NodePath("BtnBuyStationKit/Label3D")
+station_preview_band = NodePath("BtnBuyStationKit/StationPreviewBand")
+
+[node name="CounterMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.52, 0)
+mesh = SubResource("BoxMesh_counter")
+
+[node name="CounterBody" type="StaticBody3D" parent="CounterMesh"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="CounterMesh/CounterBody"]
+shape = SubResource("BoxShape_counter")
+
+[node name="UpperShelfDeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 1.43, -0.24)
+mesh = SubResource("BoxMesh_shelf_deck")
+
+[node name="HopperMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 1.32, -0.05)
+mesh = SubResource("BoxMesh_hopper")
+
+[node name="HopperLabel3D" type="Label3D" parent="HopperMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0.12)
+pixel_size = 0.0028
+modulate = Color(1, 0.92, 0.55, 1)
+text = "VENDER LOOT /
+PEIXES / SUCATA"
+font_size = 20
+outline_size = 5
+
+[node name="LootHopperReceptor" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 1.5, -0.05)
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("2_drop")
+accepted_tag = &"loot"
+
+[node name="Shape" type="CollisionShape3D" parent="LootHopperReceptor"]
+shape = SubResource("BoxShape_hopper")
+
+[node name="FuelHopperReceptor" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 1.5, -0.05)
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("2_drop")
+accepted_tag = &"fuel"
+
+[node name="Shape" type="CollisionShape3D" parent="FuelHopperReceptor"]
+shape = SubResource("BoxShape_hopper")
+
+[node name="BtnSellHeldLoot" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 1.2, 0.48)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Vender Item na Mão"
+accepted_item_tags = Array[StringName]([&"loot", &"fish", &"currency_scrap", &"abyssal_crystal", &"material"])
+
+[node name="Mesh" type="MeshInstance3D" parent="BtnSellHeldLoot"]
+material_override = SubResource("Mat_button_sell")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnSellHeldLoot"]
+shape = SubResource("BoxShape_btn_sell")
+
+[node name="Label3D" type="Label3D" parent="BtnSellHeldLoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.06)
+pixel_size = 0.0024
+modulate = Color(1, 0.88, 0.42, 1)
+text = "[E] VENDER
+NA MÃO"
+font_size = 18
+outline_size = 4
+
+[node name="BtnRepairSub" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.08, 1.2, 0.34)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Reparar Casco & Vapor (20 Sucata)"
+
+[node name="Mesh" type="MeshInstance3D" parent="BtnRepairSub"]
+material_override = SubResource("Mat_button_repair")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnRepairSub"]
+shape = SubResource("BoxShape_btn_lower")
+
+[node name="Label3D" type="Label3D" parent="BtnRepairSub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.08)
+pixel_size = 0.0024
+modulate = Color(0.55, 1, 0.65, 1)
+text = "[E] REPARAR
+SUB (20 CR)"
+font_size = 18
+outline_size = 4
+
+[node name="BtnBuyCoal" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.2, 0.34)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Comprar Carvão (6 Sucata)"
+
+[node name="Mesh" type="MeshInstance3D" parent="BtnBuyCoal"]
+material_override = SubResource("Mat_button_coal")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnBuyCoal"]
+shape = SubResource("BoxShape_btn_lower")
+
+[node name="Label3D" type="Label3D" parent="BtnBuyCoal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.08)
+pixel_size = 0.0024
+modulate = Color(1, 0.65, 0.4, 1)
+text = "[E] CARVÃO
+(6 CR)"
+font_size = 18
+outline_size = 4
+
+[node name="BtnBuyDuctTape" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 1.2, 0.34)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Comprar Fita Isolante (10 Sucata)"
+
+[node name="Mesh" type="MeshInstance3D" parent="BtnBuyDuctTape"]
+material_override = SubResource("Mat_button_tape")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnBuyDuctTape"]
+shape = SubResource("BoxShape_btn_lower")
+
+[node name="Label3D" type="Label3D" parent="BtnBuyDuctTape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.08)
+pixel_size = 0.0024
+modulate = Color(0.82, 0.92, 0.96, 1)
+text = "[E] FITA REPARO
+(10 CR)"
+font_size = 18
+outline_size = 4
+
+[node name="BtnUpgradeRadar" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 1.2, 0.34)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Upgrade Armas + Canhão (30 Sucata)"
+
+[node name="Mesh" type="MeshInstance3D" parent="BtnUpgradeRadar"]
+material_override = SubResource("Mat_button_upgrade")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnUpgradeRadar"]
+shape = SubResource("BoxShape_btn_lower")
+
+[node name="Label3D" type="Label3D" parent="BtnUpgradeRadar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.08)
+pixel_size = 0.0024
+modulate = Color(1, 0.85, 0.35, 1)
+text = "[E] UPGRADE
+ARMAS (30 CR)"
+font_size = 18
+outline_size = 4
+
+[node name="BtnUpgradeHull" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.64, 1.2, 0.34)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Upgrade Casco + Radar (35 Sucata)"
+
+[node name="Mesh" type="MeshInstance3D" parent="BtnUpgradeHull"]
+material_override = SubResource("Mat_button_hull_upg")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnUpgradeHull"]
+shape = SubResource("BoxShape_btn_lower")
+
+[node name="Label3D" type="Label3D" parent="BtnUpgradeHull"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.08)
+pixel_size = 0.0024
+modulate = Color(1, 0.62, 0.38, 1)
+text = "[E] UPGRADE
+CASCO (35 CR)"
+font_size = 18
+outline_size = 4
+
+[node name="BtnBuyHullKit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.08, 1.68, -0.2)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Comprar Kit de Casco (15 Sucata)"
+
+[node name="Pedestal" type="MeshInstance3D" parent="BtnBuyHullKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+mesh = SubResource("BoxMesh_pedestal")
+
+[node name="PreviewMesh" type="MeshInstance3D" parent="BtnBuyHullKit"]
+transform = Transform3D(0.96, 0, 0.28, 0, 1, 0, -0.28, 0, 0.96, 0, 0.03, 0)
+mesh = SubResource("BoxMesh_preview_hull")
+
+[node name="ButtonPad" type="MeshInstance3D" parent="BtnBuyHullKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.16)
+material_override = SubResource("Mat_button_kit")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnBuyHullKit"]
+shape = SubResource("BoxShape_btn_upper")
+
+[node name="Label3D" type="Label3D" parent="BtnBuyHullKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.08)
+pixel_size = 0.0024
+modulate = Color(0.55, 0.9, 1, 1)
+text = "[E] KIT CASCO
+(15 CR)"
+font_size = 18
+outline_size = 4
+
+[node name="BtnBuyWindowKit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.68, -0.2)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Comprar Kit de Janela (18 Sucata)"
+
+[node name="Pedestal" type="MeshInstance3D" parent="BtnBuyWindowKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+mesh = SubResource("BoxMesh_pedestal")
+
+[node name="PreviewGlass" type="MeshInstance3D" parent="BtnBuyWindowKit"]
+transform = Transform3D(1, 0, 0, 0, 0.866025, -0.5, 0, 0.5, 0.866025, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_preview_glass")
+
+[node name="ButtonPad" type="MeshInstance3D" parent="BtnBuyWindowKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.16)
+material_override = SubResource("Mat_button_window")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnBuyWindowKit"]
+shape = SubResource("BoxShape_btn_upper")
+
+[node name="Label3D" type="Label3D" parent="BtnBuyWindowKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.08)
+pixel_size = 0.0024
+modulate = Color(0.55, 0.95, 1, 1)
+text = "[E] KIT JANELA
+(18 CR)"
+font_size = 18
+outline_size = 4
+
+[node name="BtnBuyThrusterKit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 1.68, -0.2)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Comprar Kit de Propulsor (25 Sucata)"
+
+[node name="Pedestal" type="MeshInstance3D" parent="BtnBuyThrusterKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+mesh = SubResource("BoxMesh_pedestal")
+
+[node name="PreviewRing" type="MeshInstance3D" parent="BtnBuyThrusterKit"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.06, 0)
+mesh = SubResource("TorusMesh_preview_thruster")
+
+[node name="ButtonPad" type="MeshInstance3D" parent="BtnBuyThrusterKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.16)
+material_override = SubResource("Mat_button_thruster")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnBuyThrusterKit"]
+shape = SubResource("BoxShape_btn_upper")
+
+[node name="Label3D" type="Label3D" parent="BtnBuyThrusterKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.08)
+pixel_size = 0.0024
+modulate = Color(1, 0.78, 0.35, 1)
+text = "[E] PROPULSOR
+(25 CR)"
+font_size = 18
+outline_size = 4
+
+[node name="BtnBuyStationKit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 1.68, -0.2)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Comprar Kit de Estação"
+
+[node name="Pedestal" type="MeshInstance3D" parent="BtnBuyStationKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+mesh = SubResource("BoxMesh_pedestal")
+
+[node name="StationPreviewCrate" type="MeshInstance3D" parent="BtnBuyStationKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("BoxMesh_preview_station")
+
+[node name="StationPreviewBand" type="MeshInstance3D" parent="BtnBuyStationKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("BoxMesh_preview_band")
+
+[node name="ButtonPad" type="MeshInstance3D" parent="BtnBuyStationKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.16)
+material_override = SubResource("Mat_button_station")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnBuyStationKit"]
+shape = SubResource("BoxShape_btn_upper")
+
+[node name="Label3D" type="Label3D" parent="BtnBuyStationKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.08)
+pixel_size = 0.0023
+modulate = Color(0.45, 0.96, 0.98, 1)
+text = "[E] KIT ESTAÇÃO
+(22 CR)"
+font_size = 17
+outline_size = 4
+
+[node name="BtnCycleStationKit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.64, 1.68, -0.2)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "Trocar Modelo de Estação"
+
+[node name="Pedestal" type="MeshInstance3D" parent="BtnCycleStationKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+mesh = SubResource("BoxMesh_pedestal")
+
+[node name="ButtonPad" type="MeshInstance3D" parent="BtnCycleStationKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.06)
+material_override = SubResource("Mat_button_cycle")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnCycleStationKit"]
+shape = SubResource("BoxShape_btn_upper")
+
+[node name="Label3D" type="Label3D" parent="BtnCycleStationKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.08)
+pixel_size = 0.0023
+modulate = Color(1, 0.9, 0.42, 1)
+text = "[E] TROCAR
+ESTAÇÃO >"
+font_size = 17
+outline_size = 4
+
+[node name="KitSpawnMarker" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.08, 1.38, 0.92)
+
+[node name="WindowSpawnMarker" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.38, 0.92)
+
+[node name="ThrusterSpawnMarker" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.38, 0.92)
+
+[node name="StationSpawnMarker" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 1.38, 0.92)
+
+[node name="UtilitySpawnMarker" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.38, 0.92)
+
+[node name="VendorSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("5_snd")
+preset_id = &"coin_deposit"
+base_volume_db = 0.0
+max_distance = 28.0
+
+[node name="KioskDecor" type="Node3D" parent="."]
+
+[node name="CanopyRoof" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.65, -0.05)
+mesh = SubResource("BoxMesh_canopy")
+
+[node name="SignStrip" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.58, 0.85)
+mesh = SubResource("BoxMesh_sign_strip")
+
+[node name="CreditsLabel3D" type="Label3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.34, 0.84)
+pixel_size = 0.0032
+modulate = Color(1, 0.88, 0.45, 1)
+text = "OFICINA DO BUNKER  |  CRÉDITOS: 30 CR"
+font_size = 24
+outline_size = 5
+
+[node name="PostLeft" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 1.35, -0.52)
+mesh = SubResource("BoxMesh_post")
+
+[node name="PostRight" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.35, -0.52)
+mesh = SubResource("BoxMesh_post")
+
+[node name="BackShelf" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.04, -0.56)
+mesh = SubResource("BoxMesh_shelf")
+
+[node name="StockCrateA" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 2.26, -0.56)
+mesh = SubResource("BoxMesh_decor_crate")
+
+[node name="StockCrateB" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 2.26, -0.56)
+mesh = SubResource("BoxMesh_decor_crate")
+
+[node name="StockCanisterA" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 2.29, -0.56)
+mesh = SubResource("CylMesh_canister")
+
+[node name="StockCanisterB" type="MeshInstance3D" parent="KioskDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 2.29, -0.56)
+mesh = SubResource("CylMesh_canister")

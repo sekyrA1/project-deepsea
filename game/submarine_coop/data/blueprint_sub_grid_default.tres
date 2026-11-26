@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="CraftGridBlueprint" format=3 uid="uid://8nb5bbyj1ob2"]
+
+[ext_resource type="Script" uid="uid://bdwwgsx1ey8kw" path="res://addons/moving_craft_physics/craft_grid_blueprint.gd" id="1_bp"]
+[ext_resource type="Script" uid="uid://cde4k24u034rn" path="res://addons/moving_craft_physics/craft_grid_cell_entry.gd" id="2_entry"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/default_craft_grid_rules.tres" id="3_rules"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/segments/grid_hull_cell_basic.tscn" id="4_cell"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/segments/grid_hull_cell_cockpit.tscn" id="5_cockpit"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_tool_rack.tscn" id="6_rack"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/module_fusebox.tscn" id="7_fuse"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_bilge_pump.tscn" id="8_pump"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/module_pipe_leak.tscn" id="9_pipe"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_furnace.tscn" id="10_furnace"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_coal_bin.tscn" id="11_coal"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_hull_rack.tscn" id="12_hullrack"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/segments/grid_hull_cell_airlock.tscn" id="13_airlock"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_weapon_rack.tscn" id="14_weapons"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_periscope.tscn" id="15_periscope"]
+
+[sub_resource type="Resource" id="Entry_bow"]
+script = ExtResource("2_entry")
+coord = Vector3i(0, 0, -2)
+cell_id = &"bow_cockpit"
+cell_scene = ExtResource("5_cockpit")
+
+[sub_resource type="Resource" id="Entry_utility"]
+script = ExtResource("2_entry")
+coord = Vector3i(0, 0, -1)
+cell_id = &"utility"
+socket_occupants = {
+&"SocketFloorCenter": ExtResource("15_periscope"),
+&"SocketWallLeft": ExtResource("6_rack"),
+&"SocketWallRight": ExtResource("7_fuse")
+}
+
+[sub_resource type="Resource" id="Entry_mid"]
+script = ExtResource("2_entry")
+cell_id = &"corridor"
+
+[sub_resource type="Resource" id="Entry_port_bay"]
+script = ExtResource("2_entry")
+coord = Vector3i(-1, 0, 0)
+cell_id = &"port_bay"
+socket_occupants = {
+&"SocketWallLeft": ExtResource("8_pump")
+}
+window_faces_mask = 2
+
+[sub_resource type="Resource" id="Entry_starboard_bay"]
+script = ExtResource("2_entry")
+coord = Vector3i(1, 0, 0)
+cell_id = &"starboard_bay"
+socket_occupants = {
+&"SocketWallRight": ExtResource("9_pipe")
+}
+window_faces_mask = 1
+
+[sub_resource type="Resource" id="Entry_aft"]
+script = ExtResource("2_entry")
+coord = Vector3i(0, 0, 1)
+cell_id = &"corridor_aft"
+
+[sub_resource type="Resource" id="Entry_wing_port"]
+script = ExtResource("2_entry")
+coord = Vector3i(-1, 0, 1)
+cell_id = &"port_wing"
+socket_occupants = {
+&"SocketWallLeft": ExtResource("12_hullrack")
+}
+thruster_faces = {
+2: 0,
+16: 0
+}
+
+[sub_resource type="Resource" id="Entry_wing_starboard"]
+script = ExtResource("2_entry")
+coord = Vector3i(1, 0, 1)
+cell_id = &"starboard_wing"
+socket_occupants = {
+&"SocketFloorCenter": ExtResource("14_weapons"),
+&"SocketWallRight": ExtResource("9_pipe")
+}
+thruster_faces = {
+1: 0,
+16: 0
+}
+
+[sub_resource type="Resource" id="Entry_engine"]
+script = ExtResource("2_entry")
+coord = Vector3i(0, 0, 2)
+cell_id = &"engine"
+socket_occupants = {
+&"SocketFloorCenter": ExtResource("10_furnace"),
+&"SocketWallLeft": ExtResource("11_coal")
+}
+thruster_faces = {
+16: 0
+}
+
+[sub_resource type="Resource" id="Entry_tower"]
+script = ExtResource("2_entry")
+coord = Vector3i(0, 1, 0)
+cell_id = &"conning_tower"
+cell_scene = ExtResource("13_airlock")
+
+[resource]
+script = ExtResource("1_bp")
+blueprint_name = "Submarino Grid 3D - Multi-Andar"
+grid_rules = ExtResource("3_rules")
+default_cell_scene = ExtResource("4_cell")
+cells = Array[ExtResource("2_entry")]([SubResource("Entry_bow"), SubResource("Entry_utility"), SubResource("Entry_mid"), SubResource("Entry_port_bay"), SubResource("Entry_starboard_bay"), SubResource("Entry_aft"), SubResource("Entry_wing_port"), SubResource("Entry_wing_starboard"), SubResource("Entry_engine"), SubResource("Entry_tower")])

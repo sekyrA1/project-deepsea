@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/modular_weapons_3d/weapon_definition.gd" id="1_wdef"]
+
+[resource]
+script = ExtResource("1_wdef")
+weapon_id = &"plunger_harpoon"
+display_name = "Desentupidor-Arpão"
+fire_mode = 1
+damage = 10.0
+knockback_force = 4.0
+recoil_impulse = 1.2
+recoil_only_in_fluid_mode = false
+cooldown_sec = 0.48
+max_range = 24.0
+melee_radius = 0.5
+projectile_speed = 24.0
+projectile_gravity_scale = 0.0
+projectile_spread_deg = 0.0
+pellets_per_shot = 1
+max_ammo = -1
+ammo_per_shot = 1
+refill_in_water_rate = 0.0
+pin_duration_sec = 0.0
+tether_pull_impulse = 18.0
+lure_group = &""
+cleans_surfaces = false
+damage_craft_hull = false
+fire_sound_preset = &"plunger_pop"
+hit_sound_preset = &"plunger_pop"
+empty_sound_preset = &"weapon_empty"
+camera_trauma = 0.16

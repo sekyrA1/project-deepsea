@@ -1,0 +1,228 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_sonar_radar.tres" id="2_def"]
+[ext_resource type="Script" path="res://addons/sonar_radar_3d/sonar_scanner_3d.gd" id="3_scanner"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/handheld_quest_radar_3d.gd" id="5_ctrl"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_radar"]
+size = Vector3(0.24, 0.09, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="Mat_casing"]
+albedo_color = Color(0.14, 0.19, 0.24, 1)
+metallic = 0.45
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Mat_trim"]
+albedo_color = Color(0.86, 0.65, 0.16, 1)
+metallic = 0.35
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Mat_screen_bg"]
+shading_mode = 0
+albedo_color = Color(0.02, 0.11, 0.14, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ring"]
+shading_mode = 0
+albedo_color = Color(0.18, 0.85, 0.76, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ring_dim"]
+shading_mode = 0
+albedo_color = Color(0.12, 0.52, 0.48, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_sweep"]
+shading_mode = 0
+albedo_color = Color(0.32, 1, 0.82, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_arrow"]
+shading_mode = 0
+albedo_color = Color(1, 0.88, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_casing"]
+size = Vector3(0.21, 0.036, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_screen_frame"]
+size = Vector3(0.184, 0.008, 0.205)
+
+[sub_resource type="CylinderMesh" id="CylMesh_grip"]
+top_radius = 0.022
+bottom_radius = 0.024
+height = 0.08
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylMesh_antenna"]
+top_radius = 0.005
+bottom_radius = 0.009
+height = 0.09
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylMesh_disc"]
+top_radius = 0.064
+bottom_radius = 0.064
+height = 0.004
+radial_segments = 24
+
+[sub_resource type="TorusMesh" id="TorusMesh_outer"]
+inner_radius = 0.061
+outer_radius = 0.064
+rings = 24
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="TorusMesh_inner"]
+inner_radius = 0.031
+outer_radius = 0.033
+rings = 20
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_sweep"]
+size = Vector3(0.003, 0.002, 0.062)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arrow_shaft"]
+size = Vector3(0.007, 0.003, 0.036)
+
+[sub_resource type="CylinderMesh" id="CylMesh_arrow_head"]
+top_radius = 0.0
+bottom_radius = 0.014
+height = 0.024
+radial_segments = 4
+
+[node name="ItemSonarRadar" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 0.85
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_radar")
+
+[node name="CasingMesh" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_casing")
+mesh = SubResource("BoxMesh_casing")
+
+[node name="BezelMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.017, 0.006)
+material_override = SubResource("Mat_trim")
+mesh = SubResource("BoxMesh_screen_frame")
+
+[node name="GripMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.048, 0.075)
+material_override = SubResource("Mat_casing")
+mesh = SubResource("CylMesh_grip")
+
+[node name="AntennaRodMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.082, 0.055, -0.105)
+material_override = SubResource("Mat_trim")
+mesh = SubResource("CylMesh_antenna")
+
+[node name="ScreenDisc" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.022, 0.008)
+
+[node name="RadarFaceMesh" type="MeshInstance3D" parent="ScreenDisc"]
+material_override = SubResource("Mat_screen_bg")
+mesh = SubResource("CylMesh_disc")
+
+[node name="RingOuterMesh" type="MeshInstance3D" parent="ScreenDisc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0)
+material_override = SubResource("Mat_ring")
+mesh = SubResource("TorusMesh_outer")
+
+[node name="RingInnerMesh" type="MeshInstance3D" parent="ScreenDisc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0)
+material_override = SubResource("Mat_ring_dim")
+mesh = SubResource("TorusMesh_inner")
+
+[node name="SweepPivot" type="Node3D" parent="ScreenDisc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
+
+[node name="SweepLineMesh" type="MeshInstance3D" parent="ScreenDisc/SweepPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.031)
+material_override = SubResource("Mat_sweep")
+mesh = SubResource("BoxMesh_sweep")
+
+[node name="QuestArrowPivot" type="Node3D" parent="ScreenDisc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+
+[node name="ArrowShaftMesh" type="MeshInstance3D" parent="ScreenDisc/QuestArrowPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.018)
+material_override = SubResource("Mat_arrow")
+mesh = SubResource("BoxMesh_arrow_shaft")
+
+[node name="ArrowHeadMesh" type="MeshInstance3D" parent="ScreenDisc/QuestArrowPivot"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.044)
+material_override = SubResource("Mat_arrow")
+mesh = SubResource("CylMesh_arrow_head")
+
+[node name="BlipsContainer" type="Node3D" parent="ScreenDisc"]
+
+[node name="TaskHeaderLabel3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, -0.088)
+pixel_size = 0.00058
+shaded = false
+modulate = Color(1, 0.85, 0.22, 1)
+outline_modulate = Color(0, 0.05, 0.08, 1)
+text = "TASK: ACEITAR QUEST"
+font_size = 20
+outline_size = 6
+width = 300.0
+
+[node name="TaskDirectionLabel3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, -0.068)
+pixel_size = 0.00054
+shaded = false
+modulate = Color(0.92, 0.98, 1, 1)
+outline_modulate = Color(0, 0.05, 0.08, 1)
+text = "▶ Cap. Barbatana
+0m [BUSCANDO...]"
+font_size = 18
+outline_size = 6
+width = 310.0
+
+[node name="SonarStatsLabel3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0.086)
+pixel_size = 0.0005
+shaded = false
+modulate = Color(0.36, 0.96, 0.84, 1)
+outline_modulate = Color(0, 0.05, 0.08, 1)
+text = "[LMB] TODOS | 120m
+Inim:0  Loot:0  Mina:0"
+font_size = 16
+outline_size = 5
+width = 330.0
+
+[node name="ScreenGlowLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+light_color = Color(0.28, 0.92, 0.82, 1)
+light_energy = 0.35
+omni_range = 0.8
+
+[node name="PingSound" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("4_snd")
+preset_id = &"sonar_ping"
+base_volume_db = -3.0
+max_distance = 18.0
+
+[node name="SonarScanner3D" type="Node" parent="." node_paths=PackedStringArray("origin_node", "sonar_ping_sound")]
+script = ExtResource("3_scanner")
+origin_node = NodePath("..")
+base_scan_range = 120.0
+sweep_interval_sec = 0.14
+sonar_ping_sound = NodePath("../PingSound")
+
+[node name="Grabbable3D" type="Node" parent="." node_paths=PackedStringArray("grip_point")]
+script = ExtResource("1_grab")
+definition = ExtResource("2_def")
+grip_point = NodePath("../GripMesh")
+
+[node name="HandheldQuestRadar3D" type="Node3D" parent="." node_paths=PackedStringArray("grabbable", "scanner", "screen_disc", "quest_arrow_pivot", "sweep_pivot", "blips_container", "task_header_label", "task_dir_label", "sonar_stats_label", "screen_light")]
+script = ExtResource("5_ctrl")
+grabbable = NodePath("../Grabbable3D")
+scanner = NodePath("../SonarScanner3D")
+screen_disc = NodePath("../ScreenDisc")
+quest_arrow_pivot = NodePath("../ScreenDisc/QuestArrowPivot")
+sweep_pivot = NodePath("../ScreenDisc/SweepPivot")
+blips_container = NodePath("../ScreenDisc/BlipsContainer")
+task_header_label = NodePath("../TaskHeaderLabel3D")
+task_dir_label = NodePath("../TaskDirectionLabel3D")
+sonar_stats_label = NodePath("../SonarStatsLabel3D")
+screen_light = NodePath("../ScreenGlowLight")

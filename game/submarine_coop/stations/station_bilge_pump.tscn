@@ -1,0 +1,96 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="1_inter"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_modifier_node.gd" id="2_mod"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/parts/part_lever_industrial_box.tscn" id="3_lever"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="5_mat_rib"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="6_mat_hull"]
+
+[sub_resource type="CylinderMesh" id="CylMesh_plinth"]
+top_radius = 0.24
+bottom_radius = 0.27
+height = 0.1
+radial_segments = 28
+
+[sub_resource type="CylinderMesh" id="CylMesh_drum"]
+top_radius = 0.18
+bottom_radius = 0.19
+height = 0.92
+radial_segments = 28
+
+[sub_resource type="SphereMesh" id="SphereMesh_dome"]
+radius = 0.18
+height = 0.24
+radial_segments = 28
+rings = 14
+
+[sub_resource type="TorusMesh" id="TorusMesh_collar"]
+inner_radius = 0.17
+outer_radius = 0.21
+rings = 28
+ring_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylMesh_pipe_arm"]
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.65
+radial_segments = 24
+
+[sub_resource type="BoxShape3D" id="BoxShape_pump_inter"]
+size = Vector3(0.8, 1.4, 1.0)
+
+[node name="StationBilgePump" type="Node3D"]
+
+[node name="PumpMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = ExtResource("5_mat_rib")
+mesh = SubResource("CylMesh_drum")
+
+[node name="PumpPlinth" type="MeshInstance3D" parent="PumpMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("CylMesh_plinth")
+
+[node name="PumpDomeCap" type="MeshInstance3D" parent="PumpMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("SphereMesh_dome")
+
+[node name="PumpBandMid" type="MeshInstance3D" parent="PumpMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("TorusMesh_collar")
+
+[node name="PumpIntakePipe" type="MeshInstance3D" parent="PumpMesh"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.25, -0.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("CylMesh_pipe_arm")
+
+[node name="PumpLever" parent="." instance=ExtResource("3_lever")]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 0.19, 0.92, 0)
+
+[node name="PumpInteractable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.0, 0)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_inter")
+action_prompt = "Bombear Água Manualmente"
+
+[node name="InteractShape" type="CollisionShape3D" parent="PumpInteractable"]
+shape = SubResource("BoxShape_pump_inter")
+
+[node name="PumpDrainModifier" type="Node" parent="."]
+script = ExtResource("2_mod")
+target_resource_id = &"flood_water"
+instant_burst_amount = -15.0
+
+[node name="PumpStrokeSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.9, 0)
+script = ExtResource("4_snd")
+preset_id = &"pump_stroke"
+base_volume_db = -3.0
+
+[connection signal="interaction_completed" from="PumpInteractable" to="PumpDrainModifier" method="trigger_instant_burst"]
+[connection signal="interaction_completed" from="PumpInteractable" to="PumpLever/LeverAnimator" method="pulse_active"]
+[connection signal="interaction_completed" from="PumpInteractable" to="PumpStrokeSound" method="play_sfx_arg"]

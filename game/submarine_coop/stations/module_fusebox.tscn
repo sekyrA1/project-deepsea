@@ -1,0 +1,198 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/health_component.gd" id="1_hp"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="2_inter"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/repairable_node.gd" id="3_rep"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/state_visual_switcher_3d.gd" id="4_vis"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_modifier_node.gd" id="5_mod"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="6_mat_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="8_mat_rib"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="7_snd"]
+[ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_electric_spark.tres" id="9_mat_vfx_spark"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_box"]
+size = Vector3(0.24, 0.68, 0.52)
+
+[sub_resource type="CylinderMesh" id="CylMesh_edge_v"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.72
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylMesh_conduit"]
+top_radius = 0.036
+bottom_radius = 0.036
+height = 1.12
+radial_segments = 12
+
+[sub_resource type="TorusMesh" id="TorusMesh_gland"]
+inner_radius = 0.036
+outer_radius = 0.058
+rings = 14
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_wires_ok"]
+albedo_color = Color(0.15, 0.78, 0.35, 1)
+emission_enabled = true
+emission = Color(0.1, 0.75, 0.3, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_wires_bad"]
+albedo_color = Color(1, 0.25, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.2, 0.05, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="CapsuleMesh" id="CapsMesh_cable"]
+radius = 0.038
+height = 0.44
+radial_segments = 12
+
+[sub_resource type="Gradient" id="Grad_elec_spark"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(2.6, 2.8, 3, 1, 1.2, 2.3, 3, 0.95, 2.4, 1.4, 0.35, 0.7, 0.8, 0.25, 0.05, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_elec_spark"]
+gradient = SubResource("Grad_elec_spark")
+
+[sub_resource type="Curve" id="Curve_elec_spark"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 0.7), -0.6, -0.6, 0, 0, Vector2(1, 0), -2.2, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_elec_spark"]
+curve = SubResource("Curve_elec_spark")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_sparks"]
+direction = Vector3(1, 0.25, 0)
+spread = 52.0
+initial_velocity_min = 2.2
+initial_velocity_max = 5.6
+gravity = Vector3(0, -9.8, 0)
+damping_min = 0.6
+damping_max = 1.4
+angle_min = -180.0
+angle_max = 180.0
+scale_min = 0.1
+scale_max = 0.22
+scale_curve = SubResource("CurveTex_elec_spark")
+color_ramp = SubResource("GradTex_elec_spark")
+
+[sub_resource type="QuadMesh" id="QuadMesh_spark"]
+material = ExtResource("9_mat_vfx_spark")
+size = Vector2(0.45, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape_inter"]
+size = Vector3(0.65, 1.1, 0.8)
+
+[node name="ModuleFusebox" type="Node3D"]
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("1_hp")
+max_health = 35.0
+
+[node name="BoxFrame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 1.4, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_box")
+
+[node name="EdgeBevelFront" type="MeshInstance3D" parent="BoxFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, -0.25)
+material_override = ExtResource("8_mat_rib")
+mesh = SubResource("CylMesh_edge_v")
+
+[node name="EdgeBevelRear" type="MeshInstance3D" parent="BoxFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0.25)
+material_override = ExtResource("8_mat_rib")
+mesh = SubResource("CylMesh_edge_v")
+
+[node name="ConduitMain" type="MeshInstance3D" parent="BoxFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.42, 0)
+material_override = ExtResource("8_mat_rib")
+mesh = SubResource("CylMesh_conduit")
+
+[node name="ConduitGlandTop" type="MeshInstance3D" parent="BoxFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.36, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("TorusMesh_gland")
+
+[node name="WiresIntact" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.16, 1.4, 0)
+material_override = SubResource("Mat_wires_ok")
+mesh = SubResource("CapsMesh_cable")
+
+[node name="WiresSparking" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.16, 1.4, 0)
+material_override = SubResource("Mat_wires_bad")
+mesh = SubResource("CapsMesh_cable")
+
+[node name="SparkParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.4, 0)
+emitting = false
+amount = 48
+lifetime = 0.45
+process_material = SubResource("PartMat_sparks")
+draw_pass_1 = SubResource("QuadMesh_spark")
+
+[node name="AlarmRedLight" type="OmniLight3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.45, 0)
+light_color = Color(1, 0.18, 0.12, 1)
+light_energy = 2.5
+omni_range = 3.5
+
+[node name="RepairInteractable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.4, 0)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_inter")
+action_prompt = "Isolar Fios"
+
+[node name="Shape" type="CollisionShape3D" parent="RepairInteractable"]
+shape = SubResource("BoxShape_inter")
+
+[node name="RepairableNode" type="Node" parent="." node_paths=PackedStringArray("health_component", "interactable")]
+script = ExtResource("3_rep")
+health_component = NodePath("../HealthComponent")
+interactable = NodePath("../RepairInteractable")
+required_tool_tag = &"tool_sealant"
+repair_hold_time = 2.0
+repair_prompt = "Isolar Fios com Fita"
+
+[node name="StateVisualSwitcher3D" type="Node" parent="." node_paths=PackedStringArray("health_component", "active_when_broken_meshes", "active_when_intact_meshes", "broken_particles", "broken_lights")]
+script = ExtResource("4_vis")
+health_component = NodePath("../HealthComponent")
+active_when_broken_meshes = [NodePath("../WiresSparking")]
+active_when_intact_meshes = [NodePath("../WiresIntact")]
+broken_particles = [NodePath("../SparkParticles")]
+broken_lights = [NodePath("../AlarmRedLight")]
+
+[node name="DrainElectricity" type="Node" parent="."]
+script = ExtResource("5_mod")
+target_resource_id = &"electricity"
+continuous_rate_per_sec = -55.0
+
+[node name="RestoreElectricity" type="Node" parent="."]
+script = ExtResource("5_mod")
+target_resource_id = &"electricity"
+instant_burst_amount = 100.0
+
+[node name="SparkCrackleSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.4, 0)
+script = ExtResource("7_snd")
+preset_id = &"spark_crackle"
+loop_preset = true
+base_volume_db = -3.0
+
+[node name="SwitchRepairSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.4, 0)
+script = ExtResource("7_snd")
+preset_id = &"lever_clunk"
+base_volume_db = -1.0
+
+[connection signal="depleted" from="HealthComponent" to="DrainElectricity" method="activate_modifier"]
+[connection signal="depleted" from="HealthComponent" to="SparkCrackleSound" method="start_loop"]
+[connection signal="restored_full" from="HealthComponent" to="DrainElectricity" method="deactivate_modifier"]
+[connection signal="restored_full" from="HealthComponent" to="RestoreElectricity" method="trigger_instant_burst"]
+[connection signal="restored_full" from="HealthComponent" to="SparkCrackleSound" method="stop_loop"]
+[connection signal="restored_full" from="HealthComponent" to="SwitchRepairSound" method="play_sfx"]

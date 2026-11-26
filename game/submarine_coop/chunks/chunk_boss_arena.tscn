@@ -1,0 +1,143 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/modular_route_chunk_3d.gd" id="1_chunk"]
+[ext_resource type="Script" path="res://addons/sonar_radar_3d/sonar_beacon_3d.gd" id="2_beacon"]
+[ext_resource type="Material" path="res://assets/materials/mat_abyss_seabed.tres" id="3_seabed"]
+[ext_resource type="Material" path="res://assets/materials/mat_abyss_rock.tres" id="4_rock"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(110, 2, 110)
+
+[sub_resource type="StandardMaterial3D" id="Mat_seabed"]
+albedo_color = Color(0.07, 0.08, 0.08, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = ExtResource("3_seabed")
+size = Vector3(110, 2, 110)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall"]
+size = Vector3(8, 24, 22)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rock"]
+albedo_color = Color(0.09, 0.105, 0.1, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = ExtResource("4_rock")
+size = Vector3(8, 24, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape_pillar"]
+size = Vector3(5, 28, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+material = ExtResource("4_rock")
+size = Vector3(5, 28, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_gate"]
+size = Vector3(26, 20, 12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_gate_glow"]
+albedo_color = Color(0.26, 0.42, 0.32, 1)
+emission_enabled = true
+emission = Color(0.32, 0.48, 0.24, 1)
+emission_energy_multiplier = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_pylon"]
+material = SubResource("Mat_gate_glow")
+size = Vector3(2.2, 22, 2.2)
+
+[node name="ChunkBossArena" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_id = &"boss_arena"
+chunk_length = 120.0
+
+[node name="Geometry" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="SeabedCol" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14, -60)
+shape = SubResource("BoxShape_floor")
+
+[node name="SeabedMesh" type="MeshInstance3D" parent="Geometry/SeabedCol"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WallLeft" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, -2, -26)
+shape = SubResource("BoxShape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallLeft"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="WallRight" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, -2, -88)
+shape = SubResource("BoxShape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallRight"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="ColiseumPillarFL" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -34)
+shape = SubResource("BoxShape_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ColiseumPillarFL"]
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="ColiseumPillarFR" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -34)
+shape = SubResource("BoxShape_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ColiseumPillarFR"]
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="ColiseumPillarRL" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -76)
+shape = SubResource("BoxShape_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ColiseumPillarRL"]
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="ColiseumPillarRR" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -76)
+shape = SubResource("BoxShape_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ColiseumPillarRR"]
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="BossSpawnAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -55)
+
+[node name="ArenaLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -55)
+light_color = Color(0.26, 0.44, 0.42, 1)
+light_energy = 2.6
+omni_range = 42.0
+
+[node name="NextIslandGate" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -106)
+collision_layer = 0
+collision_mask = 34
+
+[node name="Shape" type="CollisionShape3D" parent="NextIslandGate"]
+shape = SubResource("BoxShape_gate")
+
+[node name="GatePylonL" type="MeshInstance3D" parent="NextIslandGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 0)
+mesh = SubResource("BoxMesh_gate_pylon")
+
+[node name="GatePylonR" type="MeshInstance3D" parent="NextIslandGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
+mesh = SubResource("BoxMesh_gate_pylon")
+
+[node name="GateLight" type="OmniLight3D" parent="NextIslandGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+light_color = Color(1, 0.25, 0.25, 1)
+light_energy = 2.0
+omni_range = 40.0
+
+[node name="NextGateBeacon" type="Node3D" parent="NextIslandGate"]
+script = ExtResource("2_beacon")
+category = 3
+label = "Próxima Ilha"
+is_active = false

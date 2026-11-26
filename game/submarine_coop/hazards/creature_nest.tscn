@@ -1,0 +1,141 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/creature_nest_3d.gd" id="1_nest"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/health_component.gd" id="2_hp"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/loot_chest.tscn" id="3_chest"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="4_inter"]
+[ext_resource type="Script" path="res://addons/sonar_radar_3d/sonar_beacon_3d.gd" id="5_beacon"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="6_snd"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/creatures/creature_puffer_chomp.tscn" id="7_puffer"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/creatures/creature_slime_squid.tscn" id="8_squid"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/creatures/creature_boxer_crab.tscn" id="9_crab"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_nest"]
+radius = 1.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_nest_shell"]
+albedo_color = Color(0.24, 0.14, 0.28, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_nest_egg"]
+albedo_color = Color(0.95, 0.28, 0.56, 1)
+roughness = 0.28
+emission_enabled = true
+emission = Color(0.9, 0.18, 0.45, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_nest_ruin"]
+albedo_color = Color(0.14, 0.13, 0.16, 1)
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="Mesh_mound"]
+material = SubResource("Mat_nest_shell")
+top_radius = 1.15
+bottom_radius = 1.95
+height = 1.4
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="Mesh_sac_big"]
+material = SubResource("Mat_nest_egg")
+radius = 0.62
+height = 1.24
+
+[sub_resource type="SphereMesh" id="Mesh_sac_small"]
+material = SubResource("Mat_nest_egg")
+radius = 0.38
+height = 0.76
+
+[sub_resource type="CylinderMesh" id="Mesh_collapsed"]
+material = SubResource("Mat_nest_ruin")
+top_radius = 1.45
+bottom_radius = 1.95
+height = 0.35
+radial_segments = 10
+
+[sub_resource type="SphereShape3D" id="SphereShape_hit"]
+radius = 2.0
+
+[node name="CreatureNest" type="StaticBody3D" node_paths=PackedStringArray("health_component", "reward_chest", "intact_biomass", "destroyed_biomass", "biomass_collision", "beacon", "nest_sound", "hit_interactable")]
+collision_layer = 9
+collision_mask = 7
+script = ExtResource("1_nest")
+health_component = NodePath("HealthComponent")
+reward_chest = NodePath("LootChest")
+intact_biomass = NodePath("IntactBiomass")
+destroyed_biomass = NodePath("DestroyedBiomass")
+biomass_collision = NodePath("BiomassCol")
+beacon = NodePath("SonarBeacon3D")
+nest_sound = NodePath("NestSound")
+hit_interactable = NodePath("HitInteractable")
+guardian_scenes = Array[PackedScene]([ExtResource("7_puffer"), ExtResource("8_squid"), ExtResource("9_crab")])
+guardian_count = 2
+melee_hit_damage = 25.0
+
+[node name="BiomassCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.75)
+shape = SubResource("SphereShape_nest")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_hp")
+max_health = 50.0
+current_health = 50.0
+
+[node name="IntactBiomass" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.75)
+
+[node name="MoundMesh" type="MeshInstance3D" parent="IntactBiomass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+mesh = SubResource("Mesh_mound")
+
+[node name="SacCenter" type="MeshInstance3D" parent="IntactBiomass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+mesh = SubResource("Mesh_sac_big")
+
+[node name="SacLeft" type="MeshInstance3D" parent="IntactBiomass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.05, 0.35)
+mesh = SubResource("Mesh_sac_small")
+
+[node name="SacRight" type="MeshInstance3D" parent="IntactBiomass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 1.1, -0.2)
+mesh = SubResource("Mesh_sac_small")
+
+[node name="NestLight" type="OmniLight3D" parent="IntactBiomass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0.2)
+light_color = Color(0.98, 0.25, 0.58, 1)
+light_energy = 4.2
+omni_range = 12.0
+
+[node name="DestroyedBiomass" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.75)
+
+[node name="CollapsedRing" type="MeshInstance3D" parent="DestroyedBiomass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("Mesh_collapsed")
+
+[node name="LootChest" parent="." instance=ExtResource("3_chest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.25)
+
+[node name="HitInteractable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -0.75)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_inter")
+action_prompt = "Destruir Ninho com Ferramenta"
+hold_duration = 0.65
+accepted_item_tags = Array[StringName]([&"tool_wrench", &"tool_mechanical", &"weapon_harpoon", &"weapon_melee"])
+
+[node name="Shape" type="CollisionShape3D" parent="HitInteractable"]
+shape = SubResource("SphereShape_hit")
+
+[node name="SonarBeacon3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -0.75)
+script = ExtResource("5_beacon")
+category = 2
+label = "Ninho de Criaturas (Guarda Baú)"
+
+[node name="NestSound" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("6_snd")
+preset_id = &"explosion_boom"
+base_volume_db = 2.0
+max_distance = 36.0

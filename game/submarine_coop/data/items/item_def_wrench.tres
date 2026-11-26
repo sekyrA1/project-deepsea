@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
+
+[ext_resource type="Texture2D" path="res://assets/icons/items/icon_wrench.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"wrench"
+icon = ExtResource("2_icon")
+display_name = "Chave Inglesa"
+tags = Array[StringName]([&"tool_wrench", &"tool_mechanical", &"heavy"])
+throw_impulse = 9.0
+use_recoil_impulse = 0.0
+grip_rotation_degrees = Vector3(0, 0, 0)

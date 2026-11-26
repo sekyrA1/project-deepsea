@@ -1,0 +1,204 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://addons/sea_creatures_3d/sea_creature_3d.gd" id="1_creature"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/creatures/creature_def_puffer_chomp.tres" id="2_cdef"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/health_component.gd" id="3_hp"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
+[ext_resource type="Material" path="res://assets/materials/mat_creature_gnasher.tres" id="5_skin"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_puffer"]
+radius = 0.52
+
+[sub_resource type="StandardMaterial3D" id="Mat_mouth_dark"]
+albedo_color = Color(0.03, 0.02, 0.025, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_teeth_bone"]
+albedo_color = Color(0.68, 0.63, 0.52, 1)
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Mat_eye_pale"]
+albedo_color = Color(0.78, 0.76, 0.66, 1)
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="Mat_pupil"]
+albedo_color = Color(0.02, 0.02, 0.03, 1)
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="Mat_pin_ring"]
+albedo_color = Color(0.75, 0.52, 0.16, 1)
+emission_enabled = true
+emission = Color(0.75, 0.52, 0.16, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_body"]
+material = ExtResource("5_skin")
+radius = 0.4
+height = 0.78
+radial_segments = 28
+rings = 16
+
+[sub_resource type="CylinderMesh" id="CylMesh_snout"]
+material = ExtResource("5_skin")
+top_radius = 0.24
+bottom_radius = 0.36
+height = 0.48
+radial_segments = 24
+
+[sub_resource type="SphereMesh" id="SphereMesh_jaw"]
+material = SubResource("Mat_mouth_dark")
+radius = 0.22
+height = 0.26
+radial_segments = 20
+rings = 12
+
+[sub_resource type="PrismMesh" id="PrismMesh_fin"]
+material = ExtResource("5_skin")
+size = Vector3(0.32, 0.24, 0.045)
+
+[sub_resource type="CylinderMesh" id="CylMesh_tooth"]
+material = SubResource("Mat_teeth_bone")
+top_radius = 0.004
+bottom_radius = 0.026
+height = 0.095
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_eye"]
+material = SubResource("Mat_eye_pale")
+radius = 0.075
+height = 0.15
+radial_segments = 20
+rings = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_pupil"]
+material = SubResource("Mat_pupil")
+radius = 0.038
+height = 0.076
+radial_segments = 16
+rings = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_pin"]
+material = SubResource("Mat_pin_ring")
+inner_radius = 0.46
+outer_radius = 0.54
+rings = 28
+ring_segments = 14
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_puff"]
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.2
+gravity = Vector3(0, 0.5, 0)
+
+[sub_resource type="SphereMesh" id="SphereMesh_bubble"]
+material = ExtResource("5_skin")
+radius = 0.036
+height = 0.072
+radial_segments = 12
+rings = 8
+
+[node name="CreaturePufferChomp" type="RigidBody3D" node_paths=PackedStringArray("health_component", "visual_root", "body_sound", "hurt_particles", "pin_indicator_node")]
+collision_layer = 8
+collision_mask = 15
+mass = 1.1
+script = ExtResource("1_creature")
+definition = ExtResource("2_cdef")
+health_component = NodePath("HealthComponent")
+visual_root = NodePath("VisualRoot")
+body_sound = NodePath("BodySound")
+hurt_particles = NodePath("HurtParticles")
+pin_indicator_node = NodePath("VisualRoot/PinIndicator")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape_puffer")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_hp")
+max_health = 35.0
+current_health = 35.0
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="BodySphere" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1.06, 0, 0, 0, 0.94, 0, 0, 0, 1.32, 0, 0, 0.08)
+mesh = SubResource("SphereMesh_body")
+
+[node name="SnoutDome" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1.08, 0, 0, 0, -4.37114e-08, 1, 0, -0.82, -3.58433e-08, 0, 0.04, -0.28)
+mesh = SubResource("CylMesh_snout")
+
+[node name="MawCavity" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1.1, 0, 0, 0, 0.72, 0, 0, 0, 0.85, 0, -0.05, -0.44)
+mesh = SubResource("SphereMesh_jaw")
+
+[node name="DorsalFin" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 0, 0.42, 0.14)
+mesh = SubResource("PrismMesh_fin")
+
+[node name="FinLeft" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.906308, 0.422618, 0, 0, 0, 1, 0.422618, -0.906308, 0, -0.46, -0.08, -0.04)
+mesh = SubResource("PrismMesh_fin")
+
+[node name="FinRight" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.906308, -0.422618, 0, 0, 0, 1, -0.422618, -0.906308, 0, 0.46, -0.08, -0.04)
+mesh = SubResource("PrismMesh_fin")
+
+[node name="TailFin" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1.3, 0, -1, 0, -4.37114e-08, 0, 0, 0.62)
+mesh = SubResource("PrismMesh_fin")
+
+[node name="FangUpperL" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, -0.965926, -0.258819, 0, 0.258819, -0.965926, -0.1, 0.01, -0.52)
+mesh = SubResource("CylMesh_tooth")
+
+[node name="FangUpperM" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, -0.965926, -0.258819, 0, 0.258819, -0.965926, 0, 0.02, -0.55)
+mesh = SubResource("CylMesh_tooth")
+
+[node name="FangUpperR" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, -0.965926, -0.258819, 0, 0.258819, -0.965926, 0.1, 0.01, -0.52)
+mesh = SubResource("CylMesh_tooth")
+
+[node name="FangLowerL" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, -0.09, -0.13, -0.51)
+mesh = SubResource("CylMesh_tooth")
+
+[node name="FangLowerR" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0.09, -0.13, -0.51)
+mesh = SubResource("CylMesh_tooth")
+
+[node name="EyeL" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.16, -0.32)
+mesh = SubResource("SphereMesh_eye")
+
+[node name="PupilL" type="MeshInstance3D" parent="VisualRoot/EyeL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, -0.055)
+mesh = SubResource("SphereMesh_pupil")
+
+[node name="EyeR" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.16, -0.32)
+mesh = SubResource("SphereMesh_eye")
+
+[node name="PupilR" type="MeshInstance3D" parent="VisualRoot/EyeR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, -0.055)
+mesh = SubResource("SphereMesh_pupil")
+
+[node name="PinIndicator" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+mesh = SubResource("TorusMesh_pin")
+
+[node name="HurtParticles" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 14
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.9
+process_material = SubResource("PartMat_puff")
+draw_pass_1 = SubResource("SphereMesh_bubble")
+
+[node name="BodySound" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("4_snd")
+preset_id = &"creature_chirp"
+base_volume_db = -1.0
+max_distance = 24.0

@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/stylized_eye.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/sclera_color = Color(0.95, 0.96, 0.98, 1)
+shader_parameter/sclera_shadow_color = Color(0.68, 0.74, 0.84, 1)
+shader_parameter/iris_outer_color = Color(0.08, 0.34, 0.44, 1)
+shader_parameter/iris_inner_color = Color(0.24, 0.72, 0.76, 1)
+shader_parameter/limbal_ring_color = Color(0.03, 0.11, 0.16, 1)
+shader_parameter/pupil_color = Color(0.015, 0.02, 0.03, 1)
+shader_parameter/iris_radius = 0.34
+shader_parameter/pupil_radius = 0.18
+shader_parameter/limbal_width = 0.045
+shader_parameter/iris_fiber_strength = 0.38
+shader_parameter/parallax_depth = 0.055
+shader_parameter/iris_emission = 0.18
+shader_parameter/look_offset = Vector2(0, 0)
+shader_parameter/auto_saccade_strength = 0.035
+shader_parameter/pupil_pulse_strength = 0.06
+shader_parameter/eyelid_color = Color(0.84, 0.63, 0.53, 1)
+shader_parameter/blink_override = 0.0
+shader_parameter/auto_blink_interval = 4.2
+shader_parameter/cornea_roughness = 0.06
+shader_parameter/catchlight_strength = 0.85

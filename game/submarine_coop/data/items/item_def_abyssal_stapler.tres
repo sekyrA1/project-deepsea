@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/icon_abyssal_stapler.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"abyssal_stapler"
+display_name = "Grampeador Abissal"
+icon = ExtResource("2_icon")
+tags = Array[StringName]([&"weapon", &"weapon_ranged", &"stapler"])
+grip_position_offset = Vector3(0.015, 0.055, -0.055)
+both_position_offset = Vector3(0.095, -0.09, 0.01)
+both_rotation_degrees = Vector3(-10, 4, 0)

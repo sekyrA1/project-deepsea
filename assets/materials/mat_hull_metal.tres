@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/stylized_industrial_metal.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/base_color = Color(0.14, 0.16, 0.155, 1)
+shader_parameter/seam_color = Color(0.045, 0.04, 0.035, 1)
+shader_parameter/wear_color = Color(0.32, 0.18, 0.09, 1)
+shader_parameter/shadow_tint = Color(0.28, 0.44, 0.58, 1)
+shader_parameter/panel_scale = 1.45
+shader_parameter/seam_width = 0.025
+shader_parameter/panel_contrast = 0.16
+shader_parameter/wear_amount = 0.48
+shader_parameter/grime_strength = 0.55
+shader_parameter/normal_strength = 0.18
+shader_parameter/metal_metallic = 0.48
+shader_parameter/metal_roughness = 0.76
+shader_parameter/shade_cutoff = 0.46
+shader_parameter/shade_softness = 0.1
+shader_parameter/shadow_floor = 0.24
+shader_parameter/specular_strength = 0.35
+shader_parameter/rim_strength = 0.0
+shader_parameter/rim_color = Color(0.32, 0.72, 0.88, 1)

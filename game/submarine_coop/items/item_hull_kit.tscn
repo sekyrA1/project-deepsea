@@ -1,0 +1,92 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_hull_kit.tres" id="2_def"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="3_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="4_hazard"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_kit"]
+size = Vector3(0.4, 0.24, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_core"]
+size = Vector3(0.32, 0.18, 0.32)
+
+[sub_resource type="CylinderMesh" id="CylMesh_corner"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.22
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylMesh_rail"]
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.34
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylMesh_handle"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.22
+radial_segments = 10
+
+[node name="ItemHullKit" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 3.2
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_kit")
+
+[node name="CoreMesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("3_metal")
+mesh = SubResource("BoxMesh_core")
+
+[node name="CornerPostFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, -0.15)
+material_override = ExtResource("4_hazard")
+mesh = SubResource("CylMesh_corner")
+
+[node name="CornerPostFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, -0.15)
+material_override = ExtResource("4_hazard")
+mesh = SubResource("CylMesh_corner")
+
+[node name="CornerPostRL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 0.15)
+material_override = ExtResource("4_hazard")
+mesh = SubResource("CylMesh_corner")
+
+[node name="CornerPostRR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, 0.15)
+material_override = ExtResource("4_hazard")
+mesh = SubResource("CylMesh_corner")
+
+[node name="TopRimFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0.088, -0.15)
+material_override = ExtResource("4_hazard")
+mesh = SubResource("CylMesh_rail")
+
+[node name="TopRimRear" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0.088, 0.15)
+material_override = ExtResource("4_hazard")
+mesh = SubResource("CylMesh_rail")
+
+[node name="TopRimLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, -0.15, 0.088, 0)
+material_override = ExtResource("4_hazard")
+mesh = SubResource("CylMesh_rail")
+
+[node name="TopRimRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.15, 0.088, 0)
+material_override = ExtResource("4_hazard")
+mesh = SubResource("CylMesh_rail")
+
+[node name="HandleBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = ExtResource("3_metal")
+mesh = SubResource("CylMesh_handle")
+
+[node name="Grabbable3D" type="Node" parent="."]
+script = ExtResource("1_grab")
+definition = ExtResource("2_def")

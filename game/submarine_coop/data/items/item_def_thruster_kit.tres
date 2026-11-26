@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"thruster_kit"
+display_name = "Kit de Propulsor"
+tags = Array[StringName]([&"thruster_module_kit", &"heavy"])
+throw_impulse = 6.5
+use_recoil_impulse = 0.0
+grip_rotation_degrees = Vector3(0, 0, 0)

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="1_vxui5"]
+[ext_resource type="ArrayMesh" path="res://game/submarine_coop/segments/hull_joints/meshes/mesh_ext_trough_taper_edge_r.res" id="2_5vcpa"]
+
+[node name="HullJointExtTroughTaperEdgeR" type="Node3D" unique_id=1247042890]
+
+[node name="JointMesh" type="MeshInstance3D" parent="." unique_id=1766879527]
+material_override = ExtResource("1_vxui5")
+mesh = ExtResource("2_5vcpa")

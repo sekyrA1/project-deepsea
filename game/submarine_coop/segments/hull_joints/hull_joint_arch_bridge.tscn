@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="1_xhqdv"]
+[ext_resource type="ArrayMesh" path="res://game/submarine_coop/segments/hull_joints/meshes/mesh_arch_bridge.res" id="2_tkhfn"]
+
+[node name="HullJointArchBridge" type="Node3D" unique_id=209070253]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1896257931]
+material_override = ExtResource("1_xhqdv")
+mesh = ExtResource("2_tkhfn")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/icon_sonar_radar.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"sonar_radar"
+display_name = "Radar de Missão"
+icon = ExtResource("2_icon")
+tags = Array[StringName]([&"tool_radar", &"sonar_radar"])
+throw_impulse = 9.0
+grip_position_offset = Vector3(-0.015, 0, 0.065)
+grip_rotation_degrees = Vector3(72, -55, -14)
+both_position_offset = Vector3(0.07, 0.125, -0.19)
+both_rotation_degrees = Vector3(-10, 10, -2)

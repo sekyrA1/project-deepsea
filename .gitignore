@@ -1,0 +1,22 @@
+# Godot 4
+.godot/
+*.translation
+
+# Godot-specific ignores
+*.import
+export_credentials.cfg
+
+# Build outputs
+builds/
+*.exe
+*.pck
+*.console.exe
+*.zip
+
+# Temporary test artifacts
+test_*.gd
+test_*.uid
+
+# OS
+.DS_Store
+Thumbs.db

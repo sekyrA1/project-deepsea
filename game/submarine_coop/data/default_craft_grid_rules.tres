@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CraftGridRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_grid_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+cell_size = Vector3(2, 2.5, 2)
+max_width_to_length_ratio = 0.65
+min_rectangular_fill_ratio = 0.4
+min_length_z_before_widening = 3
+max_height_y = 2
+max_lateral_half_span = 2
+require_lower_deck_support = true

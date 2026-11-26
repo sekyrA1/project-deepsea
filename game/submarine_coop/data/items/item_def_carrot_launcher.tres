@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/icon_carrot_launcher.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"carrot_launcher"
+display_name = "Atirador de Cenoura"
+icon = ExtResource("2_icon")
+tags = Array[StringName]([&"weapon", &"weapon_ranged", &"decoy_lure"])
+throw_impulse = 10.5
+grip_position_offset = Vector3(-0.045, -0.035, 0.03)
+grip_rotation_degrees = Vector3(2, 10, 24)
+both_position_offset = Vector3(0.1, -0.085, -0.02)
+both_rotation_degrees = Vector3(-8, -13, 0)

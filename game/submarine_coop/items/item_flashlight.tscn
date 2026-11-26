@@ -1,0 +1,108 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_flashlight.tres" id="2_def"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/hand_item_effect_3d.gd" id="3_effect"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_light"]
+size = Vector3(0.11, 0.11, 0.29)
+
+[sub_resource type="StandardMaterial3D" id="Mat_flashlight"]
+albedo_color = Color(0.92, 0.72, 0.12, 1)
+metallic = 0.45
+roughness = 0.36
+
+[sub_resource type="StandardMaterial3D" id="Mat_grip"]
+albedo_color = Color(0.12, 0.13, 0.15, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_lens"]
+albedo_color = Color(0.92, 0.97, 1, 1)
+emission_enabled = true
+emission = Color(0.95, 0.92, 0.75, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="CylinderMesh" id="CylMesh_body"]
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.2
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylMesh_head"]
+top_radius = 0.056
+bottom_radius = 0.034
+height = 0.085
+radial_segments = 16
+
+[sub_resource type="TorusMesh" id="TorusMesh_bezel"]
+inner_radius = 0.044
+outer_radius = 0.058
+rings = 16
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylMesh_lens"]
+top_radius = 0.046
+bottom_radius = 0.046
+height = 0.012
+radial_segments = 14
+
+[sub_resource type="CapsuleMesh" id="CapsMesh_switch"]
+radius = 0.012
+height = 0.045
+
+[node name="ItemFlashlight" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 0.8
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_light")
+
+[node name="BarrelMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.03)
+material_override = SubResource("Mat_flashlight")
+mesh = SubResource("CylMesh_body")
+
+[node name="GripBandMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.04)
+scale = Vector3(1.06, 0.55, 1.06)
+material_override = SubResource("Mat_grip")
+mesh = SubResource("CylMesh_body")
+
+[node name="HeadConeMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.095)
+material_override = SubResource("Mat_flashlight")
+mesh = SubResource("CylMesh_head")
+
+[node name="BezelRimMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.135)
+material_override = SubResource("Mat_grip")
+mesh = SubResource("TorusMesh_bezel")
+
+[node name="LensDiscMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.132)
+material_override = SubResource("Mat_lens")
+mesh = SubResource("CylMesh_lens")
+
+[node name="SwitchMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.036, -0.025)
+material_override = SubResource("Mat_grip")
+mesh = SubResource("CapsMesh_switch")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.16)
+light_color = Color(1, 0.96, 0.85, 1)
+light_energy = 6.0
+shadow_enabled = true
+spot_range = 36.0
+spot_angle = 36.0
+
+[node name="Grabbable3D" type="Node" parent="."]
+script = ExtResource("1_grab")
+definition = ExtResource("2_def")
+
+[node name="HandItemEffect3D" type="Node" parent="." node_paths=PackedStringArray("grabbable", "toggle_light")]
+script = ExtResource("3_effect")
+grabbable = NodePath("../Grabbable3D")
+toggle_light = NodePath("../SpotLight3D")

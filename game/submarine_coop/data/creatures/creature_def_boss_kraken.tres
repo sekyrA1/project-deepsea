@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/sea_creatures_3d/creature_definition.gd" id="1_cdef"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_scrap_pearl.tscn" id="2_pearl"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_hull_kit.tscn" id="3_kit"]
+
+[resource]
+script = ExtResource("1_cdef")
+creature_id = &"boss_kraken"
+display_name = "Polvo-Gerente Abissal (BOSS)"
+behavior_type = 1
+swim_speed = 3.0
+chase_speed = 4.6
+patrol_radius = 12.0
+detection_radius = 55.0
+lure_detection_radius = 22.0
+attack_range = 4.2
+attack_cooldown_sec = 1.8
+attack_player_jolt = 12.5
+craft_attack_severity = 6.5
+attack_camera_trauma = 0.45
+disarm_player_on_hit = true
+prefers_lure_group = &"carrot_lure"
+water_clean_sensitivity = 6.0
+drop_loot_scenes = Array[PackedScene]([ExtResource("2_pearl"), ExtResource("2_pearl"), ExtResource("3_kit")])
+drop_count_min = 3
+drop_count_max = 4
+aggro_sound_preset = &"creature_chirp"
+hurt_sound_preset = &"creature_bonk"
+death_sound_preset = &"explosion_boom"

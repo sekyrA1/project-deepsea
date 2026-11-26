@@ -1,0 +1,247 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_segment_3d.gd" id="1_seg"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_threshold_listener.gd" id="2_thresh"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/procedural_part_animator_3d.gd" id="3_anim"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/toggle_state_node.gd" id="4_toggle"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="5_inter"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_modifier_node.gd" id="6_mod"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/physical_hazard_area_3d.gd" id="7_haz"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="8_mat_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="9_mat_rib"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/parts/part_wheel_valve_heavy.tscn" id="10_wheel"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="11_snd"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(3.4, 0.5, 2.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_full"]
+size = Vector3(0.5, 3.0, 2.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_pillar"]
+size = Vector3(0.5, 3.0, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_header"]
+size = Vector3(0.5, 0.5, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(3.4, 0.5, 2.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_full"]
+size = Vector3(0.5, 3.0, 2.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+size = Vector3(0.5, 3.0, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_header"]
+size = Vector3(0.5, 0.5, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rib"]
+size = Vector3(2.6, 0.12, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape_door"]
+size = Vector3(0.18, 2.0, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+size = Vector3(0.18, 2.0, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_hatch_inter"]
+size = Vector3(0.6, 1.6, 1.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_rush"]
+size = Vector3(1.8, 1.8, 1.2)
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_airlock_bubbles"]
+direction = Vector3(-1, 0.35, 0)
+spread = 32.0
+initial_velocity_min = 1.8
+initial_velocity_max = 3.8
+gravity = Vector3(0, 1.6, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bubble"]
+transparency = 1
+albedo_color = Color(0.65, 0.92, 1, 0.55)
+emission_enabled = true
+emission = Color(0.2, 0.55, 0.7, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_bubble"]
+material = SubResource("Mat_bubble")
+radius = 0.055
+height = 0.11
+
+[node name="HullRingAirlock" type="Node3D" node_paths=PackedStringArray("hull_colliders_body")]
+script = ExtResource("1_seg")
+segment_id = &"ring_airlock"
+segment_length = 2.0
+interior_bounds_size = Vector3(2.35, 2.35, 2.0)
+interior_bounds_offset = Vector3(0, 1.22, 0)
+hull_colliders_body = NodePath("HullColliders")
+
+[node name="HullColliders" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="ColFloor" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="ColCeiling" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="ColWallLeft" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+shape = SubResource("BoxShape_wall_full")
+
+[node name="ColPillarFront" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, -0.85)
+shape = SubResource("BoxShape_pillar")
+
+[node name="ColPillarRear" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, 0.85)
+shape = SubResource("BoxShape_pillar")
+
+[node name="ColHeader" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 2.25, 0)
+shape = SubResource("BoxShape_header")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+material_override = ExtResource("8_mat_hull")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+material_override = ExtResource("8_mat_hull")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WallLeftMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+material_override = ExtResource("8_mat_hull")
+mesh = SubResource("BoxMesh_wall_full")
+
+[node name="PillarFrontMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, -0.85)
+material_override = ExtResource("8_mat_hull")
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="PillarRearMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, 0.85)
+material_override = ExtResource("8_mat_hull")
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="HeaderMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 2.25, 0)
+material_override = ExtResource("9_mat_rib")
+mesh = SubResource("BoxMesh_header")
+
+[node name="SeamRibRear" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0.91)
+material_override = ExtResource("9_mat_rib")
+mesh = SubResource("BoxMesh_rib")
+
+[node name="AirlockLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+light_color = Color(0.75, 0.95, 1, 1)
+light_energy = 1.8
+omni_range = 5.5
+
+[node name="ElectricityListener" type="Node" parent="."]
+script = ExtResource("2_thresh")
+target_resource_id = &"electricity"
+threshold_ratio = 0.1
+
+[node name="AirlockHatch" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, -0.7)
+
+[node name="HatchDoorBody" type="AnimatableBody3D" parent="AirlockHatch"]
+collision_layer = 2
+collision_mask = 1
+sync_to_physics = false
+
+[node name="DoorCollider" type="CollisionShape3D" parent="AirlockHatch/HatchDoorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.7)
+shape = SubResource("BoxShape_door")
+
+[node name="DoorMesh" type="MeshInstance3D" parent="AirlockHatch/HatchDoorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.7)
+material_override = ExtResource("9_mat_rib")
+mesh = SubResource("BoxMesh_door")
+
+[node name="HatchWheel" parent="AirlockHatch/HatchDoorBody" instance=ExtResource("10_wheel")]
+transform = Transform3D(-3.27835e-08, 0, -0.75, 0, 0.75, 0, 0.75, 0, -3.27835e-08, -0.1, 1.05, 0.7)
+
+[node name="HatchInteractable" type="Area3D" parent="AirlockHatch/HatchDoorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.7)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("5_inter")
+action_prompt = "Abrir Escotilha"
+
+[node name="InteractShape" type="CollisionShape3D" parent="AirlockHatch/HatchDoorBody/HatchInteractable"]
+shape = SubResource("BoxShape_hatch_inter")
+
+[node name="HatchToggle" type="Node" parent="AirlockHatch" node_paths=PackedStringArray("interactable")]
+script = ExtResource("4_toggle")
+interactable = NodePath("../HatchDoorBody/HatchInteractable")
+prompt_when_inactive = "Abrir Escotilha"
+prompt_when_active = "Fechar Escotilha"
+
+[node name="HatchAnimator" type="Node" parent="AirlockHatch" node_paths=PackedStringArray("target_mesh_node")]
+script = ExtResource("3_anim")
+target_mesh_node = NodePath("../HatchDoorBody")
+min_vector = Vector3(0, 0, 0)
+max_vector = Vector3(0, 100, 0)
+smoothing_speed = 6.0
+
+[node name="HatchFloodModifier" type="Node" parent="AirlockHatch"]
+script = ExtResource("6_mod")
+target_resource_id = &"flood_water"
+continuous_rate_per_sec = 4.5
+
+[node name="HatchWaterRush" type="Area3D" parent="AirlockHatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.0, 0.7)
+collision_layer = 0
+collision_mask = 12
+monitoring = false
+script = ExtResource("7_haz")
+local_force_direction = Vector3(-1, 0, 0)
+push_acceleration = 3.0
+disarm_held_items = false
+camera_trauma = 0.08
+
+[node name="RushShape" type="CollisionShape3D" parent="AirlockHatch/HatchWaterRush"]
+shape = SubResource("BoxShape_rush")
+
+[node name="AirlockBubblesParticles" type="GPUParticles3D" parent="AirlockHatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 1.0, 0.7)
+emitting = false
+amount = 28
+lifetime = 0.8
+process_material = SubResource("PartMat_airlock_bubbles")
+draw_pass_1 = SubResource("SphereMesh_bubble")
+
+[node name="HatchClankSound" type="AudioStreamPlayer3D" parent="AirlockHatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.7)
+script = ExtResource("11_snd")
+preset_id = &"hatch_heavy"
+base_volume_db = -1.0
+
+[node name="HatchBubblesSound" type="AudioStreamPlayer3D" parent="AirlockHatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.7)
+script = ExtResource("11_snd")
+preset_id = &"water_bubbles"
+loop_preset = true
+base_volume_db = -4.0
+
+[connection signal="state_changed" from="ElectricityListener" to="AirlockLight" method="set_visible"]
+[connection signal="toggled" from="AirlockHatch/HatchToggle" to="AirlockHatch/HatchAnimator" method="set_active_bool"]
+[connection signal="toggled" from="AirlockHatch/HatchToggle" to="AirlockHatch/HatchDoorBody/HatchWheel/WheelAnimator" method="set_active_bool"]
+[connection signal="toggled" from="AirlockHatch/HatchToggle" to="AirlockHatch/HatchFloodModifier" method="set_active"]
+[connection signal="toggled" from="AirlockHatch/HatchToggle" to="AirlockHatch/HatchWaterRush" method="set_is_hazard_active"]
+[connection signal="toggled" from="AirlockHatch/HatchToggle" to="AirlockHatch/AirlockBubblesParticles" method="set_emitting"]
+[connection signal="toggled" from="AirlockHatch/HatchToggle" to="AirlockHatch/HatchClankSound" method="play_sfx_arg"]
+[connection signal="toggled" from="AirlockHatch/HatchToggle" to="AirlockHatch/HatchBubblesSound" method="set_loop_active"]

@@ -1,0 +1,249 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_segment_3d.gd" id="1_seg"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_threshold_listener.gd" id="2_thresh"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/procedural_part_animator_3d.gd" id="3_anim"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_furnace.tscn" id="4_furnace"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_coal_bin.tscn" id="5_coal_bin"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="6_mat_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="7_mat_rib"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="8_snd"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/health_component.gd" id="9_hp"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="10_inter"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/repairable_node.gd" id="11_rep"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/state_visual_switcher_3d.gd" id="12_vis"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(3.4, 0.5, 3.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall"]
+size = Vector3(0.5, 3.0, 3.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_stern"]
+size = Vector3(3.4, 3.0, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(3.4, 0.5, 3.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(0.5, 3.0, 3.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stern"]
+size = Vector3(3.4, 3.0, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_prop_blade"]
+size = Vector3(1.5, 0.22, 0.08)
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_prop_bubbles"]
+direction = Vector3(0, 0.25, 1)
+spread = 26.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.5
+gravity = Vector3(0, 1.1, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_prop_bubble"]
+transparency = 1
+albedo_color = Color(0.75, 0.94, 1, 0.5)
+
+[sub_resource type="SphereMesh" id="SphereMesh_prop_bubble"]
+material = SubResource("Mat_prop_bubble")
+radius = 0.06
+height = 0.12
+
+[sub_resource type="BoxShape3D" id="BoxShape_prop_inter"]
+size = Vector3(1.8, 1.8, 1.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_cable_snag"]
+albedo_color = Color(0.18, 0.14, 0.11, 1)
+metallic = 0.55
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="CylMesh_cable_snag"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 1.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_kelp_snag"]
+albedo_color = Color(0.14, 0.34, 0.16, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_kelp_snag"]
+size = Vector3(0.28, 0.95, 0.06)
+
+[node name="HullSternEngine" type="Node3D" node_paths=PackedStringArray("hull_colliders_body")]
+script = ExtResource("1_seg")
+segment_id = &"stern_engine"
+segment_length = 3.0
+interior_bounds_size = Vector3(2.35, 2.35, 2.75)
+interior_bounds_offset = Vector3(0, 1.22, -0.12)
+hull_colliders_body = NodePath("HullColliders")
+
+[node name="HullColliders" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="ColFloor" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="ColCeiling" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="ColWallLeft" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+shape = SubResource("BoxShape_wall")
+
+[node name="ColWallRight" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, 0)
+shape = SubResource("BoxShape_wall")
+
+[node name="ColStern" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1.25)
+shape = SubResource("BoxShape_stern")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WallLeftMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_wall")
+
+[node name="WallRightMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_wall")
+
+[node name="SternMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1.25)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_stern")
+
+[node name="SpinPropMain" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1.7)
+
+[node name="Blade1" type="MeshInstance3D" parent="Visuals/SpinPropMain"]
+material_override = ExtResource("7_mat_rib")
+mesh = SubResource("BoxMesh_prop_blade")
+
+[node name="Blade2" type="MeshInstance3D" parent="Visuals/SpinPropMain"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = ExtResource("7_mat_rib")
+mesh = SubResource("BoxMesh_prop_blade")
+
+[node name="PropellerAnimator" type="Node" parent="Visuals/SpinPropMain" node_paths=PackedStringArray("target_mesh_node")]
+script = ExtResource("3_anim")
+target_mesh_node = NodePath("..")
+mode = 2
+max_vector = Vector3(0, 0, 720)
+bind_thruster_speed = true
+
+[node name="EngineLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -0.3)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 2.2
+omni_range = 6.0
+
+[node name="ElectricityListener" type="Node" parent="."]
+script = ExtResource("2_thresh")
+target_resource_id = &"electricity"
+threshold_ratio = 0.1
+
+[node name="StationFurnace" parent="." instance=ExtResource("4_furnace")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
+
+[node name="StationCoalBin" parent="." instance=ExtResource("5_coal_bin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0, -0.75)
+
+[node name="PropellerBubblesParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 2.0)
+amount = 28
+lifetime = 0.9
+process_material = SubResource("PartMat_prop_bubbles")
+draw_pass_1 = SubResource("SphereMesh_prop_bubble")
+
+[node name="EngineHumSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.9)
+script = ExtResource("8_snd")
+preset_id = &"engine_hum"
+loop_preset = true
+autoplay_on_ready = true
+base_volume_db = -10.0
+
+[node name="SternPropellerModule" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1.7)
+
+[node name="HealthComponent" type="Node" parent="SternPropellerModule" groups=["propulsion_jam_modules"]]
+script = ExtResource("9_hp")
+max_health = 45.0
+
+[node name="PropellerRepairInteractable" type="Area3D" parent="SternPropellerModule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("10_inter")
+action_prompt = "Destravar Hélice Externa"
+
+[node name="Shape" type="CollisionShape3D" parent="SternPropellerModule/PropellerRepairInteractable"]
+shape = SubResource("BoxShape_prop_inter")
+
+[node name="RepairableNode" type="Node" parent="SternPropellerModule" node_paths=PackedStringArray("health_component", "interactable")]
+script = ExtResource("11_rep")
+health_component = NodePath("../HealthComponent")
+interactable = NodePath("../PropellerRepairInteractable")
+required_tool_tag = &"tool_wrench"
+repair_hold_time = 2.2
+repair_prompt = "Destravar Hélice Externa"
+
+[node name="TangledDebrisVisuals" type="Node3D" parent="SternPropellerModule"]
+visible = false
+
+[node name="CableSnagA" type="MeshInstance3D" parent="SternPropellerModule/TangledDebrisVisuals"]
+transform = Transform3D(0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 0, 0, 1, 0, 0, 0.05)
+material_override = SubResource("Mat_cable_snag")
+mesh = SubResource("CylMesh_cable_snag")
+
+[node name="CableSnagB" type="MeshInstance3D" parent="SternPropellerModule/TangledDebrisVisuals"]
+transform = Transform3D(0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 0, 0, 1, 0, 0, 0.08)
+material_override = SubResource("Mat_cable_snag")
+mesh = SubResource("CylMesh_cable_snag")
+
+[node name="KelpSnag" type="MeshInstance3D" parent="SternPropellerModule/TangledDebrisVisuals"]
+transform = Transform3D(0.866025, -0.5, 0, 0.5, 0.866025, 0, 0, 0, 1, 0.18, -0.1, 0.12)
+material_override = SubResource("Mat_kelp_snag")
+mesh = SubResource("BoxMesh_kelp_snag")
+
+[node name="JamWarningLight" type="OmniLight3D" parent="SternPropellerModule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.35)
+visible = false
+light_color = Color(1, 0.28, 0.12, 1)
+light_energy = 4.2
+omni_range = 8.0
+
+[node name="PropellerJamSound" type="AudioStreamPlayer3D" parent="SternPropellerModule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+script = ExtResource("8_snd")
+preset_id = &"metal_clank"
+base_volume_db = 2.5
+max_distance = 38.0
+
+[node name="StateVisualSwitcher3D" type="Node" parent="SternPropellerModule" node_paths=PackedStringArray("health_component", "active_when_broken_meshes", "intact_particles", "broken_lights", "broken_audio_players", "intact_audio_players")]
+script = ExtResource("12_vis")
+health_component = NodePath("../HealthComponent")
+active_when_broken_meshes = [NodePath("../TangledDebrisVisuals")]
+intact_particles = [NodePath("../../PropellerBubblesParticles")]
+broken_lights = [NodePath("../JamWarningLight")]
+broken_audio_players = [NodePath("../PropellerJamSound")]
+intact_audio_players = [NodePath("../../EngineHumSound")]
+
+[connection signal="state_changed" from="ElectricityListener" to="EngineLight" method="set_visible"]

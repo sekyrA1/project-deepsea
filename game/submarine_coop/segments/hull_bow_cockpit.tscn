@@ -1,0 +1,212 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_segment_3d.gd" id="1_seg"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_threshold_listener.gd" id="2_thresh"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="4_inter"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_pilot_seat_3d.gd" id="5_seat"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="6_mat_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="7_mat_rib"]
+[ext_resource type="Material" path="res://assets/materials/mat_cockpit_glass.tres" id="8_mat_glass"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/parts/part_wheel_valve_heavy.tscn" id="9_wheel"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/parts/part_lever_industrial_box.tscn" id="10_lever"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/parts/part_gauge_analog_round.tscn" id="11_gauge"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="12_snd"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(3.4, 0.5, 3.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall"]
+size = Vector3(0.5, 3.0, 3.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_bow_lower"]
+size = Vector3(3.4, 1.0, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_bow_upper"]
+size = Vector3(3.4, 0.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_bow_glass"]
+size = Vector3(2.4, 1.1, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(3.4, 0.5, 3.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(0.5, 3.0, 3.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bow_lower"]
+size = Vector3(3.4, 1.0, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bow_upper"]
+size = Vector3(3.4, 0.4, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bow_glass"]
+size = Vector3(2.4, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rib"]
+size = Vector3(2.6, 0.12, 0.18)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.08
+
+[sub_resource type="BoxShape3D" id="BoxShape_helm_inter"]
+size = Vector3(0.9, 1.4, 1.0)
+
+[node name="HullBowCockpit" type="Node3D" node_paths=PackedStringArray("hull_colliders_body")]
+script = ExtResource("1_seg")
+segment_id = &"bow_cockpit"
+segment_length = 3.0
+interior_bounds_size = Vector3(2.35, 2.35, 2.75)
+interior_bounds_offset = Vector3(0, 1.22, 0.12)
+hull_colliders_body = NodePath("HullColliders")
+
+[node name="HullColliders" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="ColFloor" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="ColCeiling" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="ColWallLeft" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+shape = SubResource("BoxShape_wall")
+
+[node name="ColWallRight" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, 0)
+shape = SubResource("BoxShape_wall")
+
+[node name="ColBowLower" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -1.25)
+shape = SubResource("BoxShape_bow_lower")
+
+[node name="ColBowUpper" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -1.25)
+shape = SubResource("BoxShape_bow_upper")
+
+[node name="ColBowGlass" type="CollisionShape3D" parent="HullColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -1.2)
+shape = SubResource("BoxShape_bow_glass")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WallLeftMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_wall")
+
+[node name="WallRightMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.25, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_wall")
+
+[node name="BowLowerMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -1.25)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_bow_lower")
+
+[node name="BowUpperMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -1.25)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_bow_upper")
+
+[node name="CockpitGlassMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -1.2)
+material_override = ExtResource("8_mat_glass")
+mesh = SubResource("BoxMesh_bow_glass")
+
+[node name="SeamRibRear" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 1.41)
+material_override = ExtResource("7_mat_rib")
+mesh = SubResource("BoxMesh_rib")
+
+[node name="BowSpotLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -1.55)
+light_color = Color(0.75, 0.92, 1, 1)
+light_energy = 12.0
+shadow_enabled = true
+spot_range = 75.0
+spot_angle = 40.0
+
+[node name="CockpitLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0.2)
+light_color = Color(1, 0.85, 0.65, 1)
+light_energy = 2.0
+omni_range = 6.0
+
+[node name="ElectricityListener" type="Node" parent="."]
+script = ExtResource("2_thresh")
+target_resource_id = &"electricity"
+threshold_ratio = 0.1
+
+[node name="HelmStation" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+
+[node name="ConsoleMesh" type="MeshInstance3D" parent="HelmStation"]
+transform = Transform3D(0.75, 0, 0, 0, 7.5, 0, 0, 0, 2.5, 0, 0.45, 0)
+material_override = ExtResource("6_mat_hull")
+mesh = SubResource("BoxMesh_rib")
+
+[node name="HelmWheel" parent="HelmStation" instance=ExtResource("9_wheel")]
+transform = Transform3D(1, 0, 0, 0, 0.882948, 0.469472, 0, -0.469472, 0.882948, 0, 1.02, 0.24)
+
+[node name="ThrottleLever" parent="HelmStation" instance=ExtResource("10_lever")]
+transform = Transform3D(1, 0, 0, 0, 0.882948, 0.469472, 0, -0.469472, 0.882948, 0.62, 1.0, 0.16)
+
+[node name="SteamGauge" parent="HelmStation" instance=ExtResource("11_gauge")]
+transform = Transform3D(0.951057, 0.115725, 0.286426, 0, 0.927184, -0.374607, -0.309017, 0.356272, 0.881805, -0.62, 1.12, 0.12)
+
+[node name="FloodGauge" parent="HelmStation" instance=ExtResource("11_gauge")]
+transform = Transform3D(0.984808, 0.065048, 0.161001, 0, 0.927184, -0.374607, -0.173648, 0.368915, 0.913098, -0.24, 1.12, 0.12)
+
+[node name="NeedleAnimator" parent="HelmStation/FloodGauge" index="3"]
+bind_resource_id = &"flood_water"
+
+[node name="HelmInteractable" type="Area3D" parent="HelmStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.25)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_inter")
+action_prompt = "Pilotar Submarino"
+require_empty_hand = true
+
+[node name="InteractShape" type="CollisionShape3D" parent="HelmStation/HelmInteractable"]
+shape = SubResource("BoxShape_helm_inter")
+
+[node name="PilotStandMarker" type="Marker3D" parent="HelmStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
+
+[node name="CraftPilotSeat3D" type="Node" parent="HelmStation" node_paths=PackedStringArray("interactable", "pilot_stand_marker")]
+script = ExtResource("5_seat")
+interactable = NodePath("../HelmInteractable")
+pilot_stand_marker = NodePath("../PilotStandMarker")
+
+[node name="PilotClunkSound" type="AudioStreamPlayer3D" parent="HelmStation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.25)
+script = ExtResource("12_snd")
+preset_id = &"lever_clunk"
+base_volume_db = -3.0
+
+[connection signal="state_changed" from="ElectricityListener" to="BowSpotLight" method="set_visible"]
+[connection signal="state_changed" from="ElectricityListener" to="CockpitLight" method="set_visible"]
+[connection signal="steering_changed" from="HelmStation/CraftPilotSeat3D" to="HelmStation/HelmWheel/WheelAnimator" method="set_signed_ratio"]
+[connection signal="throttle_changed" from="HelmStation/CraftPilotSeat3D" to="HelmStation/ThrottleLever/LeverAnimator" method="set_signed_ratio"]
+[connection signal="pilot_entered" from="HelmStation/CraftPilotSeat3D" to="HelmStation/PilotClunkSound" method="play_sfx_arg"]
+[connection signal="pilot_exited" from="HelmStation/CraftPilotSeat3D" to="HelmStation/PilotClunkSound" method="play_sfx_arg"]
+
+[editable path="HelmStation/FloodGauge"]

@@ -1,0 +1,230 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/health_component.gd" id="1_hp"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="2_inter"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/repairable_node.gd" id="3_rep"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/state_visual_switcher_3d.gd" id="4_vis"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/physical_hazard_area_3d.gd" id="5_haz"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_modifier_node.gd" id="6_mod"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="7_mat_rib"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="10_mat_hull"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/parts/part_wheel_valve_heavy.tscn" id="8_wheel"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="9_snd"]
+[ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_steam.tres" id="11_mat_vfx_steam"]
+
+[sub_resource type="CylinderMesh" id="CylMesh_pipe"]
+top_radius = 0.088
+bottom_radius = 0.088
+height = 1.56
+radial_segments = 16
+
+[sub_resource type="SphereMesh" id="SphereMesh_elbow"]
+radius = 0.092
+height = 0.184
+radial_segments = 14
+rings = 8
+
+[sub_resource type="CylinderMesh" id="CylMesh_wall_leg"]
+top_radius = 0.088
+bottom_radius = 0.088
+height = 0.24
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylMesh_flange"]
+top_radius = 0.145
+bottom_radius = 0.145
+height = 0.045
+radial_segments = 16
+
+[sub_resource type="TorusMesh" id="TorusMesh_collar"]
+inner_radius = 0.082
+outer_radius = 0.12
+rings = 16
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_pipe_broken"]
+albedo_color = Color(0.75, 0.2, 0.12, 1)
+emission_enabled = true
+emission = Color(0.95, 0.25, 0.08, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="Gradient" id="Grad_steam_jet"]
+offsets = PackedFloat32Array(0, 0.14, 0.6, 1)
+colors = PackedColorArray(0.95, 0.98, 1, 0, 0.92, 0.96, 1, 0.72, 0.85, 0.92, 0.96, 0.35, 0.8, 0.88, 0.92, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_steam_jet"]
+gradient = SubResource("Grad_steam_jet")
+
+[sub_resource type="Curve" id="Curve_steam_jet"]
+_data = [Vector2(0, 0.28), 0.0, 1.5, 0, 0, Vector2(0.5, 0.92), 0.6, 0.6, 0, 0, Vector2(1, 1.5), 0.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_steam_jet"]
+curve = SubResource("Curve_steam_jet")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_steam"]
+direction = Vector3(1, 0, 0)
+spread = 16.0
+initial_velocity_min = 4.6
+initial_velocity_max = 7.8
+gravity = Vector3(0, 1.2, 0)
+damping_min = 2.0
+damping_max = 3.5
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -70.0
+angular_velocity_max = 70.0
+scale_min = 0.35
+scale_max = 0.68
+scale_curve = SubResource("CurveTex_steam_jet")
+color_ramp = SubResource("GradTex_steam_jet")
+turbulence_enabled = true
+turbulence_noise_strength = 0.7
+turbulence_noise_scale = 2.5
+
+[sub_resource type="QuadMesh" id="QuadMesh_steam"]
+material = ExtResource("11_mat_vfx_steam")
+size = Vector2(0.75, 0.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape_inter"]
+size = Vector3(0.7, 1.2, 1.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_steam_jet"]
+size = Vector3(2.2, 1.4, 1.0)
+
+[node name="ModulePipeLeak" type="Node3D"]
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("1_hp")
+max_health = 35.0
+
+[node name="PipeIntact" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.06, 1.35, 0)
+material_override = ExtResource("7_mat_rib")
+mesh = SubResource("CylMesh_pipe")
+
+[node name="PipeRuptured" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.06, 1.35, 0)
+material_override = SubResource("Mat_pipe_broken")
+mesh = SubResource("CylMesh_pipe")
+
+[node name="PipeHardware" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 1.35, 0)
+
+[node name="ElbowFront" type="MeshInstance3D" parent="PipeHardware"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.78)
+material_override = ExtResource("10_mat_hull")
+mesh = SubResource("SphereMesh_elbow")
+
+[node name="ElbowRear" type="MeshInstance3D" parent="PipeHardware"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.78)
+material_override = ExtResource("10_mat_hull")
+mesh = SubResource("SphereMesh_elbow")
+
+[node name="WallLegFront" type="MeshInstance3D" parent="PipeHardware"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.09, 0, -0.78)
+material_override = ExtResource("7_mat_rib")
+mesh = SubResource("CylMesh_wall_leg")
+
+[node name="WallLegRear" type="MeshInstance3D" parent="PipeHardware"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.09, 0, 0.78)
+material_override = ExtResource("7_mat_rib")
+mesh = SubResource("CylMesh_wall_leg")
+
+[node name="WallFlangeFront" type="MeshInstance3D" parent="PipeHardware"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.09, 0, -0.78)
+material_override = ExtResource("10_mat_hull")
+mesh = SubResource("CylMesh_flange")
+
+[node name="WallFlangeRear" type="MeshInstance3D" parent="PipeHardware"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.09, 0, 0.78)
+material_override = ExtResource("10_mat_hull")
+mesh = SubResource("CylMesh_flange")
+
+[node name="CollarLeft" type="MeshInstance3D" parent="PipeHardware"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.45)
+material_override = ExtResource("10_mat_hull")
+mesh = SubResource("TorusMesh_collar")
+
+[node name="CollarRight" type="MeshInstance3D" parent="PipeHardware"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.45)
+material_override = ExtResource("10_mat_hull")
+mesh = SubResource("TorusMesh_collar")
+
+[node name="SteamJetParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.35, 0)
+emitting = false
+amount = 64
+lifetime = 0.65
+process_material = SubResource("PartMat_steam")
+draw_pass_1 = SubResource("QuadMesh_steam")
+
+[node name="RepairInteractable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.35, 0)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_inter")
+action_prompt = "Apertar Cano"
+
+[node name="Shape" type="CollisionShape3D" parent="RepairInteractable"]
+shape = SubResource("BoxShape_inter")
+
+[node name="RepairableNode" type="Node" parent="." node_paths=PackedStringArray("health_component", "interactable")]
+script = ExtResource("3_rep")
+health_component = NodePath("../HealthComponent")
+interactable = NodePath("../RepairInteractable")
+required_tool_tag = &"tool_wrench"
+repair_hold_time = 2.0
+repair_prompt = "Apertar Cano com Chave"
+
+[node name="StateVisualSwitcher3D" type="Node" parent="." node_paths=PackedStringArray("health_component", "active_when_broken_meshes", "active_when_intact_meshes", "broken_particles")]
+script = ExtResource("4_vis")
+health_component = NodePath("../HealthComponent")
+active_when_broken_meshes = [NodePath("../PipeRuptured")]
+active_when_intact_meshes = [NodePath("../PipeIntact")]
+broken_particles = [NodePath("../SteamJetParticles")]
+
+[node name="SteamJetHazard" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.25, 0)
+collision_layer = 0
+collision_mask = 12
+monitoring = false
+script = ExtResource("5_haz")
+local_force_direction = Vector3(1, 0, 0)
+push_acceleration = 18.0
+disarm_held_items = true
+camera_trauma = 0.35
+
+[node name="Shape" type="CollisionShape3D" parent="SteamJetHazard"]
+shape = SubResource("BoxShape_steam_jet")
+
+[node name="SteamLeakDrain" type="Node" parent="."]
+script = ExtResource("6_mod")
+target_resource_id = &"steam"
+continuous_rate_per_sec = -5.5
+
+[node name="PipeValveWheel" parent="." instance=ExtResource("8_wheel")]
+transform = Transform3D(-2.71011e-08, 0, 0.62, 0, 0.62, 0, -0.62, 0, -2.71011e-08, 0.12, 1.35, 0)
+
+[node name="SteamHissSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.35, 0)
+script = ExtResource("9_snd")
+preset_id = &"steam_hiss"
+loop_preset = true
+base_volume_db = -3.0
+
+[node name="ValveRepairSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.35, 0)
+script = ExtResource("9_snd")
+preset_id = &"valve_turn"
+base_volume_db = -2.0
+
+[connection signal="depleted" from="HealthComponent" to="SteamJetHazard" method="activate_hazard"]
+[connection signal="depleted" from="HealthComponent" to="SteamLeakDrain" method="activate_modifier"]
+[connection signal="depleted" from="HealthComponent" to="SteamHissSound" method="start_loop"]
+[connection signal="restored_full" from="HealthComponent" to="SteamJetHazard" method="deactivate_hazard"]
+[connection signal="restored_full" from="HealthComponent" to="SteamLeakDrain" method="deactivate_modifier"]
+[connection signal="restored_full" from="HealthComponent" to="SteamHissSound" method="stop_loop"]
+[connection signal="restored_full" from="HealthComponent" to="ValveRepairSound" method="play_sfx"]
+[connection signal="restored_full" from="HealthComponent" to="PipeValveWheel/WheelAnimator" method="pulse_active"]

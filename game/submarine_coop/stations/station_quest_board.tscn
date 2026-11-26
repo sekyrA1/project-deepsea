@@ -1,0 +1,138 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/station_quest_board_3d.gd" id="1_board"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/drop_receptor_area_3d.gd" id="2_drop"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="3_inter"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="5_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="6_rib"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_console"]
+material = ExtResource("5_hull")
+size = Vector3(3.2, 1.05, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_screen"]
+size = Vector3(2.8, 1.45, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="Mat_screen_bg"]
+albedo_color = Color(0.05, 0.09, 0.14, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.03, 0.08, 0.14, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_hopper"]
+material = ExtResource("6_rib")
+size = Vector3(0.95, 0.72, 0.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beacon"]
+size = Vector3(0.45, 0.25, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_btn"]
+size = Vector3(0.68, 0.42, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_btn_quest"]
+albedo_color = Color(0.22, 0.92, 0.48, 1)
+emission_enabled = true
+emission = Color(0.14, 0.78, 0.36, 1)
+emission_energy_multiplier = 1.05
+
+[sub_resource type="BoxShape3D" id="BoxShape_hopper"]
+size = Vector3(1.3, 1.2, 1.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_btn"]
+size = Vector3(0.95, 0.9, 0.85)
+
+[node name="StationQuestBoard" type="Node3D" node_paths=PackedStringArray("trophy_receptor", "action_interactable", "header_label", "status_label", "action_label", "status_beacon_mesh", "board_sound")]
+script = ExtResource("1_board")
+trophy_receptor = NodePath("QuestTrophyReceptor")
+action_interactable = NodePath("BtnQuestAction")
+header_label = NodePath("ScreenMesh/HeaderLabel3D")
+status_label = NodePath("ScreenMesh/StatusLabel3D")
+action_label = NodePath("BtnQuestAction/ActionLabel3D")
+status_beacon_mesh = NodePath("StatusBeaconMesh")
+board_sound = NodePath("BoardSound")
+
+[node name="ConsoleMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("BoxMesh_console")
+
+[node name="ScreenMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.85, -0.35)
+material_override = SubResource("Mat_screen_bg")
+mesh = SubResource("BoxMesh_screen")
+
+[node name="HeaderLabel3D" type="Label3D" parent="ScreenMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0.09)
+pixel_size = 0.0042
+modulate = Color(0.55, 0.95, 1, 1)
+text = "ESTAÇÃO 01  |  CRÉDITOS: 30 CR"
+font_size = 30
+outline_size = 6
+
+[node name="StatusLabel3D" type="Label3D" parent="ScreenMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.09)
+pixel_size = 0.0036
+modulate = Color(1, 0.94, 0.72, 1)
+text = "QUEST SETOR 01: Caçar Polvo-Gerente
+Aceite a Quest para liberar a saída."
+font_size = 24
+outline_size = 5
+autowrap_mode = 3
+width = 620.0
+
+[node name="HopperMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.35, 0.1)
+mesh = SubResource("BoxMesh_hopper")
+
+[node name="HopperTag" type="Label3D" parent="HopperMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0.1)
+pixel_size = 0.0032
+modulate = Color(1, 0.6, 0.92, 1)
+text = "ENTREGAR NÚCLEO
+DO BOSS AQUI"
+font_size = 22
+outline_size = 5
+
+[node name="QuestTrophyReceptor" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.6, 0.1)
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("2_drop")
+accepted_tag = &"boss_trophy"
+
+[node name="Shape" type="CollisionShape3D" parent="QuestTrophyReceptor"]
+shape = SubResource("BoxShape_hopper")
+
+[node name="StatusBeaconMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 2.75, -0.35)
+mesh = SubResource("BoxMesh_beacon")
+
+[node name="BtnQuestAction" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.16, 0.35)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_inter")
+action_prompt = "[E] ACEITAR QUEST & ABRIR SAÍDA"
+
+[node name="Mesh" type="MeshInstance3D" parent="BtnQuestAction"]
+material_override = SubResource("Mat_btn_quest")
+mesh = SubResource("BoxMesh_btn")
+
+[node name="Shape" type="CollisionShape3D" parent="BtnQuestAction"]
+shape = SubResource("BoxShape_btn")
+
+[node name="ActionLabel3D" type="Label3D" parent="BtnQuestAction"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.1)
+pixel_size = 0.003
+modulate = Color(0.65, 1, 0.72, 1)
+text = "[E] ACEITAR QUEST"
+font_size = 22
+outline_size = 5
+
+[node name="BoardSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+script = ExtResource("4_snd")
+preset_id = &"coin_deposit"
+base_volume_db = 0.0
+max_distance = 28.0

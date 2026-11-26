@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="1_cwo3q"]
+[ext_resource type="ArrayMesh" path="res://game/submarine_coop/segments/hull_joints/meshes/mesh_ext_step_corner_m.res" id="2_qn5t5"]
+
+[node name="HullJointExtStepCornerM" type="Node3D" unique_id=1634280887]
+
+[node name="JointMesh" type="MeshInstance3D" parent="." unique_id=1062405413]
+material_override = ExtResource("1_cwo3q")
+mesh = ExtResource("2_qn5t5")

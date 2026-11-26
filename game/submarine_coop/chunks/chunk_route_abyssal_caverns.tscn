@@ -1,0 +1,162 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/modular_route_chunk_3d.gd" id="1_chunk"]
+[ext_resource type="Material" path="res://assets/materials/mat_abyss_seabed.tres" id="2_seabed"]
+[ext_resource type="Material" path="res://assets/materials/mat_abyss_rock.tres" id="3_rock"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(110, 2, 110)
+
+[sub_resource type="StandardMaterial3D" id="Mat_seabed"]
+albedo_color = Color(0.06, 0.08, 0.08, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = ExtResource("2_seabed")
+size = Vector3(110, 2, 110)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall"]
+size = Vector3(8, 22, 22)
+
+[sub_resource type="StandardMaterial3D" id="Mat_basalt"]
+albedo_color = Color(0.08, 0.095, 0.09, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = ExtResource("3_rock")
+size = Vector3(8, 22, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape_roof_bridge"]
+size = Vector3(44, 4.5, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof_bridge"]
+material = ExtResource("3_rock")
+size = Vector3(44, 4.5, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape_shelf"]
+size = Vector3(10, 8, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shelf"]
+material = ExtResource("3_rock")
+size = Vector3(10, 8, 10)
+
+[sub_resource type="StandardMaterial3D" id="Mat_biolum_coral"]
+albedo_color = Color(0.14, 0.24, 0.2, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(0.08, 0.22, 0.18, 1)
+emission_energy_multiplier = 0.22
+
+[sub_resource type="CylinderMesh" id="Mesh_crystal_cluster"]
+material = SubResource("Mat_biolum_coral")
+top_radius = 0.2
+bottom_radius = 0.7
+height = 3.5
+radial_segments = 20
+
+[node name="ChunkRouteAbyssalCaverns" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_id = &"abyssal_caverns"
+chunk_length = 110.0
+
+[node name="Geometry" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="SeabedCol" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14, -55)
+shape = SubResource("BoxShape_floor")
+
+[node name="SeabedMesh" type="MeshInstance3D" parent="Geometry/SeabedCol"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WallLeft" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, -3, -24)
+shape = SubResource("BoxShape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallLeft"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="WallRight" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -3, -84)
+shape = SubResource("BoxShape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallRight"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="CavernCeilingBridge" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, -48)
+shape = SubResource("BoxShape_roof_bridge")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/CavernCeilingBridge"]
+mesh = SubResource("BoxMesh_roof_bridge")
+
+[node name="WestNestShelf" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -9, -54)
+shape = SubResource("BoxShape_shelf")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WestNestShelf"]
+mesh = SubResource("BoxMesh_shelf")
+
+[node name="EastCrystalShelf" type="CollisionShape3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -9, -78)
+shape = SubResource("BoxShape_shelf")
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/EastCrystalShelf"]
+mesh = SubResource("BoxMesh_shelf")
+
+[node name="DecorBiolumA" type="MeshInstance3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -11.5, -24)
+mesh = SubResource("Mesh_crystal_cluster")
+
+[node name="DecorBiolumB" type="MeshInstance3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -11.5, -90)
+mesh = SubResource("Mesh_crystal_cluster")
+
+[node name="CavernLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -50)
+light_color = Color(0.28, 0.42, 0.38, 1)
+light_energy = 1.8
+omni_range = 24.0
+
+[node name="LootSpawn1" type="Marker3D" parent="." groups=["chunk_loot_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, -26)
+
+[node name="LootSpawn2" type="Marker3D" parent="." groups=["chunk_loot_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.5, -86)
+
+[node name="EnemyAmbush1" type="Marker3D" parent="." groups=["chunk_enemy_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 4.5, -34)
+metadata/strategic_required = true
+
+[node name="EnemyAmbush2" type="Marker3D" parent="." groups=["chunk_enemy_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.0, -56)
+
+[node name="EnemyAmbush3" type="Marker3D" parent="." groups=["chunk_enemy_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, -1.5, -92)
+
+[node name="HazardSpawn1" type="Marker3D" parent="." groups=["chunk_hazard_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -40)
+
+[node name="HazardSpawn2" type="Marker3D" parent="." groups=["chunk_hazard_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2.0, -72)
+
+[node name="ObstacleAnchor1" type="Marker3D" parent="." groups=["chunk_obstacle_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+metadata/obstacle_type = 2
+
+[node name="ObstacleAnchor2" type="Marker3D" parent="." groups=["chunk_obstacle_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -68)
+metadata/obstacle_type = 3
+
+[node name="ObstacleAnchor3" type="Marker3D" parent="." groups=["chunk_obstacle_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -96)
+
+[node name="NestAnchor1" type="Marker3D" parent="." groups=["chunk_nest_anchors"]]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -13, -5.0, -54)
+
+[node name="ToolLootAnchor1" type="Marker3D" parent="." groups=["chunk_tool_loot_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -5.0, -78)
+
+[node name="ToolLootAnchor2" type="Marker3D" parent="." groups=["chunk_tool_loot_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -13.0, -28)

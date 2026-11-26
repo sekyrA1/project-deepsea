@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/cartoon_post_process.gdshader" id="1_shader"]
+
+[resource]
+render_priority = -10
+shader = ExtResource("1_shader")
+shader_parameter/outline_color = Color(0.008, 0.016, 0.018, 1)
+shader_parameter/outline_thickness = 1.0
+shader_parameter/depth_edge_threshold = 0.4
+shader_parameter/normal_edge_threshold = 0.5
+shader_parameter/outline_strength = 0.0
+shader_parameter/outline_fade_start = 12.0
+shader_parameter/outline_fade_end = 32.0
+shader_parameter/shadow_lift = 0.0
+shader_parameter/deep_shadow_tint = Color(0.015, 0.045, 0.05, 1)
+shader_parameter/warm_highlight_tint = Color(1.06, 0.94, 0.8, 1)
+shader_parameter/saturation_boost = 0.78
+shader_parameter/contrast_amount = 1.18
+shader_parameter/toon_quantize_blend = 0.0
+shader_parameter/toon_steps = 16.0
+shader_parameter/vignette_strength = 0.36
+shader_parameter/grain_strength = 0.026
+shader_parameter/dither_strength = 0.016

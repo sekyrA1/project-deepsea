@@ -1,0 +1,146 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_container_node.gd" id="1_res_cont"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/physics_environment_zone_3d.gd" id="2_env_zone"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_impact_propagator_3d.gd" id="3_impact"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_thruster_3d.gd" id="4_thruster"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/procedural_part_animator_3d.gd" id="5_anim"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/grid_craft_assembler_3d.gd" id="6_grid_assembler"]
+[ext_resource type="Material" path="res://assets/materials/mat_flood_water.tres" id="7_mat_water"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/blueprint_sub_grid_default.tres" id="8_blueprint"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="9_snd"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/submarine_torpedo_cannon_3d.gd" id="10_cannon"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/projectiles/proj_carrot_torpedo.tscn" id="11_torpedo"]
+[ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_bubble.tres" id="12_mat_vfx_bubble"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_flood"]
+size = Vector2(5.6, 9.6)
+
+[sub_resource type="Gradient" id="Grad_ocean_dust"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(0.55, 0.85, 0.92, 0, 0.6, 0.88, 0.94, 0.42, 0.5, 0.78, 0.86, 0.28, 0.45, 0.72, 0.8, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_ocean_dust"]
+gradient = SubResource("Grad_ocean_dust")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_ocean_dust"]
+emission_shape = 3
+emission_box_extents = Vector3(4.5, 3.0, 9.0)
+direction = Vector3(0, 1, 0)
+spread = 15.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.65
+gravity = Vector3(0, 0.35, 0)
+scale_min = 0.08
+scale_max = 0.18
+color_ramp = SubResource("GradTex_ocean_dust")
+turbulence_enabled = true
+turbulence_noise_strength = 0.35
+turbulence_noise_scale = 2.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_ocean_speck"]
+material = ExtResource("12_mat_vfx_bubble")
+size = Vector2(0.28, 0.28)
+
+[node name="SubmarineCraftGrid" type="StaticBody3D" groups=["craft_bodies"]]
+collision_layer = 2
+collision_mask = 1
+
+[node name="SteamContainer" type="Node" parent="." groups=["resource_containers"]]
+script = ExtResource("1_res_cont")
+resource_id = &"steam"
+max_value = 100.0
+start_value = 45.0
+passive_delta_per_sec = -0.45
+
+[node name="ElectricityContainer" type="Node" parent="." groups=["resource_containers"]]
+script = ExtResource("1_res_cont")
+resource_id = &"electricity"
+max_value = 100.0
+start_value = 100.0
+
+[node name="FloodWaterContainer" type="Node" parent="." groups=["resource_containers"]]
+script = ExtResource("1_res_cont")
+resource_id = &"flood_water"
+max_value = 100.0
+start_value = 0.0
+
+[node name="PhysicsEnvironmentZone3D" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 12
+script = ExtResource("2_env_zone")
+interior_locomotion_tag = &"walk"
+exterior_locomotion_tag = &"swim_3d"
+interior_gravity_scale = 1.0
+exterior_gravity_scale = 0.04
+
+[node name="CraftImpactPropagator3D" type="Node" parent="." node_paths=PackedStringArray("craft_body", "grid_assembler", "environment_zone")]
+script = ExtResource("3_impact")
+craft_body = NodePath("..")
+grid_assembler = NodePath("../GridCraftAssembler3D")
+environment_zone = NodePath("../PhysicsEnvironmentZone3D")
+
+[node name="CraftThruster3D" type="Node" parent="." groups=["craft_thrusters"] node_paths=PackedStringArray("craft_body", "environment_zone", "power_source_container", "ballast_weight_container", "impact_propagator")]
+script = ExtResource("4_thruster")
+craft_body = NodePath("..")
+environment_zone = NodePath("../PhysicsEnvironmentZone3D")
+power_source_container = NodePath("../SteamContainer")
+ballast_weight_container = NodePath("../FloodWaterContainer")
+impact_propagator = NodePath("../CraftImpactPropagator3D")
+
+[node name="CellsContainer" type="Node3D" parent="."]
+
+[node name="FloodWaterPlane" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+material_override = ExtResource("7_mat_water")
+mesh = SubResource("PlaneMesh_flood")
+
+[node name="FloodWaterAnimator" type="Node" parent="FloodWaterPlane" node_paths=PackedStringArray("target_mesh_node")]
+script = ExtResource("5_anim")
+target_mesh_node = NodePath("..")
+mode = 1
+min_vector = Vector3(0, -0.15, 0)
+max_vector = Vector3(0, 2.2, 0)
+smoothing_speed = 4.0
+bind_resource_id = &"flood_water"
+
+[node name="GridCraftAssembler3D" type="Node" parent="." node_paths=PackedStringArray("craft_body", "cells_parent", "environment_zone", "thruster", "impact_propagator", "flood_water_plane")]
+script = ExtResource("6_grid_assembler")
+craft_body = NodePath("..")
+cells_parent = NodePath("../CellsContainer")
+environment_zone = NodePath("../PhysicsEnvironmentZone3D")
+thruster = NodePath("../CraftThruster3D")
+impact_propagator = NodePath("../CraftImpactPropagator3D")
+flood_water_plane = NodePath("../FloodWaterPlane")
+blueprint = ExtResource("8_blueprint")
+
+[node name="AmbientHullBubbles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -1.5)
+amount = 60
+lifetime = 2.8
+process_material = SubResource("PartMat_ocean_dust")
+draw_pass_1 = SubResource("QuadMesh_ocean_speck")
+
+[node name="ImpactClankSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("9_snd")
+preset_id = &"metal_clank"
+base_volume_db = 2.0
+max_distance = 36.0
+
+[node name="BowCannonSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -5.0)
+script = ExtResource("9_snd")
+preset_id = &"carrot_whistle"
+base_volume_db = 3.0
+max_distance = 45.0
+
+[node name="SubmarineTorpedoCannon3D" type="Node" parent="." node_paths=PackedStringArray("craft_body", "grid_assembler", "steam_container", "fire_sound")]
+script = ExtResource("10_cannon")
+craft_body = NodePath("..")
+grid_assembler = NodePath("../GridCraftAssembler3D")
+steam_container = NodePath("../SteamContainer")
+fire_sound = NodePath("../BowCannonSound")
+projectile_scene = ExtResource("11_torpedo")
+
+[connection signal="craft_impacted" from="CraftImpactPropagator3D" to="ImpactClankSound" method="play_sfx_arg"]

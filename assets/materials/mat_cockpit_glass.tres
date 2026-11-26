@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://hhxahx365m1j"]
+
+[ext_resource type="Shader" path="res://assets/shaders/submarine_glass.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/tint_color = Color(0.05, 0.11, 0.11, 1)
+shader_parameter/fresnel_color = Color(0.22, 0.34, 0.32, 1)
+shader_parameter/base_alpha = 0.16
+shader_parameter/fresnel_alpha = 0.48
+shader_parameter/fresnel_power = 2.6
+shader_parameter/sheen_strength = 0.08
+shader_parameter/emission_strength = 0.04
+shader_parameter/glass_roughness = 0.14
+shader_parameter/glass_metallic = 0.12

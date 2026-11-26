@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/abyssal_creature_skin.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/dorsal_color = Color(0.16, 0.2, 0.18, 1)
+shader_parameter/ventral_color = Color(0.42, 0.39, 0.36, 1)
+shader_parameter/spot_color = Color(0.07, 0.09, 0.08, 1)
+shader_parameter/scale_freq = 14.0
+shader_parameter/skin_roughness = 0.44
+shader_parameter/normal_strength = 0.18

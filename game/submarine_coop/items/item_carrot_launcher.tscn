@@ -1,0 +1,139 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_carrot_launcher.tres" id="2_def"]
+[ext_resource type="Script" path="res://addons/modular_weapons_3d/modular_weapon_3d.gd" id="3_weap"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/weapons/weapon_def_carrot_launcher.tres" id="4_wdef"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="5_snd"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="6_hazard"]
+[ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_fire.tres" id="7_mat_vfx_fire"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_cl"]
+size = Vector3(0.16, 0.2, 0.62)
+
+[sub_resource type="StandardMaterial3D" id="Mat_tube_green"]
+albedo_color = Color(0.24, 0.42, 0.26, 1)
+metallic = 0.55
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_carrot_tip"]
+albedo_color = Color(0.98, 0.45, 0.08, 1)
+roughness = 0.52
+
+[sub_resource type="CylinderMesh" id="CylMesh_tube"]
+top_radius = 0.068
+bottom_radius = 0.068
+height = 0.52
+radial_segments = 14
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.062
+outer_radius = 0.082
+rings = 14
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_handle"]
+size = Vector3(0.048, 0.11, 0.06)
+
+[sub_resource type="CylinderMesh" id="CylMesh_carrot_tip"]
+top_radius = 0.015
+bottom_radius = 0.046
+height = 0.14
+radial_segments = 12
+
+[sub_resource type="Gradient" id="Grad_launch_puff"]
+offsets = PackedFloat32Array(0, 0.2, 0.65, 1)
+colors = PackedColorArray(2.2, 1.4, 0.45, 1, 1.8, 0.68, 0.14, 0.9, 1.1, 0.32, 0.06, 0.45, 0.4, 0.12, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_launch_puff"]
+gradient = SubResource("Grad_launch_puff")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_puff"]
+direction = Vector3(0, 0, -1)
+spread = 24.0
+initial_velocity_min = 2.2
+initial_velocity_max = 5.0
+gravity = Vector3(0, 0.4, 0)
+damping_min = 2.0
+damping_max = 3.2
+angle_min = -180.0
+angle_max = 180.0
+scale_min = 0.24
+scale_max = 0.48
+color_ramp = SubResource("GradTex_launch_puff")
+
+[sub_resource type="QuadMesh" id="QuadMesh_puff"]
+material = ExtResource("7_mat_vfx_fire")
+size = Vector2(0.45, 0.45)
+
+[node name="ItemCarrotLauncher" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 2.2
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_cl")
+
+[node name="BarrelTubeMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.02, 0)
+material_override = SubResource("Mat_tube_green")
+mesh = SubResource("CylMesh_tube")
+
+[node name="MuzzleRingMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.02, -0.25)
+material_override = ExtResource("6_hazard")
+mesh = SubResource("TorusMesh_ring")
+
+[node name="RearBreechRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.02, 0.25)
+material_override = ExtResource("6_hazard")
+mesh = SubResource("TorusMesh_ring")
+
+[node name="GripMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, -0.078, 0.02)
+material_override = ExtResource("6_hazard")
+mesh = SubResource("BoxMesh_handle")
+
+[node name="LoadedCarrotTip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.02, -0.27)
+material_override = SubResource("Mat_carrot_tip")
+mesh = SubResource("CylMesh_carrot_tip")
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.34)
+
+[node name="LaunchParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.3)
+emitting = false
+amount = 28
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.9
+process_material = SubResource("PartMat_puff")
+draw_pass_1 = SubResource("QuadMesh_puff")
+
+[node name="FireSound" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("5_snd")
+preset_id = &"carrot_whistle"
+base_volume_db = 0.0
+max_distance = 26.0
+
+[node name="HitSound" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("5_snd")
+preset_id = &"plunger_pop"
+base_volume_db = 0.0
+max_distance = 24.0
+
+[node name="Grabbable3D" type="Node" parent="."]
+script = ExtResource("1_grab")
+definition = ExtResource("2_def")
+
+[node name="ModularWeapon3D" type="Node" parent="." node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_particles", "fire_sound", "hit_sound")]
+script = ExtResource("3_weap")
+definition = ExtResource("4_wdef")
+grabbable = NodePath("../Grabbable3D")
+muzzle_marker = NodePath("../Muzzle")
+fire_particles = NodePath("../LaunchParticles")
+fire_sound = NodePath("../FireSound")
+hit_sound = NodePath("../HitSound")

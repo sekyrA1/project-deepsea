@@ -1,0 +1,223 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://addons/moving_craft_physics/grid_hull_cell_3d.gd" id="1_cell"]
+[ext_resource type="Script" path="res://addons/modular_resources_grid/resource_threshold_listener.gd" id="2_thresh"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_socket_3d.gd" id="3_sock"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="4_mat_rib"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/segments/craft_block_hull.tscn" id="5_hull_block"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/craft_ladder_area_3d.gd" id="6_ladder"]
+[ext_resource type="Script" path="res://addons/moving_craft_physics/hull_curved_trim_3d.gd" id="7_trim"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="8_mat_hull"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_hull_floor"]
+albedo_color = Color(0.1, 0.11, 0.11, 1)
+metallic = 0.42
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="BoxMesh_bulkhead"]
+size = Vector3(0.16, 2.36, 0.14)
+
+[sub_resource type="CylinderMesh" id="CylMesh_bulkhead_round"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 2.36
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="CylMesh_ladder_rail"]
+top_radius = 0.032
+bottom_radius = 0.032
+height = 2.5
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="CylMesh_ladder_rung"]
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.46
+radial_segments = 20
+
+[sub_resource type="BoxShape3D" id="BoxShape_ladder"]
+size = Vector3(0.84, 2.5, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_walkway"]
+size = Vector3(0.98, 0.14, 1.72)
+
+[sub_resource type="CylinderMesh" id="CylMesh_walkway_lip"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 1.72
+radial_segments = 24
+
+[sub_resource type="BoxShape3D" id="BoxShape_walkway"]
+size = Vector3(0.98, 0.14, 1.72)
+
+[node name="GridHullCellBasic" type="Node3D" node_paths=PackedStringArray("face_pos_x", "face_neg_x", "face_pos_y", "face_neg_y", "face_pos_z", "face_neg_z", "bulkhead_pos_z", "ladder_pos_y", "upper_deck_walkway_neg_y", "curved_trim")]
+script = ExtResource("1_cell")
+interior_bounds_size = Vector3(1.82, 2.32, 1.82)
+interior_bounds_offset = Vector3(0, 1.25, 0)
+face_pos_x = NodePath("FacePosX")
+face_neg_x = NodePath("FaceNegX")
+face_pos_y = NodePath("FacePosY")
+face_neg_y = NodePath("FaceNegY")
+face_pos_z = NodePath("FacePosZ")
+face_neg_z = NodePath("FaceNegZ")
+bulkhead_pos_z = NodePath("BulkheadPosZ")
+ladder_pos_y = NodePath("LadderPosY")
+upper_deck_walkway_neg_y = NodePath("UpperDeckWalkwayNegY")
+curved_trim = NodePath("CurvedTrim")
+
+[node name="FacePosX" parent="." instance=ExtResource("5_hull_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 1.25, 0)
+panel_size = Vector3(0.14, 2.5, 2)
+inward_normal = Vector3(-1, 0, 0)
+
+[node name="FaceNegX" parent="." instance=ExtResource("5_hull_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 1.25, 0)
+panel_size = Vector3(0.14, 2.5, 2)
+inward_normal = Vector3(1, 0, 0)
+
+[node name="FacePosY" parent="." instance=ExtResource("5_hull_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.43, 0)
+panel_size = Vector3(2, 0.14, 2)
+inward_normal = Vector3(0, -1, 0)
+
+[node name="FaceNegY" parent="." instance=ExtResource("5_hull_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+panel_size = Vector3(2, 0.14, 2)
+inward_normal = Vector3(0, 1, 0)
+
+[node name="FacePosZ" parent="." instance=ExtResource("5_hull_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.93)
+panel_size = Vector3(2, 2.5, 0.14)
+inward_normal = Vector3(0, 0, -1)
+
+[node name="FaceNegZ" parent="." instance=ExtResource("5_hull_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.93)
+panel_size = Vector3(2, 2.5, 0.14)
+inward_normal = Vector3(0, 0, 1)
+
+[node name="BulkheadPosZ" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1)
+
+[node name="FrameLeft" type="MeshInstance3D" parent="BulkheadPosZ"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0, 0)
+material_override = SubResource("Mat_hull_floor")
+mesh = SubResource("BoxMesh_bulkhead")
+
+[node name="FrameLeftRound" type="MeshInstance3D" parent="BulkheadPosZ/FrameLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0, 0)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_bulkhead_round")
+
+[node name="FrameRight" type="MeshInstance3D" parent="BulkheadPosZ"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0, 0)
+material_override = SubResource("Mat_hull_floor")
+mesh = SubResource("BoxMesh_bulkhead")
+
+[node name="FrameRightRound" type="MeshInstance3D" parent="BulkheadPosZ/FrameRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0, 0)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_bulkhead_round")
+
+[node name="LadderPosY" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 1.35, 0)
+
+[node name="RailFront" type="MeshInstance3D" parent="LadderPosY"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.22)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_ladder_rail")
+
+[node name="RailRear" type="MeshInstance3D" parent="LadderPosY"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.22)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_ladder_rail")
+
+[node name="Rung1" type="MeshInstance3D" parent="LadderPosY"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, -0.9, 0)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_ladder_rung")
+
+[node name="Rung2" type="MeshInstance3D" parent="LadderPosY"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, -0.45, 0)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_ladder_rung")
+
+[node name="Rung3" type="MeshInstance3D" parent="LadderPosY"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_ladder_rung")
+
+[node name="Rung4" type="MeshInstance3D" parent="LadderPosY"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.45, 0)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_ladder_rung")
+
+[node name="Rung5" type="MeshInstance3D" parent="LadderPosY"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.9, 0)
+material_override = ExtResource("4_mat_rib")
+mesh = SubResource("CylMesh_ladder_rung")
+
+[node name="LadderArea" type="Area3D" parent="LadderPosY"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0, 0)
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+script = ExtResource("6_ladder")
+is_ladder_active = false
+
+[node name="Shape" type="CollisionShape3D" parent="LadderPosY/LadderArea"]
+shape = SubResource("BoxShape_ladder")
+disabled = true
+
+[node name="UpperDeckWalkwayNegY" type="Node3D" parent="."]
+visible = false
+
+[node name="WalkwayMesh" type="MeshInstance3D" parent="UpperDeckWalkwayNegY"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 0.07, 0)
+material_override = SubResource("Mat_hull_floor")
+mesh = SubResource("BoxMesh_walkway")
+
+[node name="WalkwayEdgeLip" type="MeshInstance3D" parent="UpperDeckWalkwayNegY"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, -0.12, 0.07, 0)
+material_override = ExtResource("8_mat_hull")
+mesh = SubResource("CylMesh_walkway_lip")
+
+[node name="WalkwayCol" type="CollisionShape3D" parent="UpperDeckWalkwayNegY"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 0.07, 0)
+shape = SubResource("BoxShape_walkway")
+
+[node name="CellLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+light_color = Color(1, 0.64, 0.28, 1)
+light_energy = 1.35
+omni_range = 4.6
+omni_attenuation = 1.5
+
+[node name="ElectricityListener" type="Node" parent="."]
+script = ExtResource("2_thresh")
+target_resource_id = &"electricity"
+threshold_ratio = 0.1
+
+[node name="SocketWallLeft" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.14, 0)
+script = ExtResource("3_sock")
+socket_type = &"wall_module"
+
+[node name="SocketWallRight" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0.82, 0.14, 0)
+script = ExtResource("3_sock")
+socket_type = &"wall_module"
+
+[node name="SocketFloorCenter" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+script = ExtResource("3_sock")
+socket_type = &"floor_station"
+
+[node name="CurvedTrim" type="Node3D" parent="."]
+script = ExtResource("7_trim")
+joint_material = ExtResource("8_mat_hull")
+cove_material = ExtResource("8_mat_hull")
+rib_material = ExtResource("8_mat_hull")
+
+[connection signal="state_changed" from="ElectricityListener" to="CellLight" method="set_visible"]

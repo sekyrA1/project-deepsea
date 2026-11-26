@@ -1,0 +1,70 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/debris_cable_snare_3d.gd" id="1_snare"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="2_snd"]
+
+[sub_resource type="CylinderShape3D" id="CylShape_snare"]
+radius = 2.6
+height = 12.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_steel_cable"]
+albedo_color = Color(0.16, 0.17, 0.19, 1)
+metallic = 0.65
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="CylMesh_cable"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 12.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_kelp_ribbon"]
+albedo_color = Color(0.12, 0.3, 0.15, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_kelp"]
+size = Vector3(0.45, 7.5, 0.08)
+
+[node name="HazardDebrisCable" type="Area3D" node_paths=PackedStringArray("cables_visual_root", "snag_sound", "beacon_light")]
+collision_layer = 0
+collision_mask = 34
+script = ExtResource("1_snare")
+cables_visual_root = NodePath("CableVisuals")
+snag_sound = NodePath("SnagSound")
+beacon_light = NodePath("CableWarningLight")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CylShape_snare")
+
+[node name="CableVisuals" type="Node3D" parent="."]
+
+[node name="MainCableA" type="MeshInstance3D" parent="CableVisuals"]
+transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -0.65, 0, 0)
+material_override = SubResource("Mat_steel_cable")
+mesh = SubResource("CylMesh_cable")
+
+[node name="MainCableB" type="MeshInstance3D" parent="CableVisuals"]
+transform = Transform3D(0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0, 1, 0.7, 0, 0.4)
+material_override = SubResource("Mat_steel_cable")
+mesh = SubResource("CylMesh_cable")
+
+[node name="KelpCurtainA" type="MeshInstance3D" parent="CableVisuals"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -0.2, 0.5, -0.3)
+material_override = SubResource("Mat_kelp_ribbon")
+mesh = SubResource("BoxMesh_kelp")
+
+[node name="KelpCurtainB" type="MeshInstance3D" parent="CableVisuals"]
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, 0.35, -0.4, 0.25)
+material_override = SubResource("Mat_kelp_ribbon")
+mesh = SubResource("BoxMesh_kelp")
+
+[node name="CableWarningLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+light_color = Color(1, 0.48, 0.14, 1)
+light_energy = 2.6
+omni_range = 14.0
+
+[node name="SnagSound" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("2_snd")
+preset_id = &"metal_clank"
+base_volume_db = 3.0
+max_distance = 45.0

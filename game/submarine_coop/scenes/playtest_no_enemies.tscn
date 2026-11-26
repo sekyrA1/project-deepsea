@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/submarine_coop/scenes/submarine_craft_grid.tscn" id="1_sub"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/scenes/player_mechanic.tscn" id="2_player"]
+[ext_resource type="Script" uid="uid://b5ima4xhe4o5o" path="res://addons/coop_enet_session/coop_session_manager.gd" id="3_session"]
+[ext_resource type="Script" uid="uid://l8vya7ak2avt" path="res://addons/coop_enet_session/coop_item_sync_3d.gd" id="4_itemsync"]
+[ext_resource type="Script" uid="uid://o267miyu4gov" path="res://game/submarine_coop/scripts/coop_match_manager.gd" id="5_match"]
+[ext_resource type="Script" uid="uid://c8xvgc8mxnfgi" path="res://game/submarine_coop/scripts/lobby_and_end_ui.gd" id="6_ui"]
+[ext_resource type="Script" uid="uid://bb8oxjpi1fv3q" path="res://addons/endless_sector_3d/sector_economy_manager.gd" id="7_economy"]
+[ext_resource type="Script" uid="uid://dt44g5ur2cu70" path="res://addons/endless_sector_3d/endless_sector_director_3d.gd" id="8_director"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/chunks/chunk_bunker_start.tscn" id="9_bunker"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/chunks/chunk_route_kelp_ruins.tscn" id="10_route_kelp"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/chunks/chunk_route_wreck_trench.tscn" id="11_route_wreck"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/chunks/chunk_boss_arena.tscn" id="12_boss_chunk"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_scrap_pearl.tscn" id="13_pearl"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_coal.tscn" id="14_coal"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_hull_kit.tscn" id="15_hullkit"]
+[ext_resource type="Script" uid="uid://4cu584n3p47f" path="res://addons/endless_sector_3d/sector_quest_manager.gd" id="16_quest"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_boss_core.tscn" id="17_boss_core"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/chunks/chunk_route_abyssal_caverns.tscn" id="18_route_caverns"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/node_harvestable_crystal.tscn" id="19_tool_crystal"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_abyssal_crystal.tscn" id="20_crystal_item"]
+
+[sub_resource type="Environment" id="Environment_abyss"]
+background_mode = 1
+background_color = Color(0.004, 0.011, 0.014, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.025, 0.055, 0.062, 1)
+ambient_light_energy = 0.09
+tonemap_mode = 3
+ssao_enabled = true
+ssao_radius = 0.85
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.18
+glow_hdr_threshold = 1.15
+fog_enabled = true
+fog_light_color = Color(0.01, 0.03, 0.034, 1)
+fog_density = 0.042
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.032
+volumetric_fog_albedo = Color(0.16, 0.25, 0.24, 1)
+volumetric_fog_emission = Color(0.003, 0.01, 0.012, 1)
+volumetric_fog_anisotropy = 0.58
+volumetric_fog_length = 56.0
+
+[node name="PlaytestNoEnemies" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_abyss")
+
+[node name="DeepOceanSun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.92, -0.25, 0.3, 0, 0.77, 0.64, -0.39, -0.59, 0.71, 0, 50, -400)
+light_color = Color(0.16, 0.28, 0.3, 1)
+light_energy = 0.07
+
+[node name="ChunksContainer" type="Node3D" parent="."]
+
+[node name="SubmarineCraft" parent="." instance=ExtResource("1_sub")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="SpawnPoints" type="Node3D" parent="SubmarineCraft"]
+
+[node name="Spawn0" type="Marker3D" parent="SubmarineCraft/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.25, -2)
+
+[node name="Spawn1" type="Marker3D" parent="SubmarineCraft/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.25, -0.6)
+
+[node name="Spawn2" type="Marker3D" parent="SubmarineCraft/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.25, 0.2)
+
+[node name="Spawn3" type="Marker3D" parent="SubmarineCraft/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.25, 0.2)
+
+[node name="PlayersContainer" type="Node3D" parent="."]
+
+[node name="CoopSessionManager" type="Node" parent="." node_paths=PackedStringArray("players_parent", "spawn_points")]
+script = ExtResource("3_session")
+player_scene = ExtResource("2_player")
+players_parent = NodePath("../PlayersContainer")
+spawn_points = [NodePath("../SubmarineCraft/SpawnPoints/Spawn0"), NodePath("../SubmarineCraft/SpawnPoints/Spawn1"), NodePath("../SubmarineCraft/SpawnPoints/Spawn2"), NodePath("../SubmarineCraft/SpawnPoints/Spawn3")]
+
+[node name="SectorEconomyManager" type="Node" parent="." node_paths=PackedStringArray("session_manager")]
+script = ExtResource("7_economy")
+session_manager = NodePath("../CoopSessionManager")
+
+[node name="SectorQuestManager" type="Node" parent="." node_paths=PackedStringArray("economy_manager", "session_manager")]
+script = ExtResource("16_quest")
+economy_manager = NodePath("../SectorEconomyManager")
+session_manager = NodePath("../CoopSessionManager")
+
+[node name="EndlessSectorDirector3D" type="Node" parent="." node_paths=PackedStringArray("chunks_parent", "submarine", "thruster", "economy_manager", "quest_manager", "session_manager")]
+script = ExtResource("8_director")
+bunker_chunk_scene = ExtResource("9_bunker")
+route_chunk_scenes = Array[PackedScene]([ExtResource("10_route_kelp"), ExtResource("11_route_wreck"), ExtResource("18_route_caverns")])
+boss_chunk_scene = ExtResource("12_boss_chunk")
+boss_trophy_scene = ExtResource("17_boss_core")
+loot_pool = Array[PackedScene]([ExtResource("13_pearl"), ExtResource("14_coal"), ExtResource("15_hullkit"), ExtResource("20_crystal_item")])
+tool_loot_pool = Array[PackedScene]([ExtResource("19_tool_crystal")])
+chunks_parent = NodePath("../ChunksContainer")
+submarine = NodePath("../SubmarineCraft")
+thruster = NodePath("../SubmarineCraft/CraftThruster3D")
+economy_manager = NodePath("../SectorEconomyManager")
+quest_manager = NodePath("../SectorQuestManager")
+session_manager = NodePath("../CoopSessionManager")
+disable_enemies = true
+disable_hazards = true
+
+[node name="CoopItemSync3D" type="Node" parent="." node_paths=PackedStringArray("session_manager")]
+script = ExtResource("4_itemsync")
+session_manager = NodePath("../CoopSessionManager")
+
+[node name="CoopMatchManager" type="Node" parent="." node_paths=PackedStringArray("submarine", "thruster", "session_manager")]
+script = ExtResource("5_match")
+submarine = NodePath("../SubmarineCraft")
+thruster = NodePath("../SubmarineCraft/CraftThruster3D")
+session_manager = NodePath("../CoopSessionManager")
+target_distance = 99999.0
+
+[node name="LobbyAndEndUI" type="CanvasLayer" parent="." node_paths=PackedStringArray("session_manager", "match_manager")]
+script = ExtResource("6_ui")
+session_manager = NodePath("../CoopSessionManager")
+match_manager = NodePath("../CoopMatchManager")

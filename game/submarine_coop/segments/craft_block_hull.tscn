@@ -1,0 +1,183 @@
+[gd_scene format=3 uid="uid://b7lmevpogm0wb"]
+
+[ext_resource type="Script" uid="uid://bpd0f87dhngbd" path="res://addons/moving_craft_physics/craft_hull_block_3d.gd" id="1_block"]
+[ext_resource type="Script" uid="uid://b6jr1syptxqul" path="res://addons/damage_and_hazards_3d/health_component.gd" id="2_hp"]
+[ext_resource type="Script" uid="uid://dwvn36i712unx" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="3_inter"]
+[ext_resource type="Script" uid="uid://bcvuis3urts44" path="res://addons/damage_and_hazards_3d/repairable_node.gd" id="4_rep"]
+[ext_resource type="Script" uid="uid://58xqbo0riswi" path="res://addons/damage_and_hazards_3d/state_visual_switcher_3d.gd" id="5_vis"]
+[ext_resource type="Script" uid="uid://34ptuwjgqmg4" path="res://addons/modular_resources_grid/resource_modifier_node.gd" id="6_mod"]
+[ext_resource type="Script" uid="uid://cufj8p1gwo4pg" path="res://addons/damage_and_hazards_3d/physical_hazard_area_3d.gd" id="7_haz"]
+[ext_resource type="Script" uid="uid://c76gk56elwgf" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="8_snd"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="9_mat_intact"]
+[ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_water_spray.tres" id="10_mat_vfx_water"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_315ax"]
+size = Vector3(2, 2.5, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f4ryr"]
+size = Vector3(2, 2.5, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="Mat_hull_damaged"]
+albedo_color = Color(0.58, 0.44, 0.16, 1)
+metallic = 0.5
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_hull_broken"]
+albedo_color = Color(0.45, 0.12, 0.1, 1)
+metallic = 0.35
+roughness = 0.75
+emission_enabled = true
+emission = Color(0.65, 0.12, 0.06, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_il5ca"]
+size = Vector3(2, 2.5, 0.36)
+
+[sub_resource type="BoxShape3D" id="BoxShape_hazard"]
+size = Vector3(1.1, 1.1, 1.1)
+
+[sub_resource type="Gradient" id="Grad_breach"]
+offsets = PackedFloat32Array(0, 0.16, 0.65, 1)
+colors = PackedColorArray(0.75, 0.94, 1, 0, 0.72, 0.92, 0.98, 0.78, 0.52, 0.78, 0.88, 0.45, 0.4, 0.68, 0.78, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_breach"]
+gradient = SubResource("Grad_breach")
+
+[sub_resource type="Curve" id="Curve_breach"]
+_data = [Vector2(0, 0.3), 0.0, 1.3, 0, 0, Vector2(0.5, 0.95), 0.6, 0.6, 0, 0, Vector2(1, 1.45), 0.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_breach"]
+curve = SubResource("Curve_breach")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_vwayy"]
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 0, 1)
+spread = 28.0
+initial_velocity_min = 2.6
+initial_velocity_max = 5.4
+angular_velocity_min = -65.0
+angular_velocity_max = 65.0
+gravity = Vector3(0, -3.8, 0)
+damping_min = 1.6
+damping_max = 2.6
+scale_min = 0.25
+scale_max = 0.52
+scale_curve = SubResource("CurveTex_breach")
+color_ramp = SubResource("GradTex_breach")
+turbulence_enabled = true
+turbulence_noise_strength = 0.55
+turbulence_noise_scale = 2.6
+
+[sub_resource type="QuadMesh" id="QuadMesh_breach"]
+material = ExtResource("10_mat_vfx_water")
+size = Vector2(0.65, 0.65)
+
+[node name="CraftBlockHull" type="Node3D" unique_id=551575496 node_paths=PackedStringArray("health_component", "repairable_node", "leak_modifier", "breach_hazard", "breach_particles", "hull_collider", "repair_interact_shape", "intact_mesh", "damaged_mesh", "broken_mesh")]
+script = ExtResource("1_block")
+health_component = NodePath("HealthComponent")
+repairable_node = NodePath("RepairableNode")
+leak_modifier = NodePath("LeakFloodModifier")
+breach_hazard = NodePath("BreachHazardArea")
+breach_particles = NodePath("BreachWaterParticles")
+hull_collider = NodePath("Col")
+repair_interact_shape = NodePath("RepairInteractable/Shape")
+intact_mesh = NodePath("MeshIntact")
+damaged_mesh = NodePath("MeshDamaged")
+broken_mesh = NodePath("MeshBroken")
+
+[node name="Col" type="CollisionShape3D" parent="." unique_id=1282406489]
+shape = SubResource("BoxShape3D_315ax")
+
+[node name="MeshIntact" type="MeshInstance3D" parent="." unique_id=1109523179]
+material_override = ExtResource("9_mat_intact")
+mesh = SubResource("BoxMesh_f4ryr")
+
+[node name="MeshDamaged" type="MeshInstance3D" parent="." unique_id=1559955320]
+visible = false
+material_override = SubResource("Mat_hull_damaged")
+mesh = SubResource("BoxMesh_f4ryr")
+
+[node name="MeshBroken" type="MeshInstance3D" parent="." unique_id=503058989]
+visible = false
+material_override = SubResource("Mat_hull_broken")
+mesh = SubResource("BoxMesh_f4ryr")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=678064581]
+script = ExtResource("2_hp")
+max_health = 1000.0
+
+[node name="RepairInteractable" type="Area3D" parent="." unique_id=1782035790]
+collision_layer = 16
+collision_mask = 0
+monitorable = false
+script = ExtResource("3_inter")
+is_enabled = false
+action_prompt = "Vedar Rombo no Casco"
+
+[node name="Shape" type="CollisionShape3D" parent="RepairInteractable" unique_id=1233681615]
+shape = SubResource("BoxShape3D_il5ca")
+disabled = true
+
+[node name="RepairableNode" type="Node" parent="." unique_id=2106211475 node_paths=PackedStringArray("health_component", "interactable")]
+script = ExtResource("4_rep")
+health_component = NodePath("../HealthComponent")
+interactable = NodePath("../RepairInteractable")
+accepted_tool_tags = Array[StringName]([&"tool_wrench", &"tool_sealant"])
+repair_hold_time = 1.8
+repair_prompt = "Vedar Rombo no Casco"
+damaged_prompt = "Soldar Casco Amassado"
+
+[node name="StateVisualSwitcher3D" type="Node" parent="." unique_id=1229467403 node_paths=PackedStringArray("health_component", "active_when_broken_meshes", "active_when_damaged_meshes", "active_when_intact_meshes", "broken_particles")]
+script = ExtResource("5_vis")
+health_component = NodePath("../HealthComponent")
+active_when_broken_meshes = [NodePath("../MeshBroken")]
+active_when_damaged_meshes = [NodePath("../MeshDamaged")]
+active_when_intact_meshes = [NodePath("../MeshIntact")]
+broken_particles = [NodePath("../BreachWaterParticles")]
+
+[node name="LeakFloodModifier" type="Node" parent="." unique_id=1931974980]
+script = ExtResource("6_mod")
+target_resource_id = &"flood_water"
+continuous_rate_per_sec = 1.6
+
+[node name="BreachHazardArea" type="Area3D" parent="." unique_id=1706348740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
+collision_layer = 0
+collision_mask = 12
+monitoring = false
+script = ExtResource("7_haz")
+local_force_direction = Vector3(0, 0, 1)
+push_acceleration = 6.0
+disarm_held_items = false
+camera_trauma = 0.12
+
+[node name="Shape" type="CollisionShape3D" parent="BreachHazardArea" unique_id=1073018226]
+shape = SubResource("BoxShape_hazard")
+
+[node name="BreachWaterParticles" type="GPUParticles3D" parent="." unique_id=162334413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
+emitting = false
+amount = 56
+lifetime = 0.75
+process_material = SubResource("ParticleProcessMaterial_vwayy")
+draw_pass_1 = SubResource("QuadMesh_breach")
+
+[node name="BreachWaterSound" type="AudioStreamPlayer3D" parent="." unique_id=1451304939]
+script = ExtResource("8_snd")
+preset_id = &"water_bubbles"
+loop_preset = true
+base_volume_db = -3.0
+
+[node name="RepairClankSound" type="AudioStreamPlayer3D" parent="." unique_id=1588261470]
+script = ExtResource("8_snd")
+base_volume_db = -1.0
+
+[connection signal="depleted" from="HealthComponent" to="LeakFloodModifier" method="activate_modifier"]
+[connection signal="depleted" from="HealthComponent" to="BreachHazardArea" method="activate_hazard"]
+[connection signal="depleted" from="HealthComponent" to="BreachWaterSound" method="start_loop"]
+[connection signal="restored_full" from="HealthComponent" to="LeakFloodModifier" method="deactivate_modifier"]
+[connection signal="restored_full" from="HealthComponent" to="BreachHazardArea" method="deactivate_hazard"]
+[connection signal="restored_full" from="HealthComponent" to="BreachWaterSound" method="stop_loop"]
+[connection signal="restored_full" from="HealthComponent" to="RepairClankSound" method="play_sfx"]

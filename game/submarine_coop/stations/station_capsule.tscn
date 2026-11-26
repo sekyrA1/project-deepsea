@@ -1,0 +1,251 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://addons/moving_craft_physics/physics_environment_zone_3d.gd" id="1_env_zone"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_quest_npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/stations/station_bunker_vendor.tscn" id="3_vendor"]
+[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="4_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="5_rib"]
+[ext_resource type="Material" path="res://assets/materials/mat_cockpit_glass.tres" id="6_glass"]
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/procedural_station_decorator_3d.gd" id="7_deco"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_capsule_shell"]
+albedo_color = Color(0.14, 0.16, 0.15, 1)
+metallic = 0.45
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Mat_dry_floor"]
+albedo_color = Color(0.09, 0.1, 0.095, 1)
+metallic = 0.35
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Mat_airlock_seal"]
+transparency = 1
+albedo_color = Color(0.28, 0.32, 0.28, 0.18)
+emission_enabled = true
+emission = Color(0.45, 0.32, 0.14, 1)
+emission_energy_multiplier = 0.28
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(9.4, 0.8, 14.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = SubResource("Mat_dry_floor")
+size = Vector3(9.4, 0.8, 14.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_roof"]
+size = Vector3(9.2, 0.6, 14.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof"]
+material = SubResource("Mat_capsule_shell")
+size = Vector3(9.2, 0.6, 14.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_back"]
+size = Vector3(0.6, 4.2, 14.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_back"]
+material = SubResource("Mat_capsule_shell")
+size = Vector3(0.6, 4.2, 14.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_end"]
+size = Vector3(9.4, 4.2, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_end"]
+material = SubResource("Mat_capsule_shell")
+size = Vector3(9.4, 4.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_front_side"]
+size = Vector3(0.6, 4.2, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_front_side"]
+material = SubResource("Mat_capsule_shell")
+size = Vector3(0.6, 4.2, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_window_trim"]
+size = Vector3(0.6, 1.1, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_window_trim"]
+material = SubResource("Mat_capsule_shell")
+size = Vector3(0.6, 1.1, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_window"]
+size = Vector3(0.25, 2.2, 4.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_window"]
+material = ExtResource("6_glass")
+size = Vector3(0.25, 2.2, 4.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_lintel"]
+size = Vector3(0.6, 1.1, 3.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lintel"]
+material = ExtResource("5_rib")
+size = Vector3(0.6, 1.1, 3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ramp"]
+size = Vector3(3.0, 0.4, 4.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ramp"]
+material = ExtResource("4_hull")
+size = Vector3(3.0, 0.4, 4.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_seal"]
+material = SubResource("Mat_airlock_seal")
+size = Vector3(0.08, 3.1, 3.6)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_dome_cap"]
+material = ExtResource("4_hull")
+radius = 4.65
+height = 17.5
+radial_segments = 32
+rings = 12
+
+[sub_resource type="BoxShape3D" id="BoxShape_dry_zone"]
+size = Vector3(8.5, 4.0, 12.8)
+
+[node name="StationCapsule" type="Node3D"]
+
+[node name="HullBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+shape = SubResource("BoxShape_floor")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="HullBody/FloorCol"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="RoofCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 0)
+shape = SubResource("BoxShape_roof")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="HullBody/RoofCol"]
+mesh = SubResource("BoxMesh_roof")
+
+[node name="BackWallCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 2.0, 0)
+shape = SubResource("BoxShape_wall_back")
+
+[node name="Mesh" type="MeshInstance3D" parent="HullBody/BackWallCol"]
+mesh = SubResource("BoxMesh_wall_back")
+
+[node name="NorthEndWallCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, -6.7)
+shape = SubResource("BoxShape_wall_end")
+
+[node name="Mesh" type="MeshInstance3D" parent="HullBody/NorthEndWallCol"]
+mesh = SubResource("BoxMesh_wall_end")
+
+[node name="SouthEndWallCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 6.7)
+shape = SubResource("BoxShape_wall_end")
+
+[node name="Mesh" type="MeshInstance3D" parent="HullBody/SouthEndWallCol"]
+mesh = SubResource("BoxMesh_wall_end")
+
+[node name="FrontSouthWallCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 2.0, 4.4)
+shape = SubResource("BoxShape_wall_front_side")
+
+[node name="Mesh" type="MeshInstance3D" parent="HullBody/FrontSouthWallCol"]
+mesh = SubResource("BoxMesh_wall_front_side")
+
+[node name="FrontNorthLowerWall" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0.55, -4.4)
+shape = SubResource("BoxShape_wall_window_trim")
+
+[node name="Mesh" type="MeshInstance3D" parent="HullBody/FrontNorthLowerWall"]
+mesh = SubResource("BoxMesh_wall_window_trim")
+
+[node name="FrontNorthUpperWall" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 3.65, -4.4)
+shape = SubResource("BoxShape_wall_window_trim")
+
+[node name="Mesh" type="MeshInstance3D" parent="HullBody/FrontNorthUpperWall"]
+mesh = SubResource("BoxMesh_wall_window_trim")
+
+[node name="FrontWindowCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 2.1, -4.4)
+shape = SubResource("BoxShape_window")
+
+[node name="FrontWindowPane" type="MeshInstance3D" parent="HullBody/FrontWindowCol"]
+mesh = SubResource("BoxMesh_window")
+
+[node name="DoorLintelCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 3.65, 0)
+shape = SubResource("BoxShape_lintel")
+
+[node name="Mesh" type="MeshInstance3D" parent="HullBody/DoorLintelCol"]
+mesh = SubResource("BoxMesh_lintel")
+
+[node name="EntryRampCol" type="CollisionShape3D" parent="HullBody"]
+transform = Transform3D(0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0, 1, -5.6, -0.45, 0)
+shape = SubResource("BoxShape_ramp")
+
+[node name="Mesh" type="MeshInstance3D" parent="HullBody/EntryRampCol"]
+mesh = SubResource("BoxMesh_ramp")
+
+[node name="CapsuleDomeRoofVisual" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 4.45, 0)
+scale = Vector3(1, 1, 0.32)
+mesh = SubResource("CapsuleMesh_dome_cap")
+
+[node name="AirlockHydroSeal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.35, 1.55, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_seal")
+
+[node name="EntranceSignLabel3D" type="Label3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.75, 3.65, 0)
+pixel_size = 0.0055
+modulate = Color(0.92, 0.68, 0.34, 1)
+text = "DOCA DA ESTAÇÃO (AR SECO)
+ENTRE PELA ESCOTILHA"
+font_size = 30
+outline_size = 6
+
+[node name="DryInteriorZone" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 12
+script = ExtResource("1_env_zone")
+interior_locomotion_tag = &"walk"
+exterior_locomotion_tag = &"swim_3d"
+interior_gravity_scale = 1.0
+exterior_gravity_scale = 0.04
+
+[node name="Shape" type="CollisionShape3D" parent="DryInteriorZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+shape = SubResource("BoxShape_dry_zone")
+
+[node name="InteriorLightA" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 3.4, -2.8)
+light_color = Color(0.84, 0.88, 0.82, 1)
+light_energy = 2.4
+shadow_enabled = true
+omni_range = 13.0
+omni_attenuation = 1.4
+
+[node name="InteriorLightB" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 3.4, 2.8)
+light_color = Color(1, 0.6, 0.2, 1)
+light_energy = 3.2
+shadow_enabled = true
+omni_range = 13.0
+omni_attenuation = 1.4
+
+[node name="DoorBeaconLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 2.6, 0)
+light_color = Color(1, 0.54, 0.14, 1)
+light_energy = 6.2
+shadow_enabled = true
+omni_range = 16.0
+omni_attenuation = 1.35
+
+[node name="StationQuestNPC" parent="." instance=ExtResource("2_npc")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.4, 0, 3.2)
+
+[node name="StationBunkerVendor" parent="." instance=ExtResource("3_vendor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.6, 0, -2.8)
+
+[node name="ProceduralStationDecorator3D" type="Node3D" parent="."]
+script = ExtResource("7_deco")
