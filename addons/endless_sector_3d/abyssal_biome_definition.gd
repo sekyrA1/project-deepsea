@@ -11,6 +11,8 @@ enum TerrainArchetype {
 	CORAL_REEF = 3,
 	ROCK_SPIRES = 4,
 	SEAMOUNT_ISLAND = 5,
+	SURFACE_ARCHIPELAGO = 6,
+	VOID_MONOLITHS = 7,
 }
 
 @export var biome_id: StringName = &"rust_kelp_shallows"

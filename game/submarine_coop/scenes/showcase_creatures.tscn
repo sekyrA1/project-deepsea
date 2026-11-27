@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/creatures_showcase.gd" id="1_showcase"]
+
+[sub_resource type="Environment" id="Environment_gallery"]
+background_mode = 1
+background_color = Color(0.03, 0.055, 0.075, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.58, 0.66, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.45
+glow_bloom = 0.15
+fog_enabled = false
+volumetric_fog_enabled = false
+
+[node name="ShowcaseCreatures" type="Node3D"]
+script = ExtResource("1_showcase")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_gallery")
+
+[node name="GallerySun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.92, -0.22, 0.32, 0, 0.82, 0.57, -0.39, -0.52, 0.75, 0, 40, 20)
+light_color = Color(0.88, 0.94, 1.0, 1)
+light_energy = 0.95
+
+[node name="GalleryRoot" type="Node3D" parent="."]
+
+[node name="FlyCam" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 26)
+current = true
+fov = 72.0
+near = 0.1
+far = 400.0
+
+[node name="Headlamp" type="SpotLight3D" parent="FlyCam"]
+light_color = Color(0.98, 0.92, 0.80, 1)
+light_energy = 14.0
+spot_range = 75.0
+spot_attenuation = 1.1
+spot_angle = 48.0

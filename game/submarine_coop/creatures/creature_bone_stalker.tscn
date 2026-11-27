@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/sea_creatures_3d/biome_creature_3d.gd" id="1_creature"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/creatures/creature_def_bone_stalker.tres" id="2_cdef"]
+[ext_resource type="Script" path="res://addons/damage_and_hazards_3d/health_component.gd" id="3_hp"]
+[ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_body"]
+radius = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Mat_pin"]
+albedo_color = Color(0.88, 0.26, 1.0, 1)
+emission_enabled = true
+emission = Color(0.88, 0.26, 1.0, 1)
+emission_energy_multiplier = 0.85
+
+[sub_resource type="TorusMesh" id="TorusMesh_pin"]
+material = SubResource("Mat_pin")
+inner_radius = 0.78
+outer_radius = 0.90
+rings = 20
+ring_segments = 10
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_hurt"]
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 2.4
+initial_velocity_max = 5.0
+gravity = Vector3(0, 0.3, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_spark"]
+albedo_color = Color(0.82, 0.78, 0.72, 1)
+emission_enabled = true
+emission = Color(0.86, 0.28, 1.0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_drop"]
+material = SubResource("Mat_spark")
+radius = 0.055
+height = 0.11
+
+[node name="CreatureBoneStalker" type="RigidBody3D" node_paths=PackedStringArray("health_component", "visual_root", "body_sound", "hurt_particles", "pin_indicator_node")]
+collision_layer = 8
+collision_mask = 15
+mass = 3.0
+script = ExtResource("1_creature")
+definition = ExtResource("2_cdef")
+health_component = NodePath("HealthComponent")
+visual_root = NodePath("VisualRoot")
+body_sound = NodePath("BodySound")
+hurt_particles = NodePath("HurtParticles")
+pin_indicator_node = NodePath("VisualRoot/PinIndicator")
+archetype = 7
+primary_color = Color(0.76, 0.73, 0.66, 1)
+secondary_color = Color(0.36, 0.34, 0.38, 1)
+glow_color = Color(0.88, 0.26, 1.0, 1)
+glow_energy = 3.1
+visual_scale = 1.22
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_hp")
+max_health = 88.0
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="PinIndicator" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+mesh = SubResource("TorusMesh_pin")
+
+[node name="HurtParticles" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 18
+lifetime = 0.38
+one_shot = true
+explosiveness = 0.9
+process_material = SubResource("PartMat_hurt")
+draw_pass_1 = SubResource("SphereMesh_drop")
+
+[node name="BodySound" type="AudioStreamPlayer3D" parent="."]
+max_distance = 32.0
+script = ExtResource("4_snd")
+preset_id = &"creature_chirp"
+base_volume_db = -0.5

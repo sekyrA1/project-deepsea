@@ -7,13 +7,14 @@ extends RefCounted
 const BiomeDef := preload("res://addons/endless_sector_3d/abyssal_biome_definition.gd")
 const BiomeCatalog := preload("res://addons/endless_sector_3d/abyssal_biome_catalog.gd")
 
-const VORONOI_CELL_SIZE: float = 380.0
-const VORONOI_SHARPNESS: float = 10.5
-const DOMAIN_WARP_AMP: float = 58.0
+const SEA_LEVEL_Y: float = 120.0
+const VORONOI_CELL_SIZE: float = 820.0
+const VORONOI_SHARPNESS: float = 11.5
+const DOMAIN_WARP_AMP: float = 110.0
 const BUNKER_SAFE_RADIUS: float = 115.0
 const MIN_CAVERN_HEADROOM: float = 32.0
-const SEAMOUNT_OUTER_RADIUS: float = 128.0
-const SEAMOUNT_PLATEAU_RADIUS: float = 38.0
+const SEAMOUNT_OUTER_RADIUS: float = 155.0
+const SEAMOUNT_PLATEAU_RADIUS: float = 46.0
 
 var world_seed: int = 4242
 var biomes: Array[BiomeDef] = []
@@ -106,7 +107,7 @@ func _ensure_bunker_stamp() -> void:
 		64.0,
 		122.0,
 		-14.0,
-		44.0,
+		110.0,
 		true
 	)
 
@@ -389,15 +390,15 @@ func _evaluate_archetype(
 			return Vector3(fy, fy + 60.0, 0.0)
 
 		BiomeDef.TerrainArchetype.ROCK_SPIRES:
-			# MONTANHAS BEM ALTAS & PICOS AFIADOS (65m a 115m de altitude!)
+			# MONTANHAS BEM ALTAS & PICOS AFIADOS (submersas em grande coluna d'agua)
 			var ridge: float = 1.0 - absf(n_spire)
 			var peak_sharp: float = pow(clampf(ridge, 0.0, 1.0), 2.1)
 			var macro_mtn: float = clampf(n_fbm * 0.5 + 0.5, 0.0, 1.0)
-			var fy: float = base_depth - 12.0 + peak_sharp * 96.0 + macro_mtn * 28.0
-			return Vector3(fy, fy + 70.0, 0.0)
+			var fy: float = minf(SEA_LEVEL_Y - 16.0, base_depth - 12.0 + peak_sharp * 105.0 + macro_mtn * 28.0)
+			return Vector3(fy, fy + 80.0, 0.0)
 
-		_:
-			# SEAMOUNT_ISLAND (Ilha / Mesa Submersa Monumental de +66m com plato plano no topo)
+		BiomeDef.TerrainArchetype.SEAMOUNT_ISLAND:
+			# SEAMOUNT_ISLAND (Ilha / Mesa Submersa com plato plano subaquatico)
 			var dx: float = world_x - cell_cx
 			var dz: float = world_z - cell_cz
 			var d: float = sqrt(dx * dx + dz * dz)
@@ -405,8 +406,30 @@ func _evaluate_archetype(
 			if d < SEAMOUNT_OUTER_RADIUS:
 				var u: float = clampf((SEAMOUNT_OUTER_RADIUS - d) / maxf(1.0, SEAMOUNT_OUTER_RADIUS - SEAMOUNT_PLATEAU_RADIUS), 0.0, 1.0)
 				dome = u * u * (3.0 - 2.0 * u)
-			var fy: float = base_depth - 14.0 + dome * 66.0 + n_fbm * lerpf(9.0, 1.8, dome)
-			return Vector3(fy, fy + 64.0, 0.0)
+			var fy: float = minf(SEA_LEVEL_Y - 22.0, base_depth - 12.0 + dome * 68.0 + n_fbm * lerpf(9.0, 1.8, dome))
+			return Vector3(fy, fy + 75.0, 0.0)
+
+		BiomeDef.TerrainArchetype.SURFACE_ARCHIPELAGO:
+			# ILHAS REAIS ROMPENDO A SUPERFICIE DO MAR (Y = +34m ate +78m acima d'agua!)
+			# Gera 1 ilha principal no centro Voronoi + ilhotas satelites via noise de arquipelago
+			var dx_i: float = world_x - cell_cx
+			var dz_i: float = world_z - cell_cz
+			var d_i: float = sqrt(dx_i * dx_i + dz_i * dz_i)
+			var main_island: float = 0.0
+			if d_i < 240.0:
+				var ui: float = clampf((240.0 - d_i) / 170.0, 0.0, 1.0)
+				main_island = ui * ui * (3.0 - 2.0 * ui)
+			var sat_n: float = clampf((n_spire * 0.6 + n_fbm * 0.4) * 0.5 + 0.5, 0.0, 1.0)
+			var sat_island: float = smoothstep(0.56, 0.84, sat_n)
+			var island_mask: float = maxf(main_island, sat_island * 0.82)
+			var fy: float = lerpf(base_depth - 14.0 + n_fbm * 8.0, SEA_LEVEL_Y + 42.0 + n_terrace * 12.0, island_mask)
+			return Vector3(fy, fy + 70.0, 0.0)
+
+		_:
+			# VOID_MONOLITHS (Fossa Ultra-Profunda do Vazio com grande espaco aberto para obeliscos colossais)
+			var shelf: float = smoothstep(0.55, 0.85, absf(n_canyon)) * 22.0
+			var fy: float = base_depth - 18.0 + shelf + n_fbm * 6.0
+			return Vector3(fy, fy + 85.0, 0.0)
 
 
 func _get_voronoi_cell_info(cell: Vector2i) -> Dictionary:
@@ -454,37 +477,23 @@ func _pick_progressive_biome(dist_origin: float, rng: RandomNumberGenerator) -> 
 	if biomes.is_empty():
 		return null
 	var count: int = biomes.size()
-	if dist_origin < 220.0 or count == 1:
+	if dist_origin < 320.0 or count == 1:
 		return biomes[0]
-	if dist_origin < 480.0:
-		# Perto: Algas (0), Canion dos Cascos (1) ou Pantano Biotoxico (3)
-		var r1: float = rng.randf()
-		if r1 < 0.34:
-			return biomes[0]
-		elif r1 < 0.72:
-			return biomes[mini(1, count - 1)]
-		return biomes[mini(3, count - 1)]
-	if dist_origin < 820.0:
-		# Medio: mistura forte de Cascos (1), Cavernas (2), Biotoxico (3) e Picos (5)
-		var r2: float = rng.randf()
-		if r2 < 0.24:
-			return biomes[mini(1, count - 1)]
-		elif r2 < 0.50:
-			return biomes[mini(2, count - 1)]
-		elif r2 < 0.76:
-			return biomes[mini(3, count - 1)]
-		return biomes[mini(5, count - 1)]
-	# Longe: todos os 6 biomas com destaque para Lava (4), Picos (5), Biotoxico (3) e Cavernas (2)
-	var deep_roll: float = rng.randf()
-	if deep_roll < 0.28:
-		return biomes[mini(4, count - 1)]
-	elif deep_roll < 0.52:
-		return biomes[mini(5, count - 1)]
-	elif deep_roll < 0.72:
-		return biomes[mini(2, count - 1)]
-	elif deep_roll < 0.88:
-		return biomes[mini(3, count - 1)]
-	return biomes[mini(1, count - 1)]
+	# Faixa proxima (320m..950m): Algas(0), Arquipelago Ilhas(1), Canion Cascos(2), Plataforma Glacial(3)
+	if dist_origin < 950.0:
+		var near_pool: Array[int] = [0, 1, 2, 3]
+		var pick_n: int = near_pool[rng.randi_range(0, near_pool.size() - 1)]
+		return biomes[mini(pick_n, count - 1)]
+	# Faixa media (950m..1800m): Ilhas(1), Cascos(2), Glacial(3), Cavernas(4), Biotoxico(5), Fungos(6)
+	if dist_origin < 1800.0:
+		var mid_pool: Array[int] = [1, 2, 3, 4, 5, 6]
+		var pick_m: int = mid_pool[rng.randi_range(0, mid_pool.size() - 1)]
+		return biomes[mini(pick_m, count - 1)]
+	# Faixa profunda (1800m+): todos os 11 biomas com foco nos extremos/irreais (4..10)
+	if rng.randf() < 0.78:
+		var deep_idx: int = rng.randi_range(mini(4, count - 1), count - 1)
+		return biomes[deep_idx]
+	return biomes[rng.randi_range(0, count - 1)]
 
 
 func _hash_cell(x: int, z: int) -> int:
@@ -508,5 +517,9 @@ static func archetype_display_name(arch: int) -> String:
 			return "Rochedos de Basalto"
 		BiomeDef.TerrainArchetype.SEAMOUNT_ISLAND:
 			return "Monte Marinho"
+		BiomeDef.TerrainArchetype.SURFACE_ARCHIPELAGO:
+			return "Arquipélago de Ilhas"
+		BiomeDef.TerrainArchetype.VOID_MONOLITHS:
+			return "Monólitos do Vazio"
 		_:
 			return "Abismo"

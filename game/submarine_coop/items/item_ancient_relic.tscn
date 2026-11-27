@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_ancient_relic.tres" id="2_def"]
+
+[sub_resource type="CylinderShape3D" id="CylShape_relic"]
+height = 0.36
+radius = 0.15
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold_relic"]
+albedo_color = Color(1, 0.78, 0.22, 1)
+metallic = 0.88
+roughness = 0.24
+emission_enabled = true
+emission = Color(1, 0.72, 0.16, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="CylinderMesh" id="Mesh_relic"]
+top_radius = 0.08
+bottom_radius = 0.16
+height = 0.36
+radial_segments = 6
+
+[node name="ItemAncientRelic" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 1.2
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CylShape_relic")
+
+[node name="RelicMesh" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_gold_relic")
+mesh = SubResource("Mesh_relic")
+
+[node name="GlowLight" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.8, 0.26, 1)
+light_energy = 1.6
+omni_range = 5.5
+
+[node name="Grabbable3D" type="Node" parent="."]
+script = ExtResource("1_grab")
+definition = ExtResource("2_def")

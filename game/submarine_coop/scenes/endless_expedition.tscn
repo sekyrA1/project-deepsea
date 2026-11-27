@@ -115,8 +115,6 @@ thruster = NodePath("../SubmarineCraft/CraftThruster3D")
 economy_manager = NodePath("../SectorEconomyManager")
 quest_manager = NodePath("../SectorQuestManager")
 session_manager = NodePath("../CoopSessionManager")
-disable_enemies = true
-disable_hazards = true
 
 [node name="CoopItemSync3D" type="Node" parent="." unique_id=1134768775 node_paths=PackedStringArray("session_manager")]
 script = ExtResource("4_itemsync")

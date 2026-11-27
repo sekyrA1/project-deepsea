@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_excalibur.tres" id="2_def"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_excal"]
+size = Vector3(0.18, 1.35, 0.10)
+
+[sub_resource type="StandardMaterial3D" id="Mat_blade"]
+albedo_color = Color(0.82, 0.96, 1, 1)
+metallic = 0.92
+roughness = 0.16
+emission_enabled = true
+emission = Color(0.32, 0.88, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold"]
+albedo_color = Color(0.96, 0.78, 0.24, 1)
+metallic = 0.88
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.95, 0.72, 0.18, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="BoxMesh" id="Mesh_blade"]
+size = Vector3(0.12, 0.95, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_guard"]
+size = Vector3(0.46, 0.08, 0.10)
+
+[sub_resource type="CylinderMesh" id="Mesh_grip"]
+top_radius = 0.038
+bottom_radius = 0.045
+height = 0.32
+radial_segments = 6
+
+[node name="ItemExcalibur" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 1.1
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_excal")
+
+[node name="BladeMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+material_override = SubResource("Mat_blade")
+mesh = SubResource("Mesh_blade")
+
+[node name="GuardMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+material_override = SubResource("Mat_gold")
+mesh = SubResource("Mesh_guard")
+
+[node name="GripMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.46, 0)
+material_override = SubResource("Mat_gold")
+mesh = SubResource("Mesh_grip")
+
+[node name="RelicLight" type="OmniLight3D" parent="."]
+light_color = Color(0.5, 0.92, 1, 1)
+light_energy = 2.2
+omni_range = 8.0
+
+[node name="Grabbable3D" type="Node" parent="."]
+script = ExtResource("1_grab")
+definition = ExtResource("2_def")

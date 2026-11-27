@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_bio_amber.tres" id="2_def"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_amber"]
+radius = 0.16
+
+[sub_resource type="StandardMaterial3D" id="Mat_amber"]
+albedo_color = Color(0.55, 1, 0.18, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.45, 0.96, 0.14, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="SphereMesh" id="Mesh_amber"]
+radius = 0.16
+height = 0.34
+radial_segments = 6
+rings = 3
+
+[node name="ItemBioAmber" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 0.75
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape_amber")
+
+[node name="AmberMesh" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_amber")
+mesh = SubResource("Mesh_amber")
+
+[node name="GlowLight" type="OmniLight3D" parent="."]
+light_color = Color(0.5, 1, 0.2, 1)
+light_energy = 1.5
+omni_range = 5.0
+
+[node name="Grabbable3D" type="Node" parent="."]
+script = ExtResource("1_grab")
+definition = ExtResource("2_def")

@@ -103,20 +103,34 @@ func _unhandled_input(event: InputEvent) -> void:
 				if _headlamp != null:
 					_headlamp.visible = _headlamp_on
 				_show_toast("Farol da Câmera: %s" % ("ON" if _headlamp_on else "OFF"))
+			KEY_B:
+				if director != null:
+					director.set_ocean_surface_visible(not director.show_ocean_surface)
+					_show_toast("Superfície do Oceano: %s" % ("VISÍVEL" if director.show_ocean_surface else "OCULTA"))
 			KEY_R:
 				_reroll_seed()
 			KEY_1:
-				_teleport_to_biome(BiomeCatalog.ID_RUST_KELP, "Floresta de Algas & Corais")
+				_teleport_to_biome(BiomeCatalog.ID_RUST_KELP, "1: Floresta de Algas & Corais")
 			KEY_2:
-				_teleport_to_biome(BiomeCatalog.ID_HULL_GRAVEYARD, "Cânion dos Cascos")
+				_teleport_to_biome(BiomeCatalog.ID_FOG_ARCHIPELAGO, "2: Arquipélago Nebuloso (Ilhas Reais!)")
 			KEY_3:
-				_teleport_to_biome(BiomeCatalog.ID_BIOLUM_CAVERNS, "Cavernas Bioluminescentes")
+				_teleport_to_biome(BiomeCatalog.ID_HULL_GRAVEYARD, "3: Cânion dos Cascos")
 			KEY_4:
-				_teleport_to_biome(BiomeCatalog.ID_BIOTOXIC_MIRE, "Pântano Biotóxico (Ácido)")
+				_teleport_to_biome(BiomeCatalog.ID_GLACIAL_SHELF, "4: Plataforma Glacial (Icebergs!)")
 			KEY_5:
-				_teleport_to_biome(BiomeCatalog.ID_THERMAL_ABYSS, "Fenda de Lava & Magma")
+				_teleport_to_biome(BiomeCatalog.ID_BIOLUM_CAVERNS, "5: Cavernas Bioluminescentes")
 			KEY_6:
-				_teleport_to_biome(BiomeCatalog.ID_BONE_PEAKS, "Cordilheira dos Picos (Montanhas Altas)")
+				_teleport_to_biome(BiomeCatalog.ID_BIOTOXIC_MIRE, "6: Pântano Biotóxico (Ácido)")
+			KEY_7:
+				_teleport_to_biome(BiomeCatalog.ID_FUNGAL_GARDEN, "7: Jardim de Fungos Abissais")
+			KEY_8:
+				_teleport_to_biome(BiomeCatalog.ID_ELECTRO_RIFT, "8: Fenda Eletromagnética")
+			KEY_9:
+				_teleport_to_biome(BiomeCatalog.ID_THERMAL_ABYSS, "9: Fenda de Lava & Magma")
+			KEY_0:
+				_teleport_to_biome(BiomeCatalog.ID_BONE_PEAKS, "0: Cordilheira dos Picos")
+			KEY_MINUS:
+				_teleport_to_biome(BiomeCatalog.ID_VOID_MONOLITHS, "-: Monólitos do Vazio")
 			KEY_F1:
 				_teleport_to_archetype(BiomeDef.TerrainArchetype.FLAT)
 			KEY_F2:
@@ -129,16 +143,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				_teleport_to_archetype(BiomeDef.TerrainArchetype.ROCK_SPIRES)
 			KEY_F6:
 				_teleport_to_archetype(BiomeDef.TerrainArchetype.SEAMOUNT_ISLAND)
-			KEY_7:
-				_teleport_to_archetype(BiomeDef.TerrainArchetype.CANYON)
-			KEY_8:
-				_teleport_to_archetype(BiomeDef.TerrainArchetype.ROCK_SPIRES)
-			KEY_9:
-				_teleport_to_archetype(BiomeDef.TerrainArchetype.CAVERN)
-			KEY_0:
-				_teleport_to_archetype(BiomeDef.TerrainArchetype.SEAMOUNT_ISLAND)
+			KEY_F7:
+				_teleport_to_archetype(BiomeDef.TerrainArchetype.SURFACE_ARCHIPELAGO)
+			KEY_F8:
+				_teleport_to_archetype(BiomeDef.TerrainArchetype.VOID_MONOLITHS)
 			KEY_HOME:
 				_teleport_to_pos(Vector3(0.0, 22.0, 28.0), "Bunker Inicial (0, 0, 0)")
+			KEY_X:
+				var ex_x: float = 110.0
+				var ex_z: float = -220.0
+				var ex_y: float = director.terrain_sampler.sample_floor_y(ex_x, ex_z) if (director != null and director.terrain_sampler != null) else -14.0
+				_teleport_to_pos(Vector3(ex_x - 8.0, ex_y + 7.0, ex_z + 10.0), "Santuário da Excalibur Abissal!")
 
 
 func _process(delta: float) -> void:
@@ -218,12 +233,12 @@ func _scan_world_bookmarks() -> void:
 	var best_biome_dist: Dictionary = {}
 	var best_arch_dist: Dictionary = {}
 
-	for gx: int in range(-20, 21):
-		for gz: int in range(-20, 21):
-			var wx: float = float(gx) * 135.0
-			var wz: float = float(gz) * 135.0
+	for gx: int in range(-22, 23):
+		for gz: int in range(-22, 23):
+			var wx: float = float(gx) * 240.0
+			var wz: float = float(gz) * 240.0
 			var d_orig: float = Vector2(wx, wz).length()
-			if d_orig < 140.0:
+			if d_orig < 180.0:
 				continue
 			var s: Dictionary = sampler.sample_point(wx, wz)
 			var b: BiomeDef = s.get("primary_biome", null) as BiomeDef
@@ -232,13 +247,16 @@ func _scan_world_bookmarks() -> void:
 			var cy: float = float(s["ceiling_y"])
 			var cm: float = float(s["ceiling_mask"])
 
-			var target_pt := Vector3(wx, fy + 24.0, wz)
+			var target_pt := Vector3(wx, fy + 26.0, wz)
 			if arch == BiomeDef.TerrainArchetype.CAVERN and cm > 0.45:
 				target_pt = Vector3(wx, fy + (cy - fy) * 0.48, wz)
-			elif arch == BiomeDef.TerrainArchetype.SEAMOUNT_ISLAND:
+			elif arch == BiomeDef.TerrainArchetype.SEAMOUNT_ISLAND or arch == BiomeDef.TerrainArchetype.SURFACE_ARCHIPELAGO:
 				var sm_c: Vector2 = s["seamount_center"] as Vector2
 				var sm_y: float = sampler.sample_floor_y(sm_c.x, sm_c.y)
-				target_pt = Vector3(sm_c.x, sm_y + 22.0, sm_c.y)
+				var lift_y: float = 28.0 if arch == BiomeDef.TerrainArchetype.SURFACE_ARCHIPELAGO else 22.0
+				target_pt = Vector3(sm_c.x - 55.0, maxf(TerrainSampler.SEA_LEVEL_Y + 18.0, sm_y + lift_y) if arch == BiomeDef.TerrainArchetype.SURFACE_ARCHIPELAGO else sm_y + lift_y, sm_c.y + 55.0)
+			elif b != null and b.biome_id == BiomeCatalog.ID_GLACIAL_SHELF:
+				target_pt = Vector3(wx, TerrainSampler.SEA_LEVEL_Y - 24.0, wz)
 			if b != null:
 				var prev_bd: float = float(best_biome_dist.get(b.biome_id, 1e18))
 				if d_orig < prev_bd:
@@ -379,7 +397,7 @@ func _update_hud() -> void:
 	_telemetry_label.text = (
 		"SHOWCASE MUNDO PROCEDURAL (NOISE + VORONOI · LOW-POLY)\n"
 		+ "Seed: %d  |  FPS: %d  |  Chunks: LOD0=%d  LOD1=%d\n" % [seed_val, Engine.get_frames_per_second(), lod0_n, lod1_n]
-		+ "Pos: (%.0f, %.0f, %.0f)  |  Chão: %.1fm  |  Teto: %s\n" % [p.x, p.y, p.z, floor_y, ceil_str]
+		+ "Pos: (%.0f, %.0f, %.0f)  |  Mar: +%.0fm  |  Chão: %.1fm  |  Teto: %s\n" % [p.x, p.y, p.z, TerrainSampler.SEA_LEVEL_Y, floor_y, ceil_str]
 		+ "Bioma: %s (Tier %d)  |  Vizinho: %s (%d%%)\n" % [biome_str, tier, sec_str, blend_pct]
 		+ "Modificador: %s  |  Vel: %d m/s  |  Pós-Proc: %s\n" % [
 			arch_str,
@@ -387,8 +405,8 @@ func _update_hud() -> void:
 			"SUSPENSE (ON)" if _suspense_fog_preview else "OFF (LIMPO)",
 		]
 		+ "------------------------------------------------------------\n"
-		+ "[WASD] Voar  [Espaço/E] Subir  [Ctrl/Q] Descer  [Shift] Turbo  [Alt] Ultra\n"
-		+ "[Scroll] Vel. Base  [ESC] Mouse  [F] Toggle Fog/Pós  [G] Wireframe  [L] Farol  [R] Seed\n"
-		+ "[1-6] Biomas: 1:Algas 2:Cascos 3:Cristal 4:Biotóxico 5:Lava 6:Picos\n"
-		+ "[F1-F6] Relevos: F1:Flat F2:Cânion F3:Caverna F4:Coral F5:Montanhas F6:Ilha  [Home] Bunker"
+		+ "[WASD] Voar  [Espaço/E] Subir  [Ctrl/Q] Descer  [Shift] Turbo  [Alt] Ultra  [Scroll] Vel.\n"
+		+ "[F] Fog/Pós  [G] Wireframe  [B] Superfície Mar  [L] Farol  [R] Seed  [X] Excalibur  [Home] Bunker\n"
+		+ "[1-9,0,-] 11 Biomas: 1:Algas 2:Ilhas 3:Cascos 4:Glacial 5:Cristal 6:Biotóxico 7:Fungos 8:Eletro 9:Lava 0:Picos -:Vazio\n"
+		+ "[F1-F8] Relevos: F1:Flat F2:Cânion F3:Caverna F4:Coral F5:Montanhas F6:Seamount F7:Ilhas F8:Monólitos"
 	)

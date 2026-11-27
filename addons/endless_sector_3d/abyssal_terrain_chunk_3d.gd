@@ -7,6 +7,13 @@ extends Node3D
 const BiomeDef := preload("res://addons/endless_sector_3d/abyssal_biome_definition.gd")
 const BiomeCatalog := preload("res://addons/endless_sector_3d/abyssal_biome_catalog.gd")
 const TerrainSampler := preload("res://addons/endless_sector_3d/abyssal_terrain_sampler.gd")
+const CarnivorousPlant := preload("res://addons/endless_sector_3d/carnivorous_plant_3d.gd")
+const BioInteractable := preload("res://addons/endless_sector_3d/bio_interactive_object_3d.gd")
+const RareRelicShrine := preload("res://addons/endless_sector_3d/rare_relic_shrine_3d.gd")
+
+const SCENE_ANCIENT_RELIC: String = "res://game/submarine_coop/items/item_ancient_relic.tscn"
+const SCENE_BIO_AMBER: String = "res://game/submarine_coop/items/item_bio_amber.tscn"
+const SCENE_VOID_SHARD: String = "res://game/submarine_coop/items/item_void_shard.tscn"
 
 const TERRAIN_SHADER: Shader = preload("res://assets/shaders/abyssal_terrain_lowpoly.gdshader")
 const KELP_SHADER: Shader = preload("res://assets/shaders/kelp_sway.gdshader")
@@ -41,6 +48,7 @@ static var _shared_rock_mesh: ArrayMesh = null
 static var _shared_kelp_mesh: ArrayMesh = null
 static var _shared_coral_mesh: ArrayMesh = null
 static var _shared_crystal_mesh: ArrayMesh = null
+static var _shared_mushroom_mesh: ArrayMesh = null
 
 
 func get_owned_dynamic_nodes() -> Array[Node]:
@@ -360,8 +368,16 @@ func _compute_facet_color(
 		0.0
 	)
 
-	# Efeitos irreais de alto contraste por bioma (rios de lava no fundo dos canions, pocas biotoxicas, veios neon)
-	if not is_ceiling and b_id == BiomeCatalog.ID_THERMAL_ABYSS:
+	# Efeitos irreais e costeiros de alto contraste por bioma
+	if not is_ceiling and avg_y >= TerrainSampler.SEA_LEVEL_Y - 1.8:
+		# Zona de ilha acima do nivel do mar: faixa de areia/cascalho na costa + vegetacao/rocha seca acima
+		if avg_y <= TerrainSampler.SEA_LEVEL_Y + 3.2:
+			base = base.lerp(Color(0.56, 0.50, 0.36, 1.0), 0.72)
+		elif up_dot > 0.72:
+			base = base.lerp(Color(0.20, 0.36, 0.19, 1.0), 0.76)
+		else:
+			base = base.lerp(Color(0.26, 0.27, 0.30, 1.0), 0.60)
+	elif not is_ceiling and b_id == BiomeCatalog.ID_THERMAL_ABYSS:
 		# Rios de lava incandescente nos vales baixos + fissuras nas encostas
 		if (up_dot > 0.78 and avg_y < -82.0) or acc_n > 0.36:
 			var lava_w: float = 0.95 if (up_dot > 0.78 and avg_y < -82.0) else clampf((acc_n - 0.36) * 2.5, 0.0, 0.9)
@@ -373,6 +389,16 @@ func _compute_facet_color(
 			var acid_w: float = clampf((acc_n + 0.15) * 1.4, 0.35, 0.95)
 			base = base.lerp(Color(0.46, 1.0, 0.12, 1.0), acid_w * 0.85)
 			base.a = acid_w * 0.9
+	elif not is_ceiling and b_id == BiomeCatalog.ID_ELECTRO_RIFT:
+		# Fissuras eletricas azul-violeta pulsando no basalto
+		if acc_n > 0.30:
+			var volt_w: float = clampf((acc_n - 0.30) * 2.6, 0.0, 0.92)
+			base = base.lerp(Color(0.32, 0.62, 1.0, 1.0), volt_w)
+			base.a = volt_w
+	elif not is_ceiling and b_id == BiomeCatalog.ID_GLACIAL_SHELF:
+		# Crosta gelada branca-ciano nas areas planas
+		if up_dot > 0.78:
+			base = base.lerp(Color(0.76, 0.92, 0.98, 1.0), 0.55)
 	elif emit_s > 0.18 and acc_n > 0.28:
 		var glow_w: float = clampf((acc_n - 0.28) * 2.3 * emit_s, 0.0, 0.9)
 		base = base.lerp(acc_c, glow_w * 0.82)
@@ -506,6 +532,8 @@ func _populate_lod0_props_and_pois(
 	var coral_colors: Array[Color] = []
 	var crystal_xforms: Array[Transform3D] = []
 	var crystal_colors: Array[Color] = []
+	var mushroom_xforms: Array[Transform3D] = []
+	var mushroom_colors: Array[Color] = []
 
 	var half: float = CHUNK_SIZE_XZ * 0.46
 	var scatter_attempts: int = 38
@@ -553,8 +581,17 @@ func _populate_lod0_props_and_pois(
 				coral_colors.append(c_tint)
 				continue
 
-		# 3. Algas / Kelp gigantes balancando
-		if (b != null and (b.biome_id == BiomeCatalog.ID_RUST_KELP or b.biome_id == BiomeCatalog.ID_BIOTOXIC_MIRE)) or arch == BiomeDef.TerrainArchetype.FLAT or arch == BiomeDef.TerrainArchetype.CORAL_REEF:
+		# 2.5 Cogumelos gigantes luminosos no Jardim de Fungos Abissais
+		if b != null and b.biome_id == BiomeCatalog.ID_FUNGAL_GARDEN and fy < TerrainSampler.SEA_LEVEL_Y - 4.0:
+			if rng.randf() < 0.72:
+				var msc: float = rng.randf_range(2.2, 6.4)
+				var mxf := Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.14, 0.14), yaw, rng.randf_range(-0.14, 0.14))).scaled(Vector3(msc, msc * rng.randf_range(0.85, 1.65), msc)), pos)
+				mushroom_xforms.append(mxf)
+				mushroom_colors.append((s["bio_color"] as Color).lerp(s["accent_color"] as Color, rng.randf_range(0.25, 0.85)))
+				continue
+
+		# 3. Algas / Kelp gigantes balancando (apenas submersas!)
+		if fy < TerrainSampler.SEA_LEVEL_Y - 6.0 and ((b != null and (b.biome_id == BiomeCatalog.ID_RUST_KELP or b.biome_id == BiomeCatalog.ID_BIOTOXIC_MIRE)) or arch == BiomeDef.TerrainArchetype.FLAT or arch == BiomeDef.TerrainArchetype.CORAL_REEF):
 			if rng.randf() < 0.54:
 				var kh: float = rng.randf_range(2.0, 4.8)
 				var kxf := Transform3D(Basis.from_euler(Vector3(0.0, yaw, 0.0)).scaled(Vector3(rng.randf_range(1.4, 2.6), kh, rng.randf_range(1.4, 2.6))), pos)
@@ -562,8 +599,8 @@ func _populate_lod0_props_and_pois(
 				kelp_colors.append((s["bio_color"] as Color).lightened(rng.randf_range(-0.08, 0.16)))
 				continue
 
-		# 4. Cristais / Espinhos Emissivos gigantes (Cavernas, Lava, Biotoxico, Picos)
-		if arch == BiomeDef.TerrainArchetype.CAVERN or (b != null and (b.biome_id == BiomeCatalog.ID_BIOLUM_CAVERNS or b.biome_id == BiomeCatalog.ID_THERMAL_ABYSS or b.biome_id == BiomeCatalog.ID_BONE_PEAKS)):
+		# 4. Cristais / Espinhos Emissivos gigantes (Cavernas, Lava, Biotoxico, Picos, Glacial, Eletromagnetico)
+		if fy < TerrainSampler.SEA_LEVEL_Y - 2.0 and (arch == BiomeDef.TerrainArchetype.CAVERN or (b != null and (b.biome_id == BiomeCatalog.ID_BIOLUM_CAVERNS or b.biome_id == BiomeCatalog.ID_THERMAL_ABYSS or b.biome_id == BiomeCatalog.ID_BONE_PEAKS or b.biome_id == BiomeCatalog.ID_GLACIAL_SHELF or b.biome_id == BiomeCatalog.ID_ELECTRO_RIFT))):
 			if rng.randf() < 0.60:
 				var cr_sc: float = rng.randf_range(2.2, 5.8)
 				var cr_xf := Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.35, 0.35), yaw, rng.randf_range(-0.35, 0.35))).scaled(Vector3(cr_sc, cr_sc * rng.randf_range(1.1, 2.4), cr_sc)), pos)
@@ -574,6 +611,7 @@ func _populate_lod0_props_and_pois(
 	_spawn_multimesh_batch("CoralsMultiMesh", _shared_coral_mesh, _make_lowpoly_prop_mat(0.76, 0.04, 0.22), coral_xforms, coral_colors, false)
 	_spawn_multimesh_batch("KelpMultiMesh", _shared_kelp_mesh, _shared_kelp_mat, kelp_xforms, kelp_colors, true)
 	_spawn_multimesh_batch("CrystalsMultiMesh", _shared_crystal_mesh, _make_lowpoly_prop_mat(0.32, 0.15, 1.45), crystal_xforms, crystal_colors, false)
+	_spawn_multimesh_batch("MushroomsMultiMesh", _shared_mushroom_mesh, _make_lowpoly_prop_mat(0.55, 0.04, 0.95), mushroom_xforms, mushroom_colors, false)
 
 	# Pilares de caverna (Double-Heightmap + Pilares/Arcos low-poly)
 	if has_cavern_ceiling:
@@ -713,12 +751,25 @@ func _build_chunk_landmarks(rng: RandomNumberGenerator, sampler: TerrainSampler,
 	match b_id:
 		BiomeCatalog.ID_RUST_KELP:
 			_build_lowpoly_buoy(landmark_body, pos, metal_mat, glow_mat, glow_col)
+		BiomeCatalog.ID_FOG_ARCHIPELAGO:
+			if fy > TerrainSampler.SEA_LEVEL_Y + 6.0:
+				_build_island_lighthouse(landmark_body, pos, metal_mat, rock_mat, glow_mat, glow_col)
+			else:
+				_build_lowpoly_buoy(landmark_body, pos, metal_mat, glow_mat, glow_col)
 		BiomeCatalog.ID_HULL_GRAVEYARD:
 			_build_lowpoly_wreck_ribs(landmark_body, pos, rng.randf_range(0.0, TAU), metal_mat, glow_mat)
+		BiomeCatalog.ID_GLACIAL_SHELF:
+			_build_hanging_icebergs(landmark_body, rng, sampler, glow_col)
+		BiomeCatalog.ID_FUNGAL_GARDEN:
+			_build_hero_giant_mushroom(landmark_body, pos, rng, rock_mat, glow_mat, glow_col)
+		BiomeCatalog.ID_ELECTRO_RIFT:
+			_build_electro_volt_pylon(landmark_body, pos, metal_mat, glow_mat, glow_col)
 		BiomeCatalog.ID_THERMAL_ABYSS, BiomeCatalog.ID_BIOTOXIC_MIRE:
 			_build_lowpoly_thermal_vent(landmark_body, pos, rock_mat, glow_mat, glow_col)
 		BiomeCatalog.ID_BONE_PEAKS:
 			_build_lowpoly_wreck_ribs(landmark_body, pos, rng.randf_range(0.0, TAU), rock_mat, glow_mat)
+		BiomeCatalog.ID_VOID_MONOLITHS:
+			_build_void_monoliths(landmark_body, rng, sampler, pos, glow_mat, glow_col)
 		_:
 			# Cavernas Bioluminescentes: monolito de cristal iluminado
 			_build_lowpoly_crystal_beacon(landmark_body, pos, rock_mat, glow_mat, glow_col)
@@ -864,6 +915,216 @@ func _build_lowpoly_thermal_vent(parent: StaticBody3D, pos: Vector3, rock_mat: M
 	h_col.shape = h_cyl
 	vent_hazard.add_child(h_col)
 	_props_root.add_child(vent_hazard)
+
+
+func _build_island_lighthouse(parent: StaticBody3D, pos: Vector3, metal_mat: Material, rock_mat: Material, glow_mat: Material, glow_col: Color) -> void:
+	# Farol costeiro low-poly no topo de ilhas acima d'agua
+	_add_simple_box_col(parent, pos + Vector3(0.0, 1.0, 0.0), Vector3(7.0, 2.0, 7.0), rock_mat)
+	var tower_col := CollisionShape3D.new()
+	var tc_shape := CylinderShape3D.new()
+	tc_shape.radius = 2.4
+	tc_shape.height = 16.0
+	tower_col.shape = tc_shape
+	tower_col.position = pos + Vector3(0.0, 9.5, 0.0)
+	parent.add_child(tower_col)
+
+	var tower_mi := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 1.65
+	tm.bottom_radius = 2.5
+	tm.height = 16.0
+	tm.radial_segments = 6
+	tower_mi.mesh = tm
+	tower_mi.material_override = metal_mat
+	tower_col.add_child(tower_mi)
+
+	var lantern := MeshInstance3D.new()
+	var lm := CylinderMesh.new()
+	lm.top_radius = 1.45
+	lm.bottom_radius = 1.45
+	lm.height = 2.6
+	lm.radial_segments = 6
+	lantern.mesh = lm
+	lantern.material_override = glow_mat
+	lantern.position = Vector3(0.0, 9.2, 0.0)
+	tower_col.add_child(lantern)
+
+	var cap := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.15
+	cm.bottom_radius = 2.1
+	cm.height = 2.4
+	cm.radial_segments = 6
+	cap.mesh = cm
+	cap.material_override = metal_mat
+	cap.position = Vector3(0.0, 11.4, 0.0)
+	tower_col.add_child(cap)
+
+	var light := OmniLight3D.new()
+	light.position = pos + Vector3(0.0, 19.0, 0.0)
+	light.light_color = glow_col
+	light.light_energy = 6.0
+	light.omni_range = 48.0
+	_props_root.add_child(light)
+
+
+func _build_hanging_icebergs(parent: StaticBody3D, rng: RandomNumberGenerator, sampler: TerrainSampler, glow_col: Color) -> void:
+	# Icebergs colossais invertidos pendurados a partir da superficie SEA_LEVEL_Y para baixo!
+	var ice_mat := _make_solid_mat(Color(0.68, 0.90, 0.98, 1.0), 0.25, 0.08, glow_col, 0.35)
+	var ice_deep_mat := _make_solid_mat(Color(0.30, 0.64, 0.82, 1.0), 0.30, 0.05, glow_col, 0.22)
+	var count: int = rng.randi_range(2, 3)
+	for _i: int in range(count):
+		var lx: float = rng.randf_range(-38.0, 38.0)
+		var lz: float = rng.randf_range(-38.0, 38.0)
+		var wx: float = position.x + lx
+		var wz: float = position.z + lz
+		if sampler.is_inside_any_stamp_inner(wx, wz, 14.0):
+			continue
+		var fy: float = sampler.sample_floor_y(wx, wz)
+		var max_drop: float = maxf(24.0, (TerrainSampler.SEA_LEVEL_Y - fy) * 0.58)
+		var sub_depth: float = minf(rng.randf_range(34.0, 72.0), max_drop)
+		var top_rad: float = rng.randf_range(7.5, 15.0)
+
+		var col := CollisionShape3D.new()
+		var shape := CylinderShape3D.new()
+		shape.radius = top_rad * 0.65
+		shape.height = sub_depth
+		col.shape = shape
+		col.position = Vector3(lx, TerrainSampler.SEA_LEVEL_Y - sub_depth * 0.5 + 2.0, lz)
+		parent.add_child(col)
+
+		# Parte submersa (cone invertido afiado apontando para baixo)
+		var keel := MeshInstance3D.new()
+		var km := CylinderMesh.new()
+		km.top_radius = top_rad
+		km.bottom_radius = top_rad * 0.12
+		km.height = sub_depth
+		km.radial_segments = 6
+		keel.mesh = km
+		keel.material_override = ice_deep_mat
+		col.add_child(keel)
+
+		# Ponta acima da superficie da agua
+		var tip := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = top_rad * 0.28
+		tm.bottom_radius = top_rad * 0.92
+		tm.height = rng.randf_range(5.0, 11.0)
+		tm.radial_segments = 6
+		tip.mesh = tm
+		tip.material_override = ice_mat
+		tip.position = Vector3(0.0, sub_depth * 0.5 + tm.height * 0.45, 0.0)
+		col.add_child(tip)
+
+
+func _build_hero_giant_mushroom(parent: StaticBody3D, pos: Vector3, rng: RandomNumberGenerator, rock_mat: Material, glow_mat: Material, glow_col: Color) -> void:
+	var h: float = rng.randf_range(16.0, 26.0)
+	var cap_r: float = rng.randf_range(7.0, 12.5)
+	var stem_col := CollisionShape3D.new()
+	var sc := CylinderShape3D.new()
+	sc.radius = 2.0
+	sc.height = h
+	stem_col.shape = sc
+	stem_col.position = pos + Vector3(0.0, h * 0.5, 0.0)
+	parent.add_child(stem_col)
+
+	var stem_mi := MeshInstance3D.new()
+	var sm := CylinderMesh.new()
+	sm.top_radius = 1.4
+	sm.bottom_radius = 2.8
+	sm.height = h
+	sm.radial_segments = 6
+	stem_mi.mesh = sm
+	stem_mi.material_override = rock_mat
+	stem_col.add_child(stem_mi)
+
+	var cap_mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = cap_r * 0.35
+	cm.bottom_radius = cap_r
+	cm.height = 4.8
+	cm.radial_segments = 7
+	cap_mi.mesh = cm
+	cap_mi.material_override = glow_mat
+	cap_mi.position = Vector3(0.0, h * 0.5 + 1.4, 0.0)
+	stem_col.add_child(cap_mi)
+
+	var light := OmniLight3D.new()
+	light.position = pos + Vector3(0.0, h - 1.5, 0.0)
+	light.light_color = glow_col
+	light.light_energy = 4.2
+	light.omni_range = 32.0
+	_props_root.add_child(light)
+
+
+func _build_electro_volt_pylon(parent: StaticBody3D, pos: Vector3, metal_mat: Material, glow_mat: Material, glow_col: Color) -> void:
+	# Torre eletromagnetica colossal com bobinas brilhantes
+	var h: float = 30.0
+	_add_simple_box_col(parent, pos + Vector3(0.0, h * 0.5, 0.0), Vector3(3.2, h, 3.2), metal_mat)
+	for ry: float in [12.0, 19.0, 26.0]:
+		var coil := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 3.8
+		cm.bottom_radius = 3.8
+		cm.height = 1.1
+		cm.radial_segments = 6
+		coil.mesh = cm
+		coil.material_override = glow_mat
+		coil.position = pos + Vector3(0.0, ry, 0.0)
+		parent.add_child(coil)
+	var orb := MeshInstance3D.new()
+	var om := SphereMesh.new()
+	om.radius = 2.4
+	om.height = 4.8
+	om.radial_segments = 6
+	om.rings = 3
+	orb.mesh = om
+	orb.material_override = glow_mat
+	orb.position = pos + Vector3(0.0, h + 2.2, 0.0)
+	parent.add_child(orb)
+
+	var light := OmniLight3D.new()
+	light.position = pos + Vector3(0.0, h + 2.5, 0.0)
+	light.light_color = glow_col
+	light.light_energy = 5.0
+	light.omni_range = 36.0
+	_props_root.add_child(light)
+
+
+func _build_void_monoliths(parent: StaticBody3D, rng: RandomNumberGenerator, sampler: TerrainSampler, pos: Vector3, glow_mat: Material, glow_col: Color) -> void:
+	# Obeliscos e portais megaliticos perfeitos emergindo da fossa escura do Vazio
+	var obsidian_mat := _make_solid_mat(Color(0.04, 0.04, 0.06, 1.0), 0.35, 0.45, Color.BLACK, 0.0)
+	var h1: float = rng.randf_range(46.0, 76.0)
+	var w1: float = rng.randf_range(5.5, 9.0)
+	_add_simple_box_col(parent, pos + Vector3(0.0, h1 * 0.5, 0.0), Vector3(w1, h1, w1 * 0.6), obsidian_mat, Vector3(0.0, rng.randf_range(0.0, TAU), 0.0))
+
+	# Faixa fina luminosa cortando o monolito (contraste semi-horror megalitico)
+	var band := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(w1 + 0.5, 1.1, w1 * 0.6 + 0.5)
+	band.mesh = bm
+	band.material_override = glow_mat
+	band.position = pos + Vector3(0.0, h1 * 0.72, 0.0)
+	parent.add_child(band)
+
+	# Segundo obelisco / portal geometrico em outro ponto do chunk
+	var lx2: float = rng.randf_range(-34.0, 34.0)
+	var lz2: float = rng.randf_range(-34.0, 34.0)
+	var wx2: float = position.x + lx2
+	var wz2: float = position.z + lz2
+	if not sampler.is_inside_any_stamp_inner(wx2, wz2, 12.0):
+		var fy2: float = sampler.sample_floor_y(wx2, wz2)
+		var h2: float = rng.randf_range(34.0, 58.0)
+		_add_simple_box_col(parent, Vector3(lx2 - 11.0, fy2 + h2 * 0.5, lz2), Vector3(4.5, h2, 4.5), obsidian_mat)
+		_add_simple_box_col(parent, Vector3(lx2 + 11.0, fy2 + h2 * 0.5, lz2), Vector3(4.5, h2, 4.5), obsidian_mat)
+		_add_simple_box_col(parent, Vector3(lx2, fy2 + h2 + 2.0, lz2), Vector3(28.0, 4.5, 5.0), obsidian_mat)
+
+	var light := OmniLight3D.new()
+	light.position = pos + Vector3(0.0, h1 * 0.75, 0.0)
+	light.light_color = glow_col
+	light.light_energy = 4.0
+	light.omni_range = 34.0
+	_props_root.add_child(light)
 
 
 func _build_lowpoly_crystal_beacon(parent: StaticBody3D, pos: Vector3, rock_mat: Material, glow_mat: Material, glow_col: Color) -> void:
@@ -1030,23 +1291,226 @@ func _populate_lod0_entities(
 				haz.position = Vector3(lx, fy + rng.randf_range(6.0, 14.0), lz)
 				register_owned_dynamic_node(haz)
 
-	# 5. Ninho de criaturas (respeita disable_enemies!)
-	if not disable_enemies and not nest_pool.is_empty() and rng.randf() < 0.35:
+	# 5. Ninho de criaturas com guardioes e bau de recompensa populado (respeita disable_enemies!)
+	if not disable_enemies and not nest_pool.is_empty() and rng.randf() < 0.45:
 		var lx: float = rng.randf_range(-half * 0.8, half * 0.8)
 		var lz: float = rng.randf_range(-half * 0.8, half * 0.8)
 		var wx: float = position.x + lx
 		var wz: float = position.z + lz
 		if not sampler.is_inside_any_stamp_inner(wx, wz, 14.0):
 			var fy: float = sampler.sample_floor_y(wx, wz)
-			var ps_n: PackedScene = nest_pool[rng.randi_range(0, nest_pool.size() - 1)] as PackedScene
-			if ps_n != null:
-				var nest: Node3D = ps_n.instantiate() as Node3D
-				if nest != null:
-					nest.name = "Nest_%d_%d" % [cell_xz.x, cell_xz.y]
-					nest.set_meta(&"_sector_dynamic", true)
-					_entities_root.add_child(nest)
-					nest.position = Vector3(lx, fy + 1.0, lz)
-					register_owned_dynamic_node(nest)
+			if fy < TerrainSampler.SEA_LEVEL_Y - 4.0:
+				var ps_n: PackedScene = nest_pool[rng.randi_range(0, nest_pool.size() - 1)] as PackedScene
+				if ps_n != null:
+					var nest: Node3D = ps_n.instantiate() as Node3D
+					if nest != null:
+						nest.name = "Nest_%d_%d" % [cell_xz.x, cell_xz.y]
+						nest.set_meta(&"_sector_dynamic", true)
+						_entities_root.add_child(nest)
+						nest.position = Vector3(lx, fy + 0.6, lz)
+						register_owned_dynamic_node(nest)
+						if nest is CreatureNest3D:
+							var cn := nest as CreatureNest3D
+							var typed_enemies: Array[PackedScene] = []
+							for ep in enemy_pool:
+								if ep is PackedScene:
+									typed_enemies.append(ep as PackedScene)
+							if not typed_enemies.is_empty():
+								cn.guardian_scenes = typed_enemies
+							if cn.reward_chest != null:
+								cn.reward_chest.loot_pool = _build_rich_chest_loot_pool(loot_pool)
+								cn.reward_chest.drop_count = 3
+							if spawn_server_entities:
+								var guards: Array[Node3D] = cn.spawn_guardians(_entities_root, rng, enemy_scale)
+								for g_node in guards:
+									register_owned_dynamic_node(g_node)
+
+	# 6. Plantas Carnivoras Abissais (Algas, Biotoxico, Fungos, Cavernas + ocasionais em Arquipelago/Cascos — respeita disable_enemies!)
+	var b_id: StringName = center_biome.biome_id if center_biome != null else BiomeCatalog.ID_RUST_KELP
+	var plant_rich: bool = (
+		b_id == BiomeCatalog.ID_RUST_KELP
+		or b_id == BiomeCatalog.ID_BIOTOXIC_MIRE
+		or b_id == BiomeCatalog.ID_FUNGAL_GARDEN
+		or b_id == BiomeCatalog.ID_BIOLUM_CAVERNS
+	)
+	if not disable_enemies and (plant_rich or rng.randf() < 0.55):
+		var plant_count: int = rng.randi_range(1, 2) if plant_rich else 1
+		for pi: int in range(plant_count):
+			var px: float = rng.randf_range(-half, half)
+			var pz: float = rng.randf_range(-half, half)
+			var pwx: float = position.x + px
+			var pwz: float = position.z + pz
+			if sampler.is_inside_any_stamp_inner(pwx, pwz, 12.0):
+				continue
+			var pfy: float = sampler.sample_floor_y(pwx, pwz)
+			if pfy >= TerrainSampler.SEA_LEVEL_Y - 3.5:
+				continue
+			var plant := CarnivorousPlant.new()
+			plant.name = "CarnivorousPlant_%d_%d_%d" % [cell_xz.x, cell_xz.y, pi]
+			if center_biome != null:
+				plant.stem_color = center_biome.bio_moss_color.darkened(0.35)
+				plant.biome_accent_color = center_biome.accent_glow_color
+			_entities_root.add_child(plant)
+			plant.position = Vector3(px, pfy, pz)
+			plant.rotation.y = rng.randf_range(0.0, TAU)
+			register_owned_dynamic_node(plant)
+
+	# 7. Objetos Bio Interagiveis (Bolsas de O2, Bulbos Luminosos, Glandulas Acidas)
+	var bio_count: int = rng.randi_range(1, 2)
+	for bi: int in range(bio_count):
+		var bx: float = rng.randf_range(-half, half)
+		var bz: float = rng.randf_range(-half, half)
+		var bwx: float = position.x + bx
+		var bwz: float = position.z + bz
+		if sampler.is_inside_any_stamp_inner(bwx, bwz, 10.0):
+			continue
+		var bfy: float = sampler.sample_floor_y(bwx, bwz)
+		if bfy >= TerrainSampler.SEA_LEVEL_Y - 2.5:
+			continue
+		var bio := BioInteractable.new()
+		bio.name = "BioObject_%d_%d_%d" % [cell_xz.x, cell_xz.y, bi]
+		if b_id == BiomeCatalog.ID_BIOTOXIC_MIRE or b_id == BiomeCatalog.ID_THERMAL_ABYSS:
+			bio.bio_type = BioInteractable.BioType.ACID_GLAND_SAC if bi == 0 else BioInteractable.BioType.OXYGEN_VENT_POD
+		elif b_id == BiomeCatalog.ID_BIOLUM_CAVERNS or b_id == BiomeCatalog.ID_FUNGAL_GARDEN or b_id == BiomeCatalog.ID_VOID_MONOLITHS:
+			bio.bio_type = BioInteractable.BioType.LUMINOUS_SPORE_BULB if bi == 0 else BioInteractable.BioType.OXYGEN_VENT_POD
+		else:
+			bio.bio_type = BioInteractable.BioType.OXYGEN_VENT_POD if bi == 0 else BioInteractable.BioType.LUMINOUS_SPORE_BULB
+		if center_biome != null:
+			bio.accent_color = center_biome.accent_glow_color
+		_entities_root.add_child(bio)
+		bio.position = Vector3(bx, bfy, bz)
+		register_owned_dynamic_node(bio)
+
+	# 8. Baus Escondidos (destrancados, escondidos em fendas/ilhas/rochas com loot rico)
+	if rng.randf() < 0.44:
+		var cx_l: float = rng.randf_range(-half * 0.85, half * 0.85)
+		var cz_l: float = rng.randf_range(-half * 0.85, half * 0.85)
+		var cwx: float = position.x + cx_l
+		var cwz: float = position.z + cz_l
+		if not sampler.is_inside_any_stamp_inner(cwx, cwz, 10.0):
+			var cfy: float = sampler.sample_floor_y(cwx, cwz)
+			var chest: LootChest3D = _build_hidden_treasure_chest(loot_pool)
+			chest.name = "HiddenChest_%d_%d" % [cell_xz.x, cell_xz.y]
+			_entities_root.add_child(chest)
+			chest.position = Vector3(cx_l, cfy + 0.05, cz_l)
+			chest.rotation.y = rng.randf_range(0.0, TAU)
+			register_owned_dynamic_node(chest)
+
+	# 9. Objetos Raros Escondidos: Santuario da Excalibur Abissal na Pedra!
+	# Garante 1 santuario perto do inicio em (1, -2) + spawn raro (8%) em biomas especiais
+	var is_guaranteed_shrine: bool = (cell_xz == Vector2i(1, -2))
+	var rare_roll: bool = (
+		primary_archetype == BiomeDef.TerrainArchetype.SEAMOUNT_ISLAND
+		or primary_archetype == BiomeDef.TerrainArchetype.SURFACE_ARCHIPELAGO
+		or primary_archetype == BiomeDef.TerrainArchetype.VOID_MONOLITHS
+		or primary_archetype == BiomeDef.TerrainArchetype.CAVERN
+		or primary_archetype == BiomeDef.TerrainArchetype.ROCK_SPIRES
+	) and rng.randf() < 0.09
+	if is_guaranteed_shrine or rare_roll:
+		var sx: float = 0.0 if is_guaranteed_shrine else rng.randf_range(-28.0, 28.0)
+		var sz: float = 0.0 if is_guaranteed_shrine else rng.randf_range(-28.0, 28.0)
+		var swx: float = position.x + sx
+		var swz: float = position.z + sz
+		if not sampler.is_inside_any_stamp_inner(swx, swz, 8.0):
+			var sfy: float = sampler.sample_floor_y(swx, swz)
+			var shrine := RareRelicShrine.new()
+			shrine.name = "ExcaliburShrine_%d_%d" % [cell_xz.x, cell_xz.y]
+			_entities_root.add_child(shrine)
+			shrine.position = Vector3(sx, sfy, sz)
+			register_owned_dynamic_node(shrine)
+
+
+func _build_rich_chest_loot_pool(base_loot_pool: Array) -> Array[PackedScene]:
+	var out: Array[PackedScene] = []
+	for path: String in [SCENE_ANCIENT_RELIC, SCENE_BIO_AMBER, SCENE_VOID_SHARD]:
+		if ResourceLoader.exists(path):
+			var ps: PackedScene = load(path) as PackedScene
+			if ps != null:
+				out.append(ps)
+	for raw in base_loot_pool:
+		if raw is PackedScene and not out.has(raw):
+			out.append(raw as PackedScene)
+	return out
+
+
+func _build_hidden_treasure_chest(base_loot_pool: Array) -> LootChest3D:
+	var chest := LootChest3D.new()
+	chest.start_locked = false
+	chest.drop_count = 3
+	chest.loot_pool = _build_rich_chest_loot_pool(base_loot_pool)
+	chest.collision_layer = 1
+	chest.collision_mask = 0
+
+	var iron_mat := _make_solid_mat(Color(0.22, 0.20, 0.19, 1.0), 0.72, 0.65, Color.BLACK, 0.0)
+	var brass_mat := _make_solid_mat(Color(0.84, 0.64, 0.22, 1.0), 0.35, 0.85, Color(0.85, 0.65, 0.2, 1.0), 0.35)
+
+	var col := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(1.15, 0.85, 0.75)
+	col.shape = bs
+	col.position = Vector3(0.0, 0.42, 0.0)
+	chest.add_child(col)
+
+	var body_mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(1.1, 0.52, 0.72)
+	body_mi.mesh = bm
+	body_mi.material_override = iron_mat
+	body_mi.position = Vector3(0.0, 0.26, 0.0)
+	chest.add_child(body_mi)
+
+	var trim_mi := MeshInstance3D.new()
+	var tm := BoxMesh.new()
+	tm.size = Vector3(1.14, 0.10, 0.76)
+	trim_mi.mesh = tm
+	trim_mi.material_override = brass_mat
+	trim_mi.position = Vector3(0.0, 0.48, 0.0)
+	chest.add_child(trim_mi)
+
+	var lid_pivot := Node3D.new()
+	lid_pivot.name = "LidPivot"
+	lid_pivot.position = Vector3(0.0, 0.52, -0.36)
+	chest.add_child(lid_pivot)
+	var lid_mi := MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(1.12, 0.24, 0.74)
+	lid_mi.mesh = lm
+	lid_mi.material_override = iron_mat
+	lid_mi.position = Vector3(0.0, 0.12, 0.36)
+	lid_pivot.add_child(lid_mi)
+	chest.lid_pivot = lid_pivot
+
+	var glint := OmniLight3D.new()
+	glint.position = Vector3(0.0, 0.95, 0.0)
+	glint.light_color = Color(1.0, 0.82, 0.34, 1.0)
+	glint.light_energy = 1.6
+	glint.omni_range = 9.0
+	chest.add_child(glint)
+	chest.lock_light = glint
+
+	var inter := Interactable3D.new()
+	inter.name = "Interactable3D"
+	inter.collision_layer = 16
+	inter.collision_mask = 0
+	inter.action_prompt = "[E] Abrir Baú Escondido"
+	inter.hold_duration = 0.65
+	var icol := CollisionShape3D.new()
+	var ishp := SphereShape3D.new()
+	ishp.radius = 1.4
+	icol.shape = ishp
+	icol.position = Vector3(0.0, 0.5, 0.0)
+	inter.add_child(icol)
+	chest.add_child(inter)
+	chest.interactable = inter
+
+	var sfx := SpatialSoundEmitter3D.new()
+	sfx.name = "OpenSound"
+	sfx.preset_id = &"metal_clank"
+	sfx.max_distance = 22.0
+	chest.add_child(sfx)
+	chest.open_sound = sfx
+
+	return chest
 
 
 static func _ensure_shared_resources() -> void:
@@ -1066,6 +1530,8 @@ static func _ensure_shared_resources() -> void:
 		_shared_coral_mesh = _build_lowpoly_coral_mesh()
 	if _shared_crystal_mesh == null:
 		_shared_crystal_mesh = _build_lowpoly_crystal_mesh()
+	if _shared_mushroom_mesh == null:
+		_shared_mushroom_mesh = _build_lowpoly_mushroom_mesh()
 
 
 static func _make_lowpoly_prop_mat(rough: float, metal: float, emit: float) -> StandardMaterial3D:
@@ -1176,5 +1642,24 @@ static func _build_lowpoly_crystal_mesh() -> ArrayMesh:
 		cyl.radial_segments = 5
 		var xf := Transform3D(Basis.from_euler(sp["rot"] as Vector3), sp["pos"] as Vector3)
 		st.append_from(cyl, 0, xf)
+	st.generate_normals()
+	return st.commit()
+
+
+static func _build_lowpoly_mushroom_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var stem := CylinderMesh.new()
+	stem.top_radius = 0.22
+	stem.bottom_radius = 0.36
+	stem.height = 1.6
+	stem.radial_segments = 5
+	st.append_from(stem, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.8, 0.0)))
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.32
+	cap.bottom_radius = 1.15
+	cap.height = 0.65
+	cap.radial_segments = 6
+	st.append_from(cap, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.72, 0.0)))
 	st.generate_normals()
 	return st.commit()

@@ -323,6 +323,12 @@ func _evaluate_environment_state() -> void:
 
 	var walk_mode: bool = character == null or character.current_locomotion_mode == &"walk"
 	if not walk_mode:
+		# Acima da superficie real do oceano (ilhas do Arquipelago / topo d'agua): ar livre!
+		if character != null and character.global_position.y >= 119.4:
+			_current_flood_ratio = 0.0
+			_is_submerged_or_flooded = false
+			_is_safe_dry_for_regen = true
+			return
 		_is_submerged_or_flooded = true
 		_is_safe_dry_for_regen = false
 		return

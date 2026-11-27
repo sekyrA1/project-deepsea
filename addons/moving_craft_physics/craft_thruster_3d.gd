@@ -36,9 +36,11 @@ signal propulsion_jammed_changed(is_jammed: bool)
 @export var steering_response_speed: float = 4.0
 @export var min_speed_for_full_turn: float = 3.5
 
-@export_group("Colisão")
+@export_group("Colisão e Superfície")
 @export var min_impact_speed_for_jolt: float = 3.4
 @export var collision_bounce_factor: float = 0.45
+@export var enforce_ocean_surface: bool = true
+@export var ocean_surface_y: float = 120.0
 
 var throttle_input: float = 0.0
 var steer_input: float = 0.0
@@ -171,6 +173,15 @@ func _physics_process(delta: float) -> void:
 	velocity = (forward * next_forward_speed) + (right * next_lateral_speed) + Vector3(0.0, next_y, 0.0)
 	if not external_current_accel.is_zero_approx():
 		velocity += external_current_accel * delta
+
+	# Limite real da superficie do oceano: o submarino emerge a torre, mas nao voa acima da agua
+	if enforce_ocean_surface and craft_body.global_position.y >= ocean_surface_y - 1.2:
+		if velocity.y > 0.0:
+			velocity.y = 0.0
+		if craft_body.global_position.y > ocean_surface_y - 0.8:
+			var over: float = craft_body.global_position.y - (ocean_surface_y - 0.8)
+			velocity.y -= clampf(over * 6.0, 0.5, 12.0) * delta
+
 	var motion := velocity * delta
 	var prev_pos := craft_body.global_position
 

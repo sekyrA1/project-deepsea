@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CreatureDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/sea_creatures_3d/creature_definition.gd" id="1_cdef"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_abyssal_crystal.tscn" id="2_crys"]
+[ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_ancient_relic.tscn" id="3_relic"]
+
+[resource]
+script = ExtResource("1_cdef")
+creature_id = &"crystal_angler"
+display_name = "Peixe-Lanterna Cristalino"
+behavior_type = 1
+swim_speed = 3.0
+chase_speed = 7.2
+patrol_radius = 6.5
+detection_radius = 24.0
+lure_detection_radius = 28.0
+attack_range = 2.3
+attack_cooldown_sec = 1.25
+attack_player_jolt = 9.0
+craft_attack_severity = 4.4
+attack_camera_trauma = 0.30
+disarm_player_on_hit = false
+prefers_lure_group = &"carrot_lure"
+water_clean_sensitivity = 4.0
+drop_loot_scenes = Array[PackedScene]([ExtResource("2_crys"), ExtResource("3_relic")])
+drop_count_min = 1
+drop_count_max = 2
+aggro_sound_preset = &"creature_chirp"
+hurt_sound_preset = &"creature_bonk"
+death_sound_preset = &"creature_pop"

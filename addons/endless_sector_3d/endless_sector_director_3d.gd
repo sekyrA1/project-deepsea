@@ -18,6 +18,7 @@ const BiomeCatalog := preload("res://addons/endless_sector_3d/abyssal_biome_cata
 const QuestIsland := preload("res://addons/endless_sector_3d/procedural_quest_island_3d.gd")
 const TerrainSampler := preload("res://addons/endless_sector_3d/abyssal_terrain_sampler.gd")
 const TerrainChunk := preload("res://addons/endless_sector_3d/abyssal_terrain_chunk_3d.gd")
+const OCEAN_SURFACE_SHADER: Shader = preload("res://assets/shaders/abyssal_ocean_surface.gdshader")
 
 const CHUNK_SIZE_XZ: float = 110.0
 const CHUNK_SIZE_Y: float = 64.0
@@ -63,6 +64,7 @@ const SCENE_BOSS_CORE_PATH: String = "res://game/submarine_coop/items/item_boss_
 @export var stream_interval_sec: float = 0.22
 @export var atmosphere_transition_speed: float = 2.4
 @export var enable_atmosphere_override: bool = true
+@export var show_ocean_surface: bool = true
 
 var active_world_seed: int = 4242
 var current_biome_id: StringName = BiomeCatalog.ID_RUST_KELP
@@ -96,6 +98,7 @@ var _creature_sync_timer: float = 0.0
 var _env_effect_time: float = 0.0
 var _env_duplicated: bool = false
 var _fallback_chunks_root: Node3D = null
+var _ocean_surface_mesh: MeshInstance3D = null
 
 
 func _ready() -> void:
@@ -130,13 +133,55 @@ func _ready() -> void:
 			session_manager.peer_joined.connect(_on_peer_joined)
 
 	_resolve_environment_nodes()
+	_ensure_ocean_surface()
 
 	if _is_authoritative():
 		call_deferred(&"generate_current_sector")
 
 
+func _ensure_ocean_surface() -> void:
+	if not show_ocean_surface:
+		return
+	if _ocean_surface_mesh != null and is_instance_valid(_ocean_surface_mesh):
+		return
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(1800.0, 1800.0)
+	plane.subdivide_width = 64
+	plane.subdivide_depth = 64
+	var mat := ShaderMaterial.new()
+	mat.shader = OCEAN_SURFACE_SHADER
+	_ocean_surface_mesh = MeshInstance3D.new()
+	_ocean_surface_mesh.name = "OceanSurfacePlane"
+	_ocean_surface_mesh.mesh = plane
+	_ocean_surface_mesh.material_override = mat
+	_ocean_surface_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ocean_surface_mesh.position = Vector3(0.0, TerrainSampler.SEA_LEVEL_Y, 0.0)
+	var parent_target: Node = get_parent() if get_parent() is Node3D else self
+	parent_target.add_child.call_deferred(_ocean_surface_mesh)
+
+
+func set_ocean_surface_visible(vis: bool) -> void:
+	show_ocean_surface = vis
+	if _ocean_surface_mesh != null and is_instance_valid(_ocean_surface_mesh):
+		_ocean_surface_mesh.visible = vis
+
+
+func _update_ocean_surface_position() -> void:
+	if _ocean_surface_mesh == null or not is_instance_valid(_ocean_surface_mesh):
+		return
+	_ocean_surface_mesh.visible = show_ocean_surface
+	if not show_ocean_surface:
+		return
+	var ref_pos: Vector3 = _get_reference_position()
+	var snap: float = 1800.0 / 64.0
+	var sx: float = floorf(ref_pos.x / snap) * snap
+	var sz: float = floorf(ref_pos.z / snap) * snap
+	_ocean_surface_mesh.global_position = Vector3(sx, TerrainSampler.SEA_LEVEL_Y, sz)
+
+
 func _process(delta: float) -> void:
 	_env_effect_time += delta
+	_update_ocean_surface_position()
 	_update_atmosphere(delta, false)
 
 	if _streamed_chunks.is_empty() and _pending_chunk_queue.is_empty():
@@ -922,8 +967,19 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 	var target_dir_col: Color = primary.directional_light_color.lerp(secondary.directional_light_color, blend_w)
 	var target_dir_energy: float = lerpf(primary.directional_light_energy, secondary.directional_light_energy, blend_w)
 
-	var clear_ocean_view: bool = _should_use_clear_ocean_view()
-	if clear_ocean_view:
+	var above_surface: bool = ref_pos.y > TerrainSampler.SEA_LEVEL_Y + 0.5
+	var clear_ocean_view: bool = above_surface or _should_use_clear_ocean_view()
+	if above_surface:
+		# Atmosfera noturna neblinosa acima da superficie (estilo Dredge / Suspense Maritimo)
+		target_bg = Color(0.032, 0.048, 0.068, 1.0)
+		target_fog_col = Color(0.075, 0.11, 0.145, 1.0)
+		target_fog_dens = 0.0065
+		target_vfog_dens = 0.0055
+		target_amb_col = Color(0.20, 0.28, 0.36, 1.0)
+		target_amb_energy = 0.45
+		target_dir_col = Color(0.55, 0.68, 0.80, 1.0)
+		target_dir_energy = 0.48
+	elif clear_ocean_view:
 		target_fog_dens *= 0.28
 		target_vfog_dens *= 0.34
 		target_amb_energy = maxf(target_amb_energy * 2.5, 0.36)
