@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="1_inter"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/item_dispenser_3d.gd" id="2_disp"]
@@ -8,21 +8,7 @@
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_window_kit.tscn" id="6_window_kit"]
 [ext_resource type="Material" path="res://assets/materials/mat_cockpit_glass.tres" id="7_glass"]
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_thruster_kit.tscn" id="8_thruster_kit"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_rack"]
-size = Vector3(0.46, 0.86, 1.06)
-
-[sub_resource type="CylinderMesh" id="CylMesh_post"]
-top_radius = 0.042
-bottom_radius = 0.046
-height = 0.92
-radial_segments = 24
-
-[sub_resource type="CylinderMesh" id="CylMesh_bullnose"]
-top_radius = 0.046
-bottom_radius = 0.046
-height = 1.1
-radial_segments = 24
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/stations/station_hull_rack.glb" id="9_osvk6"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_kit_preview"]
 size = Vector3(0.28, 0.16, 0.28)
@@ -32,6 +18,15 @@ top_radius = 0.032
 bottom_radius = 0.032
 height = 0.18
 radial_segments = 20
+
+[sub_resource type="BoxMesh" id="BoxMesh_window_preview"]
+size = Vector3(0.24, 0.04, 0.22)
+
+[sub_resource type="CylinderMesh" id="CylMesh_window_trim"]
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.26
+radial_segments = 24
 
 [sub_resource type="StandardMaterial3D" id="Mat_holo_badge"]
 albedo_color = Color(0.48, 0.34, 0.14, 1)
@@ -53,97 +48,68 @@ rings = 14
 [sub_resource type="BoxShape3D" id="BoxShape_inter"]
 size = Vector3(0.65, 0.58, 0.48)
 
-[sub_resource type="BoxShape3D" id="BoxShape_thruster_inter"]
-size = Vector3(0.65, 0.54, 0.72)
-
 [sub_resource type="TorusMesh" id="TorusMesh_thr_preview"]
 inner_radius = 0.11
 outer_radius = 0.15
 rings = 28
 ring_segments = 14
 
-[sub_resource type="BoxMesh" id="BoxMesh_window_preview"]
-size = Vector3(0.24, 0.04, 0.22)
+[sub_resource type="BoxShape3D" id="BoxShape_thruster_inter"]
+size = Vector3(0.65, 0.54, 0.72)
 
-[sub_resource type="CylinderMesh" id="CylMesh_window_trim"]
-top_radius = 0.024
-bottom_radius = 0.024
-height = 0.26
-radial_segments = 24
+[node name="StationHullRack" type="Node3D" unique_id=1085728476]
 
-[node name="StationHullRack" type="Node3D"]
-
-[node name="FrameMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.45, 0)
-material_override = ExtResource("4_mat_hull")
-mesh = SubResource("BoxMesh_rack")
-
-[node name="PostFL" type="MeshInstance3D" parent="FrameMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, -0.52)
-material_override = ExtResource("5_mat_rib")
-mesh = SubResource("CylMesh_post")
-
-[node name="PostFR" type="MeshInstance3D" parent="FrameMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, 0.52)
-material_override = ExtResource("5_mat_rib")
-mesh = SubResource("CylMesh_post")
-
-[node name="HazardTrim" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.34, 0.9, 0)
-material_override = ExtResource("5_mat_rib")
-mesh = SubResource("CylMesh_bullnose")
-
-[node name="DisplayCrate1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 1.0, -0.25)
+[node name="DisplayCrate1" type="MeshInstance3D" parent="." unique_id=28104719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 1, -0.25)
 material_override = ExtResource("5_mat_rib")
 mesh = SubResource("BoxMesh_kit_preview")
 
-[node name="Bumper1" type="MeshInstance3D" parent="DisplayCrate1"]
+[node name="Bumper1" type="MeshInstance3D" parent="DisplayCrate1" unique_id=1132892531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0, -0.12)
 material_override = ExtResource("4_mat_hull")
 mesh = SubResource("CylMesh_crate_bumper")
 
-[node name="DisplayWindowKit" type="Node3D" parent="."]
+[node name="DisplayWindowKit" type="Node3D" parent="." unique_id=492318018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.96, 0.25)
 
-[node name="Glass" type="MeshInstance3D" parent="DisplayWindowKit"]
+[node name="Glass" type="MeshInstance3D" parent="DisplayWindowKit" unique_id=286282367]
 material_override = ExtResource("7_glass")
 mesh = SubResource("BoxMesh_window_preview")
 
-[node name="TrimFront" type="MeshInstance3D" parent="DisplayWindowKit"]
+[node name="TrimFront" type="MeshInstance3D" parent="DisplayWindowKit" unique_id=1759053845]
 transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, -0.12)
 material_override = ExtResource("5_mat_rib")
 mesh = SubResource("CylMesh_window_trim")
 
-[node name="TrimRear" type="MeshInstance3D" parent="DisplayWindowKit"]
+[node name="TrimRear" type="MeshInstance3D" parent="DisplayWindowKit" unique_id=1668671767]
 transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0.12)
 material_override = ExtResource("5_mat_rib")
 mesh = SubResource("CylMesh_window_trim")
 
-[node name="TrimLeft" type="MeshInstance3D" parent="DisplayWindowKit"]
+[node name="TrimLeft" type="MeshInstance3D" parent="DisplayWindowKit" unique_id=126768385]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, -0.12, 0, 0)
 material_override = ExtResource("4_mat_hull")
 mesh = SubResource("CylMesh_window_trim")
 
-[node name="TrimRight" type="MeshInstance3D" parent="DisplayWindowKit"]
+[node name="TrimRight" type="MeshInstance3D" parent="DisplayWindowKit" unique_id=2106852136]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.12, 0, 0)
 material_override = ExtResource("4_mat_hull")
 mesh = SubResource("CylMesh_window_trim")
 
-[node name="HoloBadge" type="MeshInstance3D" parent="."]
+[node name="HoloBadge" type="MeshInstance3D" parent="." unique_id=1631931583]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.34, 0.62, 0)
 material_override = SubResource("Mat_holo_badge")
 mesh = SubResource("CapsMesh_badge")
 
-[node name="HoloBeaconDome" type="MeshInstance3D" parent="."]
+[node name="HoloBeaconDome" type="MeshInstance3D" parent="." unique_id=1912276562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0.92, -0.52)
 material_override = SubResource("Mat_holo_badge")
 mesh = SubResource("SphereMesh_beacon")
 
-[node name="SpawnHullKit" type="Marker3D" parent="."]
+[node name="SpawnHullKit" type="Marker3D" parent="." unique_id=991141302]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.12, -0.26)
 
-[node name="InterHullKit" type="Area3D" parent="."]
+[node name="InterHullKit" type="Area3D" parent="." unique_id=1199063566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.06, -0.26)
 collision_layer = 16
 collision_mask = 0
@@ -151,23 +117,21 @@ script = ExtResource("1_inter")
 action_prompt = "Pegar Kit de Módulo"
 require_empty_hand = true
 
-[node name="Shape" type="CollisionShape3D" parent="InterHullKit"]
+[node name="Shape" type="CollisionShape3D" parent="InterHullKit" unique_id=384317101]
 shape = SubResource("BoxShape_inter")
 
-[node name="DispenserHullKit" type="Node" parent="." node_paths=PackedStringArray("interactable", "spawn_marker")]
+[node name="DispenserHullKit" type="Node" parent="." unique_id=55372768 node_paths=PackedStringArray("interactable", "spawn_marker")]
 script = ExtResource("2_disp")
 item_scene = ExtResource("3_kit")
 interactable = NodePath("../InterHullKit")
 spawn_marker = NodePath("../SpawnHullKit")
-initial_spawn_count = 0
 max_active_items = 6
 finite_stock = 3
-auto_put_in_empty_hand = true
 
-[node name="SpawnWindowKit" type="Marker3D" parent="."]
+[node name="SpawnWindowKit" type="Marker3D" parent="." unique_id=1912399480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.12, 0.26)
 
-[node name="InterWindowKit" type="Area3D" parent="."]
+[node name="InterWindowKit" type="Area3D" parent="." unique_id=819014584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.06, 0.26)
 collision_layer = 16
 collision_mask = 0
@@ -175,28 +139,25 @@ script = ExtResource("1_inter")
 action_prompt = "Pegar Kit de Janela"
 require_empty_hand = true
 
-[node name="Shape" type="CollisionShape3D" parent="InterWindowKit"]
+[node name="Shape" type="CollisionShape3D" parent="InterWindowKit" unique_id=317338839]
 shape = SubResource("BoxShape_inter")
 
-[node name="DispenserWindowKit" type="Node" parent="." node_paths=PackedStringArray("interactable", "spawn_marker")]
+[node name="DispenserWindowKit" type="Node" parent="." unique_id=520335988 node_paths=PackedStringArray("interactable", "spawn_marker")]
 script = ExtResource("2_disp")
 item_scene = ExtResource("6_window_kit")
 interactable = NodePath("../InterWindowKit")
 spawn_marker = NodePath("../SpawnWindowKit")
-initial_spawn_count = 0
 max_active_items = 6
-finite_stock = -1
-auto_put_in_empty_hand = true
 
-[node name="DisplayThrusterRing" type="MeshInstance3D" parent="."]
+[node name="DisplayThrusterRing" type="MeshInstance3D" parent="." unique_id=355362301]
 transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.36, 0.42, 0)
 material_override = ExtResource("5_mat_rib")
 mesh = SubResource("TorusMesh_thr_preview")
 
-[node name="SpawnThrusterKit" type="Marker3D" parent="."]
+[node name="SpawnThrusterKit" type="Marker3D" parent="." unique_id=1667051902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.45, 0)
 
-[node name="InterThrusterKit" type="Area3D" parent="."]
+[node name="InterThrusterKit" type="Area3D" parent="." unique_id=694698428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.42, 0)
 collision_layer = 16
 collision_mask = 0
@@ -204,15 +165,13 @@ script = ExtResource("1_inter")
 action_prompt = "Pegar Kit de Propulsor"
 require_empty_hand = true
 
-[node name="Shape" type="CollisionShape3D" parent="InterThrusterKit"]
+[node name="Shape" type="CollisionShape3D" parent="InterThrusterKit" unique_id=1399987653]
 shape = SubResource("BoxShape_thruster_inter")
 
-[node name="DispenserThrusterKit" type="Node" parent="." node_paths=PackedStringArray("interactable", "spawn_marker")]
+[node name="DispenserThrusterKit" type="Node" parent="." unique_id=1471650205 node_paths=PackedStringArray("interactable", "spawn_marker")]
 script = ExtResource("2_disp")
 item_scene = ExtResource("8_thruster_kit")
 interactable = NodePath("../InterThrusterKit")
 spawn_marker = NodePath("../SpawnThrusterKit")
-initial_spawn_count = 0
-max_active_items = 8
-finite_stock = -1
-auto_put_in_empty_hand = true
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=1985527800 instance=ExtResource("9_osvk6")]

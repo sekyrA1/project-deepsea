@@ -1,61 +1,23 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_coal.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_coal.glb" id="3_wyvxm"]
 
 [sub_resource type="SphereShape3D" id="SphereShape_coal"]
 radius = 0.14
 
-[sub_resource type="StandardMaterial3D" id="Mat_coal"]
-albedo_color = Color(0.09, 0.09, 0.11, 1)
-roughness = 0.92
-emission_enabled = true
-emission = Color(0.85, 0.25, 0.04, 1)
-emission_energy_multiplier = 0.35
-
-[sub_resource type="StandardMaterial3D" id="Mat_ember"]
-albedo_color = Color(0.22, 0.08, 0.03, 1)
-roughness = 0.88
-emission_enabled = true
-emission = Color(1, 0.38, 0.06, 1)
-emission_energy_multiplier = 1.1
-
-[sub_resource type="SphereMesh" id="SphereMesh_chunk_main"]
-radius = 0.115
-height = 0.19
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_chunk_sub"]
-radius = 0.075
-height = 0.13
-radial_segments = 5
-rings = 2
-
-[node name="ItemCoal" type="RigidBody3D"]
+[node name="ItemCoal" type="RigidBody3D" unique_id=731588175]
 collision_layer = 8
 collision_mask = 15
 mass = 1.2
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2033959051]
 shape = SubResource("SphereShape_coal")
 
-[node name="MainChunkMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.05, 0, 0, 0, 0.86, 0.2, 0, -0.2, 1.0, 0, 0, 0)
-material_override = SubResource("Mat_coal")
-mesh = SubResource("SphereMesh_chunk_main")
-
-[node name="SideChunkA" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.95, 0.28, 0, -0.25, 0.85, 0.3, 0.1, -0.3, 0.9, 0.06, 0.02, -0.04)
-material_override = SubResource("Mat_coal")
-mesh = SubResource("SphereMesh_chunk_sub")
-
-[node name="EmberCoreChunk" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.7, 0.2, 0, -0.2, 0.7, 0.2, 0, -0.2, 0.7, -0.04, -0.01, 0.03)
-material_override = SubResource("Mat_ember")
-mesh = SubResource("SphereMesh_chunk_sub")
-
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=1544627348]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=632022406 instance=ExtResource("3_wyvxm")]

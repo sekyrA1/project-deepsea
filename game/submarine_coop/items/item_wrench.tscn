@@ -1,94 +1,23 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_wrench.tres" id="2_def"]
-[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="3_hazard"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_wrench.glb" id="3_1x15i"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_wrench"]
 size = Vector3(0.14, 0.08, 0.44)
 
-[sub_resource type="StandardMaterial3D" id="Mat_steel"]
-albedo_color = Color(0.72, 0.76, 0.8, 1)
-metallic = 0.88
-roughness = 0.3
-
-[sub_resource type="CylinderMesh" id="CylMesh_shaft"]
-top_radius = 0.022
-bottom_radius = 0.024
-height = 0.28
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="CylMesh_grip"]
-top_radius = 0.03
-bottom_radius = 0.028
-height = 0.14
-radial_segments = 12
-
-[sub_resource type="TorusMesh" id="TorusMesh_pommel"]
-inner_radius = 0.026
-outer_radius = 0.048
-rings = 14
-ring_segments = 8
-
-[sub_resource type="CylinderMesh" id="CylMesh_head_base"]
-top_radius = 0.062
-bottom_radius = 0.062
-height = 0.034
-radial_segments = 14
-
-[sub_resource type="BoxMesh" id="BoxMesh_prong"]
-size = Vector3(0.036, 0.034, 0.085)
-
-[sub_resource type="CylinderMesh" id="CylMesh_pin"]
-top_radius = 0.014
-bottom_radius = 0.014
-height = 0.042
-radial_segments = 10
-
-[node name="ItemWrench" type="RigidBody3D"]
+[node name="ItemWrench" type="RigidBody3D" unique_id=428336973]
 collision_layer = 8
 collision_mask = 15
 mass = 2.0
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1223549268]
 shape = SubResource("BoxShape_wrench")
 
-[node name="ShaftMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.02)
-material_override = SubResource("Mat_steel")
-mesh = SubResource("CylMesh_shaft")
-
-[node name="GripSleeveMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.08)
-material_override = ExtResource("3_hazard")
-mesh = SubResource("CylMesh_grip")
-
-[node name="PommelRingMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.19)
-material_override = SubResource("Mat_steel")
-mesh = SubResource("TorusMesh_pommel")
-
-[node name="HeadCollarMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.14)
-material_override = SubResource("Mat_steel")
-mesh = SubResource("CylMesh_head_base")
-
-[node name="JawProngLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -0.042, 0, -0.185)
-material_override = SubResource("Mat_steel")
-mesh = SubResource("BoxMesh_prong")
-
-[node name="JawProngRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 0.042, 0, -0.185)
-material_override = SubResource("Mat_steel")
-mesh = SubResource("BoxMesh_prong")
-
-[node name="AdjustBoltMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0.045, 0, -0.13)
-material_override = ExtResource("3_hazard")
-mesh = SubResource("CylMesh_pin")
-
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=117800921]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=581447205 instance=ExtResource("3_1x15i")]

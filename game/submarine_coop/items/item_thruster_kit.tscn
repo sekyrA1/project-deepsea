@@ -1,74 +1,23 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_thruster_kit.tres" id="2_def"]
-[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="3_metal"]
-[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="4_hazard"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_thruster_kit.glb" id="3_3wahf"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_tkit"]
 size = Vector3(0.42, 0.34, 0.42)
 
-[sub_resource type="CylinderMesh" id="CylMesh_core"]
-top_radius = 0.11
-bottom_radius = 0.13
-height = 0.30
-radial_segments = 24
-
-[sub_resource type="TorusMesh" id="TorusMesh_shroud"]
-inner_radius = 0.16
-outer_radius = 0.20
-rings = 28
-ring_segments = 14
-
-[sub_resource type="SphereMesh" id="SphereMesh_hub"]
-radius = 0.06
-height = 0.12
-radial_segments = 24
-rings = 12
-
-[sub_resource type="BoxMesh" id="BoxMesh_blade"]
-size = Vector3(0.06, 0.16, 0.02)
-
-[node name="ItemThrusterKit" type="RigidBody3D"]
+[node name="ItemThrusterKit" type="RigidBody3D" unique_id=261583298]
 collision_layer = 8
 collision_mask = 15
 mass = 3.8
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2044569779]
 shape = SubResource("BoxShape_tkit")
 
-[node name="CoreNacelle" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
-material_override = ExtResource("3_metal")
-mesh = SubResource("CylMesh_core")
-
-[node name="ShroudRing" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.12)
-material_override = ExtResource("4_hazard")
-mesh = SubResource("TorusMesh_shroud")
-
-[node name="PropHub" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.14)
-material_override = ExtResource("4_hazard")
-mesh = SubResource("SphereMesh_hub")
-
-[node name="Blade1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.14)
-material_override = ExtResource("3_metal")
-mesh = SubResource("BoxMesh_blade")
-
-[node name="Blade2" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.5, -0.866025, 0, 0.866025, -0.5, 0, 0, 0, 1, 0.07, -0.04, 0.14)
-material_override = ExtResource("3_metal")
-mesh = SubResource("BoxMesh_blade")
-
-[node name="Blade3" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.5, 0.866025, 0, -0.866025, -0.5, 0, 0, 0, 1, -0.07, -0.04, 0.14)
-material_override = ExtResource("3_metal")
-mesh = SubResource("BoxMesh_blade")
-
-[node name="Grabbable3D" type="Node" parent="." node_paths=PackedStringArray("body")]
+[node name="Grabbable3D" type="Node" parent="." unique_id=31731731]
 script = ExtResource("1_grab")
-body = NodePath("..")
 definition = ExtResource("2_def")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=213313501 instance=ExtResource("3_3wahf")]

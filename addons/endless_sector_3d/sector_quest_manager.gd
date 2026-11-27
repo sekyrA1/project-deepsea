@@ -27,6 +27,7 @@ signal field_objective_completed(quest_index: int, archetype: int)
 
 const BiomeDef := preload("res://addons/endless_sector_3d/abyssal_biome_definition.gd")
 const BiomeCatalog := preload("res://addons/endless_sector_3d/abyssal_biome_catalog.gd")
+const TerrainSampler := preload("res://addons/endless_sector_3d/abyssal_terrain_sampler.gd")
 
 const CALLSIGNS: PackedStringArray = [
 	"Alfa", "Beta", "Gama", "Delta", "Ômega", "Siren", "Nautilus", "Vórtice", "Krakatoa", "Abismo"
@@ -68,6 +69,7 @@ var contract_tier: int = 1
 
 var _watched_trophy_ids: Dictionary = {}
 var _biomes_cache: Array[BiomeDef] = []
+var _terrain_sampler: TerrainSampler = null
 
 
 func _ready() -> void:
@@ -113,6 +115,8 @@ func _on_peer_joined(peer_id: int) -> void:
 
 func set_world_seed(seed_val: int) -> void:
 	world_seed = seed_val if seed_val != 0 else 4242
+	if _terrain_sampler != null:
+		_terrain_sampler.configure(world_seed, _biomes_cache)
 
 
 func reset_for_sector(sector_idx: int, boss_name: String = "", forced_archetype: int = -1) -> void:
@@ -163,12 +167,17 @@ func _configure_procedural_quest(sector_idx: int, boss_name: String, forced_arch
 	var wx: float = sin(az_rad) * step_dist
 	var wz: float = -cos(az_rad) * step_dist
 
-	var seabed_y: float = BiomeCatalog.compute_seabed_elevation(wx, wz, world_seed, _biomes_cache)
-	var wy: float = clampf(seabed_y + rng.randf_range(9.0, 15.0), -135.0, 10.0)
+	if _terrain_sampler == null:
+		_terrain_sampler = TerrainSampler.new(world_seed, _biomes_cache)
+	elif _terrain_sampler.world_seed != world_seed:
+		_terrain_sampler.configure(world_seed, _biomes_cache)
+
+	var sample: Dictionary = _terrain_sampler.sample_point(wx, wz)
+	var seabed_y: float = float(sample.get("floor_y", -18.0))
+	var wy: float = clampf(seabed_y + 6.0, -145.0, 18.0)
 	target_world_position = Vector3(wx, wy, wz)
 
-	var sample: Dictionary = BiomeCatalog.sample_biome_at(target_world_position, world_seed, _biomes_cache)
-	var biome: BiomeDef = sample.get("primary", null) as BiomeDef
+	var biome: BiomeDef = sample.get("primary_biome", null) as BiomeDef
 	target_biome_id = biome.biome_id if biome != null else BiomeCatalog.ID_RUST_KELP
 	target_biome_name = biome.display_name if biome != null else "Fenda de Algas Enferrujadas"
 

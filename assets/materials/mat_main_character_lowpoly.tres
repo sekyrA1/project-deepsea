@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/stylized_character.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/tint_color = Color(1, 1, 1, 1)
+shader_parameter/shadow_tint = Color(0.28, 0.42, 0.58, 1)
+shader_parameter/shade_cutoff = 0.48
+shader_parameter/shade_softness = 0.08
+shader_parameter/shadow_floor = 0.3
+shader_parameter/specular_strength = 0.18
+shader_parameter/rim_strength = 0.0
+shader_parameter/rim_power = 3.2
+shader_parameter/rim_color = Color(0.36, 0.78, 0.92, 1)
+shader_parameter/char_roughness = 0.74
+shader_parameter/use_vertex_color = 1.0
+shader_parameter/near_fade_start = 0.14
+shader_parameter/near_fade_end = 0.23

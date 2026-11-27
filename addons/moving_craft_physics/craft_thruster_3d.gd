@@ -45,10 +45,15 @@ var steer_input: float = 0.0
 var vertical_input: float = 0.0
 var velocity: Vector3 = Vector3.ZERO
 var angular_velocity_y: float = 0.0
+var external_current_accel: Vector3 = Vector3.ZERO
 
 var _current_steer: float = 0.0
 var _impact_cooldown: float = 0.0
 var _was_propulsion_jammed: bool = false
+
+
+func set_external_current(accel: Vector3) -> void:
+	external_current_accel = accel
 
 
 func is_propulsion_jammed() -> bool:
@@ -164,6 +169,8 @@ func _physics_process(delta: float) -> void:
 		next_y = (velocity.y + vertical_accel_leg * delta) * exp(-water_vertical_drag * delta)
 
 	velocity = (forward * next_forward_speed) + (right * next_lateral_speed) + Vector3(0.0, next_y, 0.0)
+	if not external_current_accel.is_zero_approx():
+		velocity += external_current_accel * delta
 	var motion := velocity * delta
 	var prev_pos := craft_body.global_position
 

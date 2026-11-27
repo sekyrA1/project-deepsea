@@ -1,43 +1,23 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/endless_sector_3d/loot_chest_3d.gd" id="1_chest"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="2_inter"]
 [ext_resource type="Script" path="res://addons/sonar_radar_3d/sonar_beacon_3d.gd" id="3_beacon"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_abyssal_crystal.tscn" id="5_crystal"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/stations/loot_chest_lid.glb" id="5_s5se7"]
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_scrap_pearl.tscn" id="6_pearl"]
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_hull_kit.tscn" id="7_kit"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/stations/loot_chest_base.glb" id="9_or3qk"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_body"]
 size = Vector3(1.15, 0.78, 0.78)
-
-[sub_resource type="StandardMaterial3D" id="Mat_chest_hull"]
-albedo_color = Color(0.18, 0.24, 0.3, 1)
-metallic = 0.65
-roughness = 0.38
-
-[sub_resource type="StandardMaterial3D" id="Mat_chest_gold"]
-albedo_color = Color(0.92, 0.72, 0.2, 1)
-metallic = 0.8
-roughness = 0.25
 
 [sub_resource type="StandardMaterial3D" id="Mat_chest_lock"]
 albedo_color = Color(0.98, 0.28, 0.22, 1)
 emission_enabled = true
 emission = Color(0.95, 0.2, 0.16, 1)
 emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_base"]
-material = SubResource("Mat_chest_hull")
-size = Vector3(1.1, 0.52, 0.74)
-
-[sub_resource type="BoxMesh" id="BoxMesh_band"]
-material = SubResource("Mat_chest_gold")
-size = Vector3(1.14, 0.1, 0.78)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lid"]
-material = SubResource("Mat_chest_hull")
-size = Vector3(1.12, 0.24, 0.76)
 
 [sub_resource type="BoxMesh" id="BoxMesh_lock_plate"]
 material = SubResource("Mat_chest_lock")
@@ -46,8 +26,7 @@ size = Vector3(0.22, 0.24, 0.12)
 [sub_resource type="BoxShape3D" id="BoxShape_inter"]
 size = Vector3(1.5, 1.35, 1.25)
 
-[node name="LootChest" type="StaticBody3D" node_paths=PackedStringArray("interactable", "lid_pivot", "lock_light", "lock_mesh", "beacon", "open_sound")]
-collision_layer = 1
+[node name="LootChest" type="StaticBody3D" unique_id=775747491 node_paths=PackedStringArray("interactable", "lid_pivot", "lock_light", "lock_mesh", "beacon", "open_sound")]
 collision_mask = 0
 script = ExtResource("1_chest")
 interactable = NodePath("Interactable3D")
@@ -57,56 +36,46 @@ lock_mesh = NodePath("LockPlateMesh")
 beacon = NodePath("SonarBeacon3D")
 open_sound = NodePath("OpenSound")
 loot_pool = Array[PackedScene]([ExtResource("5_crystal"), ExtResource("6_pearl"), ExtResource("7_kit")])
-drop_count = 3
-start_locked = true
 
-[node name="BodyCol" type="CollisionShape3D" parent="."]
+[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=114072974]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
 shape = SubResource("BoxShape_body")
 
-[node name="BaseMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
-mesh = SubResource("BoxMesh_base")
-
-[node name="TrimBandMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
-mesh = SubResource("BoxMesh_band")
-
-[node name="LidPivot" type="Node3D" parent="."]
+[node name="LidPivot" type="Node3D" parent="." unique_id=996453066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, -0.37)
 
-[node name="LidMesh" type="MeshInstance3D" parent="LidPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.37)
-mesh = SubResource("BoxMesh_lid")
+[node name="LowPolyChestLid" type="Node3D" parent="LidPivot" unique_id=619717455 instance=ExtResource("5_s5se7")]
 
-[node name="LockPlateMesh" type="MeshInstance3D" parent="."]
+[node name="LockPlateMesh" type="MeshInstance3D" parent="." unique_id=1078932533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0.4)
 mesh = SubResource("BoxMesh_lock_plate")
 
-[node name="LockLight" type="OmniLight3D" parent="."]
+[node name="LockLight" type="OmniLight3D" parent="." unique_id=1178938804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.3)
 light_color = Color(1, 0.22, 0.16, 1)
 light_energy = 2.2
 omni_range = 7.0
 
-[node name="Interactable3D" type="Area3D" parent="."]
+[node name="Interactable3D" type="Area3D" parent="." unique_id=945564204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("2_inter")
 action_prompt = "Abrir Baú do Ninho"
 
-[node name="Shape" type="CollisionShape3D" parent="Interactable3D"]
+[node name="Shape" type="CollisionShape3D" parent="Interactable3D" unique_id=435792900]
 shape = SubResource("BoxShape_inter")
 
-[node name="SonarBeacon3D" type="Node3D" parent="."]
+[node name="SonarBeacon3D" type="Node3D" parent="." unique_id=70729326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 script = ExtResource("3_beacon")
 category = 1
 label = "Baú Selado (Ninho)"
 
-[node name="OpenSound" type="AudioStreamPlayer3D" parent="."]
+[node name="OpenSound" type="AudioStreamPlayer3D" parent="." unique_id=1193881172]
+max_distance = 24.0
 script = ExtResource("4_snd")
 preset_id = &"fuse_snap"
 base_volume_db = 2.0
-max_distance = 24.0
+
+[node name="LowPolyChestBase" type="Node3D" parent="." unique_id=107753339 instance=ExtResource("9_or3qk")]

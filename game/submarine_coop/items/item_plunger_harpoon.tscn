@@ -1,97 +1,56 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_plunger_harpoon.tres" id="2_def"]
 [ext_resource type="Script" path="res://addons/modular_weapons_3d/modular_weapon_3d.gd" id="3_weap"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/weapons/weapon_def_plunger_harpoon.tres" id="4_wdef"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="5_snd"]
-[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="6_hazard"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_plunger_harpoon.glb" id="6_rjnev"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_pl"]
 size = Vector3(0.18, 0.18, 0.54)
-
-[sub_resource type="StandardMaterial3D" id="Mat_wood_shaft"]
-albedo_color = Color(0.62, 0.42, 0.24, 1)
-roughness = 0.72
-
-[sub_resource type="StandardMaterial3D" id="Mat_plunger_red"]
-albedo_color = Color(0.86, 0.18, 0.16, 1)
-roughness = 0.46
 
 [sub_resource type="StandardMaterial3D" id="Mat_rope_yellow"]
 albedo_color = Color(0.95, 0.82, 0.22, 1)
 roughness = 0.65
 
-[sub_resource type="CylinderMesh" id="CylMesh_handle"]
-top_radius = 0.022
-bottom_radius = 0.022
-height = 0.42
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="CylMesh_reel"]
-top_radius = 0.048
-bottom_radius = 0.048
-height = 0.075
-radial_segments = 14
-
-[sub_resource type="CylinderMesh" id="CylMesh_cup"]
-top_radius = 0.088
-bottom_radius = 0.026
-height = 0.11
-radial_segments = 16
-
 [sub_resource type="BoxMesh" id="BoxMesh_beam"]
 size = Vector3(0.024, 0.024, 1)
 
-[node name="ItemPlungerHarpoon" type="RigidBody3D"]
+[node name="ItemPlungerHarpoon" type="RigidBody3D" unique_id=1345178526]
 collision_layer = 8
 collision_mask = 15
 mass = 1.6
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=288205076]
 shape = SubResource("BoxShape_pl")
 
-[node name="ShaftMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.02)
-material_override = SubResource("Mat_wood_shaft")
-mesh = SubResource("CylMesh_handle")
-
-[node name="RopeReelMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, -0.02, 0.06)
-material_override = ExtResource("6_hazard")
-mesh = SubResource("CylMesh_reel")
-
-[node name="SuctionCupMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.21)
-material_override = SubResource("Mat_plunger_red")
-mesh = SubResource("CylMesh_cup")
-
-[node name="TetherBeamMesh" type="MeshInstance3D" parent="."]
+[node name="TetherBeamMesh" type="MeshInstance3D" parent="." unique_id=2132793920]
 visible = false
 material_override = SubResource("Mat_rope_yellow")
 mesh = SubResource("BoxMesh_beam")
 
-[node name="Muzzle" type="Marker3D" parent="."]
+[node name="Muzzle" type="Marker3D" parent="." unique_id=76474777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
 
-[node name="FireSound" type="AudioStreamPlayer3D" parent="."]
+[node name="FireSound" type="AudioStreamPlayer3D" parent="." unique_id=821475933]
+max_distance = 22.0
 script = ExtResource("5_snd")
 preset_id = &"plunger_pop"
 base_volume_db = 0.0
-max_distance = 22.0
 
-[node name="HitSound" type="AudioStreamPlayer3D" parent="."]
+[node name="HitSound" type="AudioStreamPlayer3D" parent="." unique_id=1604131832]
+max_distance = 22.0
 script = ExtResource("5_snd")
 preset_id = &"plunger_pop"
 base_volume_db = 0.0
-max_distance = 22.0
 
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=1253703326]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
 
-[node name="ModularWeapon3D" type="Node" parent="." node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_sound", "hit_sound", "tether_beam_mesh")]
+[node name="ModularWeapon3D" type="Node" parent="." unique_id=1703626928 node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_sound", "hit_sound", "tether_beam_mesh")]
 script = ExtResource("3_weap")
 definition = ExtResource("4_wdef")
 grabbable = NodePath("../Grabbable3D")
@@ -99,3 +58,5 @@ muzzle_marker = NodePath("../Muzzle")
 fire_sound = NodePath("../FireSound")
 hit_sound = NodePath("../HitSound")
 tether_beam_mesh = NodePath("../TetherBeamMesh")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=2098806675 instance=ExtResource("6_rjnev")]

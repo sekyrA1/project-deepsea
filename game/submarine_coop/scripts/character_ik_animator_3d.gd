@@ -6,10 +6,10 @@ extends Node3D
 ## - Estende os braços por IK até objetos ao interagir ([E]) e segura itens físicos com curvatura de dedos.
 ## - Replica estado de locomoção, pitch da cabeça/tronco, alvos IK das mãos e ações em multiplayer.
 
-const MAIN_CHARACTER_SCENE := preload("res://assets/models/characters/MainCharacter.fbx")
+const MAIN_CHARACTER_SCENE := preload("res://assets/models/characters/MainCharacterLowPoly.glb")
 const HUMANOID_ANIM_LIB := preload("res://assets/animations/humanoid_animations.res")
-const MAIN_CHARACTER_MAT := preload("res://assets/materials/mat_main_character.tres")
-const MAIN_CHARACTER_EYE_MAT := preload("res://assets/materials/mat_main_character_eye.tres")
+const MAIN_CHARACTER_MAT := preload("res://assets/materials/mat_main_character_lowpoly.tres")
+const MAIN_CHARACTER_EYE_MAT := preload("res://assets/materials/mat_main_character_lowpoly.tres")
 
 const HEAD_MESH_NAMES: PackedStringArray = ["head2", "eye_L", "eye_R_001", "teeth", "tonge"]
 const EYE_MESH_NAMES: PackedStringArray = ["eye_L", "eye_R_001"]
@@ -207,8 +207,21 @@ func _build_character_rig() -> void:
 
 	_skeleton = _model_root.find_child("GeneralSkeleton", true, false) as Skeleton3D
 	if _skeleton == null:
-		push_error("CharacterIKAnimator3D: GeneralSkeleton não encontrado em MainCharacter.fbx")
+		var skels := _model_root.find_children("*", "Skeleton3D", true, false)
+		if not skels.is_empty():
+			var arm_parent := _model_root.find_child("GeneralSkeleton", true, false)
+			if arm_parent != null and arm_parent != skels[0]:
+				arm_parent.name = "GeneralSkeletonRoot"
+			_skeleton = skels[0] as Skeleton3D
+			_skeleton.name = "GeneralSkeleton"
+	if _skeleton == null:
+		push_error("CharacterIKAnimator3D: GeneralSkeleton não encontrado em MainCharacterLowPoly.glb")
 		return
+	var hips_idx := _skeleton.find_bone(&"Hips")
+	if hips_idx >= 0:
+		var hips_y := _skeleton.get_bone_global_rest(hips_idx).origin.y
+		if hips_y > 0.05:
+			_skeleton.motion_scale = hips_y
 	_skeleton.unique_name_in_owner = true
 	_idx_upper_arm_r = _skeleton.find_bone(&"RightUpperArm")
 	_idx_upper_arm_l = _skeleton.find_bone(&"LeftUpperArm")

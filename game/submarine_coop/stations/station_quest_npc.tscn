@@ -1,52 +1,13 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/submarine_coop/scripts/station_quest_npc_3d.gd" id="1_npc"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/stations/station_quest_npc_arm.glb" id="2_c2yiw"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="2_inter"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/drop_receptor_area_3d.gd" id="3_drop"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/stations/station_quest_npc_body.glb" id="3_gikw0"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
-[ext_resource type="Material" path="res://assets/materials/mat_main_character.tres" id="5_char"]
-[ext_resource type="Material" path="res://assets/materials/mat_main_character_eye.tres" id="6_eye"]
 [ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="7_hull"]
 [ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="8_rib"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_coat"]
-albedo_color = Color(0.14, 0.34, 0.44, 1)
-roughness = 0.72
-
-[sub_resource type="StandardMaterial3D" id="Mat_gold_trim"]
-albedo_color = Color(0.95, 0.76, 0.18, 1)
-metallic = 0.75
-roughness = 0.28
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_torso"]
-material = SubResource("Mat_coat")
-radius = 0.32
-height = 1.25
-
-[sub_resource type="SphereMesh" id="SphereMesh_head"]
-material = ExtResource("5_char")
-radius = 0.25
-height = 0.5
-
-[sub_resource type="SphereMesh" id="SphereMesh_eye"]
-material = ExtResource("6_eye")
-radius = 0.045
-height = 0.09
-
-[sub_resource type="CylinderMesh" id="CylMesh_cap"]
-material = SubResource("Mat_coat")
-top_radius = 0.26
-bottom_radius = 0.24
-height = 0.16
-
-[sub_resource type="BoxMesh" id="BoxMesh_visor"]
-material = SubResource("Mat_gold_trim")
-size = Vector3(0.32, 0.05, 0.2)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_arm"]
-material = SubResource("Mat_coat")
-radius = 0.11
-height = 0.65
 
 [sub_resource type="BoxMesh" id="BoxMesh_desk"]
 material = ExtResource("7_hull")
@@ -55,10 +16,6 @@ size = Vector3(1.8, 0.9, 0.8)
 [sub_resource type="BoxMesh" id="BoxMesh_tray"]
 material = ExtResource("8_rib")
 size = Vector3(0.68, 0.3, 0.68)
-
-[sub_resource type="BoxMesh" id="BoxMesh_epaulette"]
-material = SubResource("Mat_gold_trim")
-size = Vector3(0.24, 0.06, 0.18)
 
 [sub_resource type="BoxMesh" id="BoxMesh_monitor_frame"]
 material = ExtResource("7_hull")
@@ -81,13 +38,13 @@ bottom_radius = 0.03
 height = 0.32
 radial_segments = 8
 
+[sub_resource type="BoxShape3D" id="BoxShape_tray"]
+size = Vector3(1.05, 1, 1.05)
+
 [sub_resource type="BoxShape3D" id="BoxShape_npc"]
 size = Vector3(1.5, 2.2, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape_tray"]
-size = Vector3(1.05, 1.0, 1.05)
-
-[node name="StationQuestNPC" type="Node3D" node_paths=PackedStringArray("npc_visual_root", "npc_right_arm", "quest_marker_root", "quest_marker_label", "npc_interactable", "trophy_receptor", "header_label", "dialogue_label", "npc_sound")]
+[node name="StationQuestNPC" type="Node3D" unique_id=425480650 node_paths=PackedStringArray("npc_visual_root", "npc_right_arm", "quest_marker_root", "quest_marker_label", "npc_interactable", "trophy_receptor", "header_label", "dialogue_label", "npc_sound")]
 script = ExtResource("1_npc")
 npc_visual_root = NodePath("VisualRoot")
 npc_right_arm = NodePath("VisualRoot/RightArm")
@@ -99,80 +56,35 @@ header_label = NodePath("DialogueBoard/HeaderLabel3D")
 dialogue_label = NodePath("DialogueBoard/DialogueLabel3D")
 npc_sound = NodePath("NPCSound")
 
-[node name="VisualRoot" type="Node3D" parent="."]
+[node name="VisualRoot" type="Node3D" parent="." unique_id=1002964996]
 
-[node name="TorsoMesh" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
-mesh = SubResource("CapsuleMesh_torso")
-
-[node name="HeadMesh" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0)
-mesh = SubResource("SphereMesh_head")
-
-[node name="EyeL" type="MeshInstance3D" parent="VisualRoot/HeadMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.04, 0.22)
-mesh = SubResource("SphereMesh_eye")
-
-[node name="EyeR" type="MeshInstance3D" parent="VisualRoot/HeadMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.04, 0.22)
-mesh = SubResource("SphereMesh_eye")
-
-[node name="CaptainCap" type="MeshInstance3D" parent="VisualRoot/HeadMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
-mesh = SubResource("CylMesh_cap")
-
-[node name="CapVisor" type="MeshInstance3D" parent="VisualRoot/HeadMesh/CaptainCap"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.2)
-mesh = SubResource("BoxMesh_visor")
-
-[node name="LeftArm" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(0.96, -0.26, 0, 0.26, 0.96, 0, 0, 0, 1, -0.44, 0.88, 0)
-mesh = SubResource("CapsuleMesh_arm")
-
-[node name="RightArm" type="MeshInstance3D" parent="VisualRoot"]
+[node name="RightArm" type="MeshInstance3D" parent="VisualRoot" unique_id=1157279037]
 transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, 0.44, 0.92, 0.08)
-mesh = SubResource("CapsuleMesh_arm")
 
-[node name="EpauletteL" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 1.18, 0)
-mesh = SubResource("BoxMesh_epaulette")
+[node name="LowPolyRightArm" type="Node3D" parent="VisualRoot/RightArm" unique_id=1990526078 instance=ExtResource("2_c2yiw")]
 
-[node name="EpauletteR" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 1.18, 0)
-mesh = SubResource("BoxMesh_epaulette")
+[node name="LowPolyCaptainBody" type="Node3D" parent="VisualRoot" unique_id=190445800 instance=ExtResource("3_gikw0")]
 
-[node name="QuestMarkerRoot" type="Node3D" parent="."]
+[node name="QuestMarkerRoot" type="Node3D" parent="." unique_id=2143539957]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.38, 0)
 
-[node name="MarkerLabel3D" type="Label3D" parent="QuestMarkerRoot"]
-billboard = 1
+[node name="MarkerLabel3D" type="Label3D" parent="QuestMarkerRoot" unique_id=1497383998]
 pixel_size = 0.008
+billboard = 1
 modulate = Color(1, 0.86, 0.2, 1)
 text = "!"
 font_size = 64
 outline_size = 10
 
-[node name="DeskMesh" type="MeshInstance3D" parent="."]
+[node name="DeskMesh" type="MeshInstance3D" parent="." unique_id=877095232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.45, 0.72)
 mesh = SubResource("BoxMesh_desk")
 
-[node name="TrayMesh" type="MeshInstance3D" parent="DeskMesh"]
+[node name="TrayMesh" type="MeshInstance3D" parent="DeskMesh" unique_id=273120300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.56, 0)
 mesh = SubResource("BoxMesh_tray")
 
-[node name="TacticalMonitor" type="MeshInstance3D" parent="DeskMesh"]
-transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.46, 0.68, -0.1)
-mesh = SubResource("BoxMesh_monitor_frame")
-
-[node name="Screen" type="MeshInstance3D" parent="DeskMesh/TacticalMonitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
-mesh = SubResource("BoxMesh_monitor_screen")
-
-[node name="CommsRadioMic" type="MeshInstance3D" parent="DeskMesh"]
-transform = Transform3D(1, 0, 0, 0, 0.92, -0.39, 0, 0.39, 0.92, -0.05, 0.58, 0.22)
-mesh = SubResource("CylMesh_mic_mast")
-
-[node name="TrayLabel3D" type="Label3D" parent="DeskMesh/TrayMesh"]
+[node name="TrayLabel3D" type="Label3D" parent="DeskMesh/TrayMesh" unique_id=516442718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.05)
 pixel_size = 0.003
 modulate = Color(1, 0.62, 0.92, 1)
@@ -180,37 +92,49 @@ text = "BANDEJA DO TROFÉU"
 font_size = 22
 outline_size = 5
 
-[node name="QuestTrophyReceptor" type="Area3D" parent="."]
+[node name="TacticalMonitor" type="MeshInstance3D" parent="DeskMesh" unique_id=1660140505]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.46, 0.68, -0.1)
+mesh = SubResource("BoxMesh_monitor_frame")
+
+[node name="Screen" type="MeshInstance3D" parent="DeskMesh/TacticalMonitor" unique_id=34223052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+mesh = SubResource("BoxMesh_monitor_screen")
+
+[node name="CommsRadioMic" type="MeshInstance3D" parent="DeskMesh" unique_id=630413234]
+transform = Transform3D(1, 0, 0, 0, 0.92, -0.39, 0, 0.39, 0.92, -0.05, 0.58, 0.22)
+mesh = SubResource("CylMesh_mic_mast")
+
+[node name="QuestTrophyReceptor" type="Area3D" parent="." unique_id=710682210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.15, 0.72)
 collision_layer = 0
 collision_mask = 8
 script = ExtResource("3_drop")
 accepted_tag = &"boss_trophy"
 
-[node name="Shape" type="CollisionShape3D" parent="QuestTrophyReceptor"]
+[node name="Shape" type="CollisionShape3D" parent="QuestTrophyReceptor" unique_id=535082335]
 shape = SubResource("BoxShape_tray")
 
-[node name="NPCInteractable" type="Area3D" parent="."]
+[node name="NPCInteractable" type="Area3D" parent="." unique_id=1004964343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.25)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("2_inter")
 action_prompt = "[E] Falar com Cap. Barbatana"
 
-[node name="Shape" type="CollisionShape3D" parent="NPCInteractable"]
+[node name="Shape" type="CollisionShape3D" parent="NPCInteractable" unique_id=961599437]
 shape = SubResource("BoxShape_npc")
 
-[node name="DialogueBoard" type="Node3D" parent="."]
+[node name="DialogueBoard" type="Node3D" parent="." unique_id=1254241026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.2)
 
-[node name="HeaderLabel3D" type="Label3D" parent="DialogueBoard"]
+[node name="HeaderLabel3D" type="Label3D" parent="DialogueBoard" unique_id=1816871258]
 pixel_size = 0.0042
 modulate = Color(0.55, 0.96, 1, 1)
 text = "Cap. Barbatana  |  ESTAÇÃO 01  |  30 CR"
 font_size = 30
 outline_size = 6
 
-[node name="DialogueLabel3D" type="Label3D" parent="DialogueBoard"]
+[node name="DialogueLabel3D" type="Label3D" parent="DialogueBoard" unique_id=1895664930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
 pixel_size = 0.0036
 modulate = Color(1, 0.95, 0.78, 1)
@@ -220,9 +144,9 @@ outline_size = 5
 autowrap_mode = 3
 width = 620.0
 
-[node name="NPCSound" type="AudioStreamPlayer3D" parent="."]
+[node name="NPCSound" type="AudioStreamPlayer3D" parent="." unique_id=1537757888]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+max_distance = 28.0
 script = ExtResource("4_snd")
 preset_id = &"fuse_snap"
 base_volume_db = 0.0
-max_distance = 28.0

@@ -1,6 +1,7 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/submarine_coop/scripts/naval_mine_3d.gd" id="1_mine"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/hazards/hazard_naval_mine.glb" id="2_ckehc"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="2_snd"]
 [ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_fire.tres" id="3_mat_vfx_fire"]
 [ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_smoke_dark.tres" id="4_mat_vfx_smoke"]
@@ -12,15 +13,6 @@ radius = 1.15
 albedo_color = Color(0.14, 0.16, 0.19, 1)
 metallic = 0.7
 roughness = 0.45
-
-[sub_resource type="SphereMesh" id="Mesh_mine_body"]
-radius = 0.85
-height = 1.7
-
-[sub_resource type="CylinderMesh" id="Mesh_spike"]
-top_radius = 0.04
-bottom_radius = 0.11
-height = 2.2
 
 [sub_resource type="CylinderMesh" id="Mesh_tether"]
 top_radius = 0.03
@@ -42,17 +34,17 @@ point_count = 3
 curve = SubResource("Curve_boom")
 
 [sub_resource type="ParticleProcessMaterial" id="PartMat_boom"]
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 1, 0)
 spread = 180.0
 initial_velocity_min = 4.2
 initial_velocity_max = 11.5
+angular_velocity_min = -120.0
+angular_velocity_max = 120.0
 gravity = Vector3(0, 2.2, 0)
 damping_min = 3.2
 damping_max = 5.0
-angle_min = -180.0
-angle_max = 180.0
-angular_velocity_min = -120.0
-angular_velocity_max = 120.0
 scale_min = 0.65
 scale_max = 1.45
 scale_curve = SubResource("CurveTex_boom")
@@ -70,17 +62,17 @@ colors = PackedColorArray(0.25, 0.22, 0.2, 0, 0.2, 0.22, 0.24, 0.68, 0.12, 0.15,
 gradient = SubResource("Grad_boom_smoke")
 
 [sub_resource type="ParticleProcessMaterial" id="PartMat_boom_smoke"]
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 1, 0)
 spread = 180.0
 initial_velocity_min = 2.0
 initial_velocity_max = 6.2
+angular_velocity_min = -55.0
+angular_velocity_max = 55.0
 gravity = Vector3(0, 1.5, 0)
 damping_min = 2.4
 damping_max = 4.0
-angle_min = -180.0
-angle_max = 180.0
-angular_velocity_min = -55.0
-angular_velocity_max = 55.0
 scale_min = 0.9
 scale_max = 2.1
 scale_curve = SubResource("CurveTex_boom")
@@ -90,7 +82,7 @@ color_ramp = SubResource("GradTex_boom_smoke")
 material = ExtResource("4_mat_vfx_smoke")
 size = Vector2(1.8, 1.8)
 
-[node name="HazardNavalMine" type="Area3D" node_paths=PackedStringArray("explosion_light", "sphere_mesh", "explosion_particles", "explosion_smoke_particles", "explosion_sound")]
+[node name="HazardNavalMine" type="Area3D" unique_id=1471890397 node_paths=PackedStringArray("explosion_light", "sphere_mesh", "explosion_particles", "explosion_smoke_particles", "explosion_sound")]
 collision_layer = 0
 collision_mask = 38
 script = ExtResource("1_mine")
@@ -100,39 +92,26 @@ explosion_particles = NodePath("ExplosionParticles")
 explosion_smoke_particles = NodePath("ExplosionSmokeParticles")
 explosion_sound = NodePath("ExplosionSound")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1611125750]
 shape = SubResource("SphereShape_hit")
 
-[node name="MineSphere" type="MeshInstance3D" parent="."]
+[node name="MineSphere" type="MeshInstance3D" parent="." unique_id=1626249226]
 material_override = SubResource("Mat_mine_iron")
-mesh = SubResource("Mesh_mine_body")
 
-[node name="SpikeX" type="MeshInstance3D" parent="MineSphere"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
-material_override = SubResource("Mat_mine_iron")
-mesh = SubResource("Mesh_spike")
+[node name="LowPolyModel" type="Node3D" parent="MineSphere" unique_id=16419699 instance=ExtResource("2_ckehc")]
 
-[node name="SpikeY" type="MeshInstance3D" parent="MineSphere"]
-material_override = SubResource("Mat_mine_iron")
-mesh = SubResource("Mesh_spike")
-
-[node name="SpikeZ" type="MeshInstance3D" parent="MineSphere"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
-material_override = SubResource("Mat_mine_iron")
-mesh = SubResource("Mesh_spike")
-
-[node name="TetherCable" type="MeshInstance3D" parent="."]
+[node name="TetherCable" type="MeshInstance3D" parent="." unique_id=1616768889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.5, 0)
 material_override = SubResource("Mat_mine_iron")
 mesh = SubResource("Mesh_tether")
 
-[node name="MineBeaconLight" type="OmniLight3D" parent="."]
+[node name="MineBeaconLight" type="OmniLight3D" parent="." unique_id=688962292]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 light_color = Color(1, 0.14, 0.1, 1)
 light_energy = 3.2
 omni_range = 12.0
 
-[node name="ExplosionParticles" type="GPUParticles3D" parent="."]
+[node name="ExplosionParticles" type="GPUParticles3D" parent="." unique_id=985895486]
 emitting = false
 amount = 68
 lifetime = 0.75
@@ -141,7 +120,7 @@ explosiveness = 0.95
 process_material = SubResource("PartMat_boom")
 draw_pass_1 = SubResource("QuadMesh_boom")
 
-[node name="ExplosionSmokeParticles" type="GPUParticles3D" parent="."]
+[node name="ExplosionSmokeParticles" type="GPUParticles3D" parent="." unique_id=1296781921]
 emitting = false
 amount = 40
 lifetime = 1.25
@@ -150,8 +129,8 @@ explosiveness = 0.88
 process_material = SubResource("PartMat_boom_smoke")
 draw_pass_1 = SubResource("QuadMesh_boom_smoke")
 
-[node name="ExplosionSound" type="AudioStreamPlayer3D" parent="."]
+[node name="ExplosionSound" type="AudioStreamPlayer3D" parent="." unique_id=1038113483]
+max_distance = 55.0
 script = ExtResource("2_snd")
 preset_id = &"explosion_boom"
 base_volume_db = 4.0
-max_distance = 55.0

@@ -1,73 +1,35 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_abyssal_crystal.tres" id="2_def"]
 [ext_resource type="Script" path="res://addons/sonar_radar_3d/sonar_beacon_3d.gd" id="3_beacon"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_abyssal_crystal.glb" id="4_x5snn"]
 
 [sub_resource type="CylinderShape3D" id="CylShape_crystal"]
 height = 0.42
 radius = 0.13
 
-[sub_resource type="StandardMaterial3D" id="Mat_crystal_cyan"]
-albedo_color = Color(0.24, 0.92, 1, 1)
-metallic = 0.25
-roughness = 0.12
-emission_enabled = true
-emission = Color(0.14, 0.78, 0.98, 1)
-emission_energy_multiplier = 1.35
-
-[sub_resource type="StandardMaterial3D" id="Mat_crystal_violet"]
-albedo_color = Color(0.45, 0.34, 0.96, 1)
-metallic = 0.2
-roughness = 0.16
-emission_enabled = true
-emission = Color(0.38, 0.25, 0.92, 1)
-emission_energy_multiplier = 0.9
-
-[sub_resource type="CylinderMesh" id="CylMesh_spire"]
-material = SubResource("Mat_crystal_cyan")
-top_radius = 0.02
-bottom_radius = 0.11
-height = 0.42
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylMesh_shard"]
-material = SubResource("Mat_crystal_violet")
-top_radius = 0.015
-bottom_radius = 0.075
-height = 0.26
-radial_segments = 5
-
-[node name="ItemAbyssalCrystal" type="RigidBody3D"]
+[node name="ItemAbyssalCrystal" type="RigidBody3D" unique_id=1577019907]
 collision_layer = 8
 collision_mask = 15
 mass = 0.9
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=843847740]
 shape = SubResource("CylShape_crystal")
 
-[node name="MainCrystalMesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("CylMesh_spire")
-
-[node name="SideShardA" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.92, -0.39, 0, 0.39, 0.92, 0, 0, 0, 1, -0.07, -0.04, 0.03)
-mesh = SubResource("CylMesh_shard")
-
-[node name="SideShardB" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.92, 0.39, 0, -0.39, 0.92, 0, 0, 0, 1, 0.07, -0.05, -0.03)
-mesh = SubResource("CylMesh_shard")
-
-[node name="CrystalLight" type="OmniLight3D" parent="."]
+[node name="CrystalLight" type="OmniLight3D" parent="." unique_id=1246909538]
 light_color = Color(0.28, 0.92, 1, 1)
 light_energy = 1.4
 omni_range = 4.5
 
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=775124871]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
 
-[node name="SonarBeacon3D" type="Node3D" parent="."]
+[node name="SonarBeacon3D" type="Node3D" parent="." unique_id=85552303]
 script = ExtResource("3_beacon")
 category = 1
 label = "Cristal Abissal"
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=527780508 instance=ExtResource("4_x5snn")]

@@ -24,6 +24,7 @@ signal range_changed(new_range: float)
 
 var current_filter: FilterMode = FilterMode.ALL
 var bonus_range: float = 0.0
+var biome_interference: float = 0.0
 var sweep_angle_rad: float = 0.0
 var last_blips: Array[Dictionary] = []
 var last_counts: Dictionary = {
@@ -51,13 +52,18 @@ func _physics_process(delta: float) -> void:
 		scan_now()
 
 
+func set_biome_interference(level: float) -> void:
+	biome_interference = clampf(level, 0.0, 0.85)
+
+
 func get_effective_range() -> float:
 	var eco_bonus := 0.0
 	if is_inside_tree():
 		for eco in get_tree().get_nodes_in_group(&"economy_managers"):
 			if "radar_range_bonus" in eco:
 				eco_bonus = maxf(eco_bonus, float(eco.get("radar_range_bonus")))
-	return base_scan_range + bonus_range + eco_bonus
+	var base_total: float = base_scan_range + bonus_range + eco_bonus
+	return base_total * (1.0 - biome_interference * 0.25)
 
 
 func boost_range(extra: float) -> void:

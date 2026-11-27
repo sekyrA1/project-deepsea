@@ -25,9 +25,11 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 	if _info_label != null and scanner != null:
 		var counts := scanner.last_counts
-		_info_label.text = "[R] %s | %dm\nLoot:%d | Inim:%d | Mina:%d" % [
+		var interf_tag: String = " | INTERF." if scanner.biome_interference >= 0.15 else ""
+		_info_label.text = "[R] %s | %dm%s\nLoot:%d | Inim:%d | Mina:%d" % [
 			scanner.get_filter_label(),
 			int(scanner.get_effective_range()),
+			interf_tag,
 			int(counts.get("loot", 0)),
 			int(counts.get("enemy", 0)) + int(counts.get("boss", 0)),
 			int(counts.get("hazard", 0)),
@@ -74,6 +76,16 @@ func _draw() -> void:
 					draw_line(screen_pos + Vector2(-3.5, 3.5), screen_pos + Vector2(3.5, -3.5), col, 2.0)
 				_:
 					draw_rect(Rect2(screen_pos - Vector2(3, 3), Vector2(6, 6)), col, true)
+
+		if scanner.biome_interference > 0.05:
+			var t_sec: float = float(Time.get_ticks_msec()) * 0.001
+			var static_lines: int = int(round(scanner.biome_interference * 8.0))
+			for s_idx: int in range(static_lines):
+				var ang: float = fmod(t_sec * (2.7 + float(s_idx) * 1.13) + float(s_idx) * 1.7, TAU)
+				var r0: float = radius * (0.2 + 0.65 * absf(sin(t_sec * 3.1 + float(s_idx) * 2.1)))
+				var r1: float = minf(radius, r0 + 14.0)
+				var d := Vector2(cos(ang), sin(ang))
+				draw_line(center + d * r0, center + d * r1, Color(0.35, 0.92, 1.0, 0.25 + scanner.biome_interference * 0.35), 1.5)
 
 	# Seta central representando a direção do jogador / submarino
 	var arrow := PackedVector2Array([

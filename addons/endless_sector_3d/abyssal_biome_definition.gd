@@ -1,7 +1,17 @@
 class_name AbyssalBiomeDefinition
 extends Resource
 ## Definicao modular de bioma abissal-industrial para streaming infinito 3D.
-## Armazena atmosfera (WorldEnvironment), paleta de materiais, geometria caracteristica e pools de encontros.
+## Armazena atmosfera (WorldEnvironment), paleta de materiais, modificadores de relevo Voronoi,
+## efeitos ambientais e pools de encontros.
+
+enum TerrainArchetype {
+	FLAT = 0,
+	CANYON = 1,
+	CAVERN = 2,
+	CORAL_REEF = 3,
+	ROCK_SPIRES = 4,
+	SEAMOUNT_ISLAND = 5,
+}
 
 @export var biome_id: StringName = &"rust_kelp_shallows"
 @export var biome_index: int = 0
@@ -31,6 +41,12 @@ extends Resource
 @export var bio_emission_strength: float = 0.08
 @export var target_seabed_depth: float = -20.0
 @export var preferred_chunk_indices: PackedInt32Array = PackedInt32Array([0])
+@export var terrain_archetypes: PackedInt32Array = PackedInt32Array([0, 3, 5])
+
+@export_group("Efeitos Ambientais do Bioma")
+@export var ambient_heat_multiplier: float = 1.0
+@export var current_strength: float = 0.0
+@export var sonar_interference: float = 0.0
 
 @export_group("Encontros e Densidade")
 @export var enemy_scene_paths: PackedStringArray = PackedStringArray()

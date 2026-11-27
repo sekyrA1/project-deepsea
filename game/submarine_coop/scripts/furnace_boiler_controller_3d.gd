@@ -71,6 +71,7 @@ enum FurnaceEvent {
 var is_ignited: bool = true
 var fuel_ratio: float = 0.65
 var temperature_ratio: float = 0.25
+var ambient_heat_multiplier: float = 1.0
 var _cooling_timer: float = 0.0
 var _overheat_damage_timer: float = 0.0
 var _burn_cooldowns: Dictionary = {} # int instance_id -> float remaining
@@ -394,13 +395,17 @@ func _process(delta: float) -> void:
 	_update_audio()
 
 
+func set_ambient_heat_multiplier(mult: float) -> void:
+	ambient_heat_multiplier = clampf(mult, 0.5, 2.5)
+
+
 func _step_thermal_and_pressure(delta: float) -> void:
 	var active_fire: bool = is_ignited and fuel_ratio > 0.005
 
 	if active_fire:
 		fuel_ratio = maxf(0.0, fuel_ratio - fuel_burn_per_sec * delta)
-		# Calor sobe proporcional à queima
-		temperature_ratio = clampf(temperature_ratio + heat_rise_per_sec * delta, 0.0, 1.0)
+		# Calor sobe proporcional à queima e ao calor ambiental do bioma (ex: Fossa Termovulcânica)
+		temperature_ratio = clampf(temperature_ratio + heat_rise_per_sec * ambient_heat_multiplier * delta, 0.0, 1.0)
 		# Gera vapor contínuo no tanque do submarino (menos eficiente se superaquecida)
 		if _steam_container != null:
 			var efficiency: float = 1.0 if temperature_ratio < critical_threshold else 0.55

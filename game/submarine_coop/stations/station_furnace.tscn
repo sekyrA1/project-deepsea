@@ -1,4 +1,4 @@
-[gd_scene load_steps=56 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/drop_receptor_area_3d.gd" id="1_drop"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="2_inter"]
@@ -14,6 +14,7 @@
 [ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_steam.tres" id="12_mat_steam"]
 [ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_electric_spark.tres" id="13_mat_spark"]
 [ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_fire.tres" id="14_mat_fire"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/stations/station_furnace.glb" id="15_a6b1s"]
 
 [sub_resource type="CylinderMesh" id="CylMesh_boiler_drum"]
 top_radius = 0.52
@@ -39,12 +40,6 @@ outer_radius = 0.55
 rings = 24
 ring_segments = 10
 
-[sub_resource type="TorusMesh" id="TorusMesh_firebox_rim"]
-inner_radius = 0.21
-outer_radius = 0.28
-rings = 20
-ring_segments = 10
-
 [sub_resource type="CylinderMesh" id="CylMesh_chimney"]
 top_radius = 0.12
 bottom_radius = 0.14
@@ -56,6 +51,221 @@ top_radius = 0.22
 bottom_radius = 0.22
 height = 0.08
 radial_segments = 24
+
+[sub_resource type="Gradient" id="Grad_flame"]
+offsets = PackedFloat32Array(0, 0.22, 0.65, 1)
+colors = PackedColorArray(1, 0.92, 0.65, 0, 1.8, 0.85, 0.22, 0.95, 1.3, 0.34, 0.04, 0.65, 0.5, 0.08, 0.01, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_flame"]
+gradient = SubResource("Grad_flame")
+
+[sub_resource type="Curve" id="Curve_flame_scale"]
+_data = [Vector2(0, 0.35), 0.0, 2.2, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_flame_scale"]
+curve = SubResource("Curve_flame_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_flame"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.04
+emission_ring_radius = 0.14
+emission_ring_inner_radius = 0.02
+emission_ring_cone_angle = 90.0
+angle_min = -25.0
+angle_max = 25.0
+direction = Vector3(0, 1, -0.15)
+spread = 18.0
+initial_velocity_min = 0.35
+initial_velocity_max = 0.85
+gravity = Vector3(0, 1.2, 0)
+damping_min = 0.6
+damping_max = 1.2
+scale_min = 0.24
+scale_max = 0.42
+scale_curve = SubResource("CurveTex_flame_scale")
+color_ramp = SubResource("GradTex_flame")
+
+[sub_resource type="QuadMesh" id="QuadMesh_flame"]
+material = ExtResource("10_mat_flame")
+size = Vector2(0.45, 0.55)
+
+[sub_resource type="Gradient" id="Grad_ember"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(2.2, 1.2, 0.35, 0, 2.5, 0.95, 0.2, 1, 1.4, 0.28, 0.02, 0.85, 0.4, 0.05, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_ember"]
+gradient = SubResource("Grad_ember")
+
+[sub_resource type="Curve" id="Curve_ember_scale"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_ember_scale"]
+curve = SubResource("Curve_ember_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_embers"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.05
+emission_ring_radius = 0.16
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, -0.35)
+spread = 36.0
+initial_velocity_min = 0.85
+initial_velocity_max = 2.1
+angular_velocity_min = -90.0
+angular_velocity_max = 90.0
+gravity = Vector3(0, 0.45, 0)
+damping_min = 0.8
+damping_max = 1.6
+scale_min = 0.07
+scale_max = 0.14
+scale_curve = SubResource("CurveTex_ember_scale")
+color_ramp = SubResource("GradTex_ember")
+turbulence_enabled = true
+turbulence_noise_strength = 0.85
+turbulence_noise_scale = 3.2
+
+[sub_resource type="QuadMesh" id="QuadMesh_ember"]
+material = ExtResource("11_mat_ember")
+size = Vector2(0.45, 0.45)
+
+[sub_resource type="Gradient" id="Grad_steam"]
+offsets = PackedFloat32Array(0, 0.18, 0.65, 1)
+colors = PackedColorArray(0.92, 0.96, 0.98, 0, 0.9, 0.94, 0.96, 0.62, 0.82, 0.88, 0.9, 0.34, 0.78, 0.84, 0.86, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_steam"]
+gradient = SubResource("Grad_steam")
+
+[sub_resource type="Curve" id="Curve_steam_expand"]
+_data = [Vector2(0, 0.32), 0.0, 1.4, 0, 0, Vector2(0.55, 0.88), 0.6, 0.6, 0, 0, Vector2(1, 1.45), 0.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_steam_expand"]
+curve = SubResource("Curve_steam_expand")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_cooling_steam"]
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(-0.75, 0.65, -0.22)
+spread = 20.0
+initial_velocity_min = 1.9
+initial_velocity_max = 3.6
+angular_velocity_min = -55.0
+angular_velocity_max = 55.0
+gravity = Vector3(0, 0.35, 0)
+damping_min = 1.4
+damping_max = 2.4
+scale_min = 0.36
+scale_max = 0.68
+scale_curve = SubResource("CurveTex_steam_expand")
+color_ramp = SubResource("GradTex_steam")
+turbulence_enabled = true
+turbulence_noise_strength = 0.65
+turbulence_noise_scale = 2.2
+
+[sub_resource type="QuadMesh" id="QuadMesh_steam"]
+material = ExtResource("12_mat_steam")
+size = Vector2(0.7, 0.7)
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_overheat_steam"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.2
+emission_ring_radius = 0.42
+emission_ring_inner_radius = 0.15
+emission_ring_cone_angle = 90.0
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, -0.2)
+spread = 38.0
+initial_velocity_min = 1.2
+initial_velocity_max = 2.6
+angular_velocity_min = -45.0
+angular_velocity_max = 45.0
+gravity = Vector3(0, 0.65, 0)
+damping_min = 1.1
+damping_max = 2.0
+scale_min = 0.3
+scale_max = 0.56
+scale_curve = SubResource("CurveTex_steam_expand")
+color_ramp = SubResource("GradTex_steam")
+turbulence_enabled = true
+turbulence_noise_strength = 0.5
+turbulence_noise_scale = 2.5
+
+[sub_resource type="Gradient" id="Grad_sparks_crit"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(2.6, 2.2, 1.4, 1, 2.2, 0.9, 0.25, 0.95, 1.5, 0.3, 0.05, 0.65, 0.5, 0.1, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_sparks_crit"]
+gradient = SubResource("Grad_sparks_crit")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_overheat_sparks"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.3
+emission_ring_radius = 0.48
+emission_ring_inner_radius = 0.2
+emission_ring_cone_angle = 90.0
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 0.6, -0.4)
+spread = 85.0
+initial_velocity_min = 2.4
+initial_velocity_max = 5.2
+gravity = Vector3(0, -6.5, 0)
+damping_min = 0.5
+damping_max = 1.2
+scale_min = 0.09
+scale_max = 0.18
+scale_curve = SubResource("CurveTex_ember_scale")
+color_ramp = SubResource("GradTex_sparks_crit")
+
+[sub_resource type="QuadMesh" id="QuadMesh_spark"]
+material = ExtResource("13_mat_spark")
+size = Vector2(0.45, 0.45)
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_coal_burst"]
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 0.7, -1)
+spread = 42.0
+initial_velocity_min = 1.4
+initial_velocity_max = 3.2
+angular_velocity_min = -110.0
+angular_velocity_max = 110.0
+gravity = Vector3(0, 1.6, 0)
+damping_min = 1.8
+damping_max = 2.8
+scale_min = 0.34
+scale_max = 0.65
+scale_curve = SubResource("CurveTex_flame_scale")
+color_ramp = SubResource("GradTex_flame")
+
+[sub_resource type="QuadMesh" id="QuadMesh_fire_burst"]
+material = ExtResource("14_mat_fire")
+size = Vector2(0.55, 0.55)
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_burn_shock"]
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 0.4, -1)
+spread = 65.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+gravity = Vector3(0, 0.5, 0)
+damping_min = 2.2
+damping_max = 3.4
+scale_min = 0.35
+scale_max = 0.72
+scale_curve = SubResource("CurveTex_steam_expand")
+color_ramp = SubResource("GradTex_steam")
 
 [sub_resource type="BoxMesh" id="BoxMesh_switch_box"]
 size = Vector3(0.14, 0.24, 0.16)
@@ -87,222 +297,11 @@ ring_segments = 10
 [sub_resource type="BoxMesh" id="BoxMesh_valve_spoke"]
 size = Vector3(0.24, 0.022, 0.022)
 
-[sub_resource type="Gradient" id="Grad_flame"]
-offsets = PackedFloat32Array(0, 0.22, 0.65, 1)
-colors = PackedColorArray(1, 0.92, 0.65, 0, 1.8, 0.85, 0.22, 0.95, 1.3, 0.34, 0.04, 0.65, 0.5, 0.08, 0.01, 0)
-
-[sub_resource type="GradientTexture1D" id="GradTex_flame"]
-gradient = SubResource("Grad_flame")
-
-[sub_resource type="Curve" id="Curve_flame_scale"]
-_data = [Vector2(0, 0.35), 0.0, 2.2, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), -1.4, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="CurveTex_flame_scale"]
-curve = SubResource("Curve_flame_scale")
-
-[sub_resource type="ParticleProcessMaterial" id="PartMat_flame"]
-emission_shape = 6
-emission_ring_axis = Vector3(0, 0, 1)
-emission_ring_height = 0.04
-emission_ring_radius = 0.14
-emission_ring_inner_radius = 0.02
-direction = Vector3(0, 1, -0.15)
-spread = 18.0
-initial_velocity_min = 0.35
-initial_velocity_max = 0.85
-gravity = Vector3(0, 1.2, 0)
-damping_min = 0.6
-damping_max = 1.2
-angle_min = -25.0
-angle_max = 25.0
-scale_min = 0.24
-scale_max = 0.42
-scale_curve = SubResource("CurveTex_flame_scale")
-color_ramp = SubResource("GradTex_flame")
-
-[sub_resource type="QuadMesh" id="QuadMesh_flame"]
-material = ExtResource("10_mat_flame")
-size = Vector2(0.45, 0.55)
-
-[sub_resource type="Gradient" id="Grad_ember"]
-offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
-colors = PackedColorArray(2.2, 1.2, 0.35, 0, 2.5, 0.95, 0.2, 1, 1.4, 0.28, 0.02, 0.85, 0.4, 0.05, 0, 0)
-
-[sub_resource type="GradientTexture1D" id="GradTex_ember"]
-gradient = SubResource("Grad_ember")
-
-[sub_resource type="Curve" id="Curve_ember_scale"]
-_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="CurveTex_ember_scale"]
-curve = SubResource("Curve_ember_scale")
-
-[sub_resource type="ParticleProcessMaterial" id="PartMat_embers"]
-emission_shape = 6
-emission_ring_axis = Vector3(0, 0, 1)
-emission_ring_height = 0.05
-emission_ring_radius = 0.16
-emission_ring_inner_radius = 0.0
-direction = Vector3(0, 1, -0.35)
-spread = 36.0
-initial_velocity_min = 0.85
-initial_velocity_max = 2.1
-gravity = Vector3(0, 0.45, 0)
-damping_min = 0.8
-damping_max = 1.6
-angle_min = -180.0
-angle_max = 180.0
-angular_velocity_min = -90.0
-angular_velocity_max = 90.0
-scale_min = 0.07
-scale_max = 0.14
-scale_curve = SubResource("CurveTex_ember_scale")
-color_ramp = SubResource("GradTex_ember")
-turbulence_enabled = true
-turbulence_noise_strength = 0.85
-turbulence_noise_scale = 3.2
-
-[sub_resource type="QuadMesh" id="QuadMesh_ember"]
-material = ExtResource("11_mat_ember")
-size = Vector2(0.45, 0.45)
-
-[sub_resource type="Gradient" id="Grad_steam"]
-offsets = PackedFloat32Array(0, 0.18, 0.65, 1)
-colors = PackedColorArray(0.92, 0.96, 0.98, 0, 0.9, 0.94, 0.96, 0.62, 0.82, 0.88, 0.9, 0.34, 0.78, 0.84, 0.86, 0)
-
-[sub_resource type="GradientTexture1D" id="GradTex_steam"]
-gradient = SubResource("Grad_steam")
-
-[sub_resource type="Curve" id="Curve_steam_expand"]
-_data = [Vector2(0, 0.32), 0.0, 1.4, 0, 0, Vector2(0.55, 0.88), 0.6, 0.6, 0, 0, Vector2(1, 1.45), 0.4, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="CurveTex_steam_expand"]
-curve = SubResource("Curve_steam_expand")
-
-[sub_resource type="ParticleProcessMaterial" id="PartMat_cooling_steam"]
-direction = Vector3(-0.75, 0.65, -0.22)
-spread = 20.0
-initial_velocity_min = 1.9
-initial_velocity_max = 3.6
-gravity = Vector3(0, 0.35, 0)
-damping_min = 1.4
-damping_max = 2.4
-angle_min = -180.0
-angle_max = 180.0
-angular_velocity_min = -55.0
-angular_velocity_max = 55.0
-scale_min = 0.36
-scale_max = 0.68
-scale_curve = SubResource("CurveTex_steam_expand")
-color_ramp = SubResource("GradTex_steam")
-turbulence_enabled = true
-turbulence_noise_strength = 0.65
-turbulence_noise_scale = 2.2
-
-[sub_resource type="QuadMesh" id="QuadMesh_steam"]
-material = ExtResource("12_mat_steam")
-size = Vector2(0.7, 0.7)
-
-[sub_resource type="ParticleProcessMaterial" id="PartMat_overheat_steam"]
-emission_shape = 6
-emission_ring_axis = Vector3(0, 1, 0)
-emission_ring_height = 0.2
-emission_ring_radius = 0.42
-emission_ring_inner_radius = 0.15
-direction = Vector3(0, 1, -0.2)
-spread = 38.0
-initial_velocity_min = 1.2
-initial_velocity_max = 2.6
-gravity = Vector3(0, 0.65, 0)
-damping_min = 1.1
-damping_max = 2.0
-angle_min = -180.0
-angle_max = 180.0
-angular_velocity_min = -45.0
-angular_velocity_max = 45.0
-scale_min = 0.3
-scale_max = 0.56
-scale_curve = SubResource("CurveTex_steam_expand")
-color_ramp = SubResource("GradTex_steam")
-turbulence_enabled = true
-turbulence_noise_strength = 0.5
-turbulence_noise_scale = 2.5
-
-[sub_resource type="Gradient" id="Grad_sparks_crit"]
-offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
-colors = PackedColorArray(2.6, 2.2, 1.4, 1, 2.2, 0.9, 0.25, 0.95, 1.5, 0.3, 0.05, 0.65, 0.5, 0.1, 0, 0)
-
-[sub_resource type="GradientTexture1D" id="GradTex_sparks_crit"]
-gradient = SubResource("Grad_sparks_crit")
-
-[sub_resource type="ParticleProcessMaterial" id="PartMat_overheat_sparks"]
-emission_shape = 6
-emission_ring_axis = Vector3(0, 1, 0)
-emission_ring_height = 0.3
-emission_ring_radius = 0.48
-emission_ring_inner_radius = 0.2
-direction = Vector3(0, 0.6, -0.4)
-spread = 85.0
-initial_velocity_min = 2.4
-initial_velocity_max = 5.2
-gravity = Vector3(0, -6.5, 0)
-damping_min = 0.5
-damping_max = 1.2
-angle_min = -180.0
-angle_max = 180.0
-scale_min = 0.09
-scale_max = 0.18
-scale_curve = SubResource("CurveTex_ember_scale")
-color_ramp = SubResource("GradTex_sparks_crit")
-
-[sub_resource type="QuadMesh" id="QuadMesh_spark"]
-material = ExtResource("13_mat_spark")
-size = Vector2(0.45, 0.45)
-
-[sub_resource type="ParticleProcessMaterial" id="PartMat_coal_burst"]
-direction = Vector3(0, 0.7, -1)
-spread = 42.0
-initial_velocity_min = 1.4
-initial_velocity_max = 3.2
-gravity = Vector3(0, 1.6, 0)
-damping_min = 1.8
-damping_max = 2.8
-angle_min = -180.0
-angle_max = 180.0
-angular_velocity_min = -110.0
-angular_velocity_max = 110.0
-scale_min = 0.34
-scale_max = 0.65
-scale_curve = SubResource("CurveTex_flame_scale")
-color_ramp = SubResource("GradTex_flame")
-
-[sub_resource type="QuadMesh" id="QuadMesh_fire_burst"]
-material = ExtResource("14_mat_fire")
-size = Vector2(0.55, 0.55)
-
-[sub_resource type="ParticleProcessMaterial" id="PartMat_burn_shock"]
-direction = Vector3(0, 0.4, -1)
-spread = 65.0
-initial_velocity_min = 2.0
-initial_velocity_max = 4.0
-gravity = Vector3(0, 0.5, 0)
-damping_min = 2.2
-damping_max = 3.4
-angle_min = -180.0
-angle_max = 180.0
-scale_min = 0.35
-scale_max = 0.72
-scale_curve = SubResource("CurveTex_steam_expand")
-color_ramp = SubResource("GradTex_steam")
-
 [sub_resource type="BoxShape3D" id="BoxShape_drop"]
 size = Vector3(0.8, 0.75, 0.65)
 
 [sub_resource type="BoxShape3D" id="BoxShape_inter"]
-size = Vector3(0.75, 1.0, 0.7)
+size = Vector3(0.75, 1, 0.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape_side_inter"]
 size = Vector3(0.45, 0.55, 0.5)
@@ -311,7 +310,7 @@ size = Vector3(0.45, 0.55, 0.5)
 height = 1.65
 radius = 0.86
 
-[node name="StationFurnace" type="Node3D" node_paths=PackedStringArray("ignition_interactable", "cooling_interactable", "feed_interactable", "drop_receptor", "ignition_lever_pivot", "cooling_valve_pivot", "temperature_gauge", "fuel_gauge", "firebox_glow_mesh", "fire_light", "warning_light", "embers_particles", "flame_particles", "cooling_steam_particles", "overheat_steam_particles", "overheat_sparks_particles", "coal_feed_burst_particles", "burn_shock_particles", "proximity_heat_area", "hum_sound", "overheat_hiss_sound", "alarm_sound", "ignition_sound", "valve_sound", "cooling_hiss_sound", "burn_sound")]
+[node name="StationFurnace" type="Node3D" unique_id=535997807 node_paths=PackedStringArray("ignition_interactable", "cooling_interactable", "feed_interactable", "drop_receptor", "ignition_lever_pivot", "cooling_valve_pivot", "temperature_gauge", "fuel_gauge", "firebox_glow_mesh", "fire_light", "warning_light", "embers_particles", "flame_particles", "cooling_steam_particles", "overheat_steam_particles", "overheat_sparks_particles", "coal_feed_burst_particles", "burn_shock_particles", "proximity_heat_area", "hum_sound", "overheat_hiss_sound", "alarm_sound", "ignition_sound", "valve_sound", "cooling_hiss_sound", "burn_sound")]
 script = ExtResource("8_ctrl")
 ignition_interactable = NodePath("IgnitionInteractable")
 cooling_interactable = NodePath("CoolingValveInteractable")
@@ -340,73 +339,68 @@ valve_sound = NodePath("CoolingValveSound")
 cooling_hiss_sound = NodePath("CoolingHissSound")
 burn_sound = NodePath("ProximityBurnSound")
 
-[node name="BoilerBody" type="MeshInstance3D" parent="."]
+[node name="BoilerBody" type="MeshInstance3D" parent="." unique_id=772327026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
 material_override = ExtResource("6_mat_hull")
 mesh = SubResource("CylMesh_boiler_drum")
 
-[node name="BoilerDomeTop" type="MeshInstance3D" parent="BoilerBody"]
+[node name="BoilerDomeTop" type="MeshInstance3D" parent="BoilerBody" unique_id=1069300562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
 material_override = ExtResource("6_mat_hull")
 mesh = SubResource("SphereMesh_boiler_dome")
 
-[node name="BoilerHearthSkirt" type="MeshInstance3D" parent="BoilerBody"]
+[node name="BoilerHearthSkirt" type="MeshInstance3D" parent="BoilerBody" unique_id=1646877081]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 0)
 material_override = ExtResource("7_mat_rib")
 mesh = SubResource("CylMesh_hearth_base")
 
-[node name="BoilerBandLower" type="MeshInstance3D" parent="BoilerBody"]
+[node name="BoilerBandLower" type="MeshInstance3D" parent="BoilerBody" unique_id=1847598564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
 material_override = ExtResource("7_mat_rib")
 mesh = SubResource("TorusMesh_boiler_band")
 
-[node name="BoilerBandUpper" type="MeshInstance3D" parent="BoilerBody"]
+[node name="BoilerBandUpper" type="MeshInstance3D" parent="BoilerBody" unique_id=1321097304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 material_override = ExtResource("7_mat_rib")
 mesh = SubResource("TorusMesh_boiler_band")
 
-[node name="FluePipe" type="MeshInstance3D" parent="BoilerBody"]
+[node name="FluePipe" type="MeshInstance3D" parent="BoilerBody" unique_id=1796701787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.08)
 material_override = ExtResource("6_mat_hull")
 mesh = SubResource("CylMesh_chimney")
 
-[node name="FireboxRim" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.65, -0.5)
-material_override = ExtResource("7_mat_rib")
-mesh = SubResource("TorusMesh_firebox_rim")
-
-[node name="FireboxGlow" type="MeshInstance3D" parent="."]
+[node name="FireboxGlow" type="MeshInstance3D" parent="." unique_id=1940469711]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.65, -0.49)
 material_override = ExtResource("9_mat_core")
 mesh = SubResource("CylMesh_firebox")
 
-[node name="FireLight" type="OmniLight3D" parent="."]
+[node name="FireLight" type="OmniLight3D" parent="." unique_id=396571492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.75)
 light_color = Color(1, 0.45, 0.12, 1)
 light_energy = 2.4
 omni_range = 4.5
 
-[node name="OverheatWarningLight" type="OmniLight3D" parent="."]
+[node name="OverheatWarningLight" type="OmniLight3D" parent="." unique_id=1811560725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.45)
 light_color = Color(1, 0.16, 0.08, 1)
 light_energy = 0.0
 omni_range = 4.0
 
-[node name="FurnaceFlameParticles" type="GPUParticles3D" parent="."]
+[node name="FurnaceFlameParticles" type="GPUParticles3D" parent="." unique_id=1126033232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -0.53)
 amount = 24
 lifetime = 0.45
 process_material = SubResource("PartMat_flame")
 draw_pass_1 = SubResource("QuadMesh_flame")
 
-[node name="FurnaceEmbersParticles" type="GPUParticles3D" parent="."]
+[node name="FurnaceEmbersParticles" type="GPUParticles3D" parent="." unique_id=208528954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -0.56)
 amount = 44
 lifetime = 0.9
 process_material = SubResource("PartMat_embers")
 draw_pass_1 = SubResource("QuadMesh_ember")
 
-[node name="CoolingSteamParticles" type="GPUParticles3D" parent="."]
+[node name="CoolingSteamParticles" type="GPUParticles3D" parent="." unique_id=1160084016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1.25, -0.25)
 emitting = false
 amount = 56
@@ -414,7 +408,7 @@ lifetime = 1.05
 process_material = SubResource("PartMat_cooling_steam")
 draw_pass_1 = SubResource("QuadMesh_steam")
 
-[node name="OverheatSteamParticles" type="GPUParticles3D" parent="."]
+[node name="OverheatSteamParticles" type="GPUParticles3D" parent="." unique_id=694731634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.2)
 emitting = false
 amount = 44
@@ -422,7 +416,7 @@ lifetime = 0.95
 process_material = SubResource("PartMat_overheat_steam")
 draw_pass_1 = SubResource("QuadMesh_steam")
 
-[node name="OverheatSparksParticles" type="GPUParticles3D" parent="."]
+[node name="OverheatSparksParticles" type="GPUParticles3D" parent="." unique_id=1275667730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, -0.22)
 emitting = false
 amount = 36
@@ -430,7 +424,7 @@ lifetime = 0.55
 process_material = SubResource("PartMat_overheat_sparks")
 draw_pass_1 = SubResource("QuadMesh_spark")
 
-[node name="CoalFeedBurstParticles" type="GPUParticles3D" parent="."]
+[node name="CoalFeedBurstParticles" type="GPUParticles3D" parent="." unique_id=349096080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -0.55)
 emitting = false
 amount = 28
@@ -440,7 +434,7 @@ explosiveness = 0.9
 process_material = SubResource("PartMat_coal_burst")
 draw_pass_1 = SubResource("QuadMesh_fire_burst")
 
-[node name="BurnShockParticles" type="GPUParticles3D" parent="."]
+[node name="BurnShockParticles" type="GPUParticles3D" parent="." unique_id=1374231378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, -0.55)
 emitting = false
 amount = 24
@@ -450,66 +444,65 @@ explosiveness = 0.88
 process_material = SubResource("PartMat_burn_shock")
 draw_pass_1 = SubResource("QuadMesh_steam")
 
-[node name="PressureGauge" parent="." instance=ExtResource("4_gauge")]
+[node name="PressureGauge" type="Node3D" parent="." unique_id=1942648703 instance=ExtResource("4_gauge")]
 transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -0.23, 1.32, -0.52)
 
-[node name="TemperatureGauge" parent="." instance=ExtResource("4_gauge")]
+[node name="TemperatureGauge" type="Node3D" parent="." unique_id=448443258 instance=ExtResource("4_gauge")]
 transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0.23, 1.32, -0.52)
 
-[node name="FuelGauge" parent="." instance=ExtResource("4_gauge")]
+[node name="FuelGauge" type="Node3D" parent="." unique_id=1862559415 instance=ExtResource("4_gauge")]
 transform = Transform3D(-0.72, 0, -6.29444e-08, 0, 0.72, 0, 6.29444e-08, 0, -0.72, 0, 1.56, -0.49)
 
-[node name="IgnitionSwitchBox" type="MeshInstance3D" parent="."]
+[node name="IgnitionSwitchBox" type="MeshInstance3D" parent="." unique_id=540974970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.92, -0.25)
 material_override = ExtResource("6_mat_hull")
 mesh = SubResource("BoxMesh_switch_box")
 
-[node name="IgnitionLeverPivot" type="Node3D" parent="."]
+[node name="IgnitionLeverPivot" type="Node3D" parent="." unique_id=978712199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.94, -0.25)
 
-[node name="LeverRod" type="MeshInstance3D" parent="IgnitionLeverPivot"]
+[node name="LeverRod" type="MeshInstance3D" parent="IgnitionLeverPivot" unique_id=761425954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
 material_override = ExtResource("6_mat_hull")
 mesh = SubResource("CylMesh_lever_rod")
 
-[node name="LeverKnob" type="MeshInstance3D" parent="IgnitionLeverPivot"]
+[node name="LeverKnob" type="MeshInstance3D" parent="IgnitionLeverPivot" unique_id=1569405520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
 material_override = ExtResource("7_mat_rib")
 mesh = SubResource("SphereMesh_lever_knob")
 
-[node name="CoolingPipeStub" type="MeshInstance3D" parent="."]
+[node name="CoolingPipeStub" type="MeshInstance3D" parent="." unique_id=528994004]
 transform = Transform3D(-4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0, 1, -0.55, 1.04, -0.26)
 material_override = ExtResource("6_mat_hull")
 mesh = SubResource("CylMesh_valve_pipe")
 
-[node name="CoolingValvePivot" type="Node3D" parent="."]
+[node name="CoolingValvePivot" type="Node3D" parent="." unique_id=519738897]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -0.66, 1.04, -0.26)
 
-[node name="ValveWheelMesh" type="MeshInstance3D" parent="CoolingValvePivot"]
+[node name="ValveWheelMesh" type="MeshInstance3D" parent="CoolingValvePivot" unique_id=1500862578]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
 material_override = ExtResource("7_mat_rib")
 mesh = SubResource("TorusMesh_valve_wheel")
 
-[node name="ValveSpokeA" type="MeshInstance3D" parent="CoolingValvePivot"]
+[node name="ValveSpokeA" type="MeshInstance3D" parent="CoolingValvePivot" unique_id=1357604761]
 material_override = ExtResource("6_mat_hull")
 mesh = SubResource("BoxMesh_valve_spoke")
 
-[node name="ValveSpokeB" type="MeshInstance3D" parent="CoolingValvePivot"]
+[node name="ValveSpokeB" type="MeshInstance3D" parent="CoolingValvePivot" unique_id=2120203237]
 transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0)
 material_override = ExtResource("6_mat_hull")
 mesh = SubResource("BoxMesh_valve_spoke")
 
-[node name="DropReceptorArea3D" type="Area3D" parent="."]
+[node name="DropReceptorArea3D" type="Area3D" parent="." unique_id=590168750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.72)
 collision_layer = 0
 collision_mask = 8
 script = ExtResource("1_drop")
-accepted_tag = &"fuel"
 
-[node name="DropShape" type="CollisionShape3D" parent="DropReceptorArea3D"]
+[node name="DropShape" type="CollisionShape3D" parent="DropReceptorArea3D" unique_id=448519991]
 shape = SubResource("BoxShape_drop")
 
-[node name="FurnaceInteractable" type="Area3D" parent="."]
+[node name="FurnaceInteractable" type="Area3D" parent="." unique_id=387942778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.58)
 collision_layer = 16
 collision_mask = 0
@@ -518,94 +511,94 @@ action_prompt = "Alimentar Fornalha"
 required_item_tag = &"fuel"
 consume_item_on_complete = true
 
-[node name="InteractShape" type="CollisionShape3D" parent="FurnaceInteractable"]
+[node name="InteractShape" type="CollisionShape3D" parent="FurnaceInteractable" unique_id=1822819137]
 shape = SubResource("BoxShape_inter")
 
-[node name="IgnitionInteractable" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 1.0, -0.25)
+[node name="IgnitionInteractable" type="Area3D" parent="." unique_id=1243712105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 1, -0.25)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("2_inter")
 action_prompt = "Desligar Fornalha"
-hold_duration = 0.0
 
-[node name="IgnitionShape" type="CollisionShape3D" parent="IgnitionInteractable"]
+[node name="IgnitionShape" type="CollisionShape3D" parent="IgnitionInteractable" unique_id=510722803]
 shape = SubResource("BoxShape_side_inter")
 
-[node name="CoolingValveInteractable" type="Area3D" parent="."]
+[node name="CoolingValveInteractable" type="Area3D" parent="." unique_id=477347640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 1.04, -0.26)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("2_inter")
 action_prompt = "Refrigerar Caldeira (Aliviar Pressão)"
-hold_duration = 0.0
 
-[node name="CoolingShape" type="CollisionShape3D" parent="CoolingValveInteractable"]
+[node name="CoolingShape" type="CollisionShape3D" parent="CoolingValveInteractable" unique_id=1761037721]
 shape = SubResource("BoxShape_side_inter")
 
-[node name="ProximityHeatArea" type="Area3D" parent="."]
+[node name="ProximityHeatArea" type="Area3D" parent="." unique_id=1201829907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
 collision_layer = 0
 collision_mask = 4
 
-[node name="ProximityHeatShape" type="CollisionShape3D" parent="ProximityHeatArea"]
+[node name="ProximityHeatShape" type="CollisionShape3D" parent="ProximityHeatArea" unique_id=1746320742]
 shape = SubResource("CylShape_proximity_heat")
 
-[node name="SteamBoostModifier" type="Node" parent="."]
+[node name="SteamBoostModifier" type="Node" parent="." unique_id=1798053086]
 script = ExtResource("3_mod")
 target_resource_id = &"steam"
 instant_burst_amount = 18.0
 
-[node name="FurnaceWhooshSound" type="AudioStreamPlayer3D" parent="."]
+[node name="FurnaceWhooshSound" type="AudioStreamPlayer3D" parent="." unique_id=1840552165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.55)
 script = ExtResource("5_snd")
 preset_id = &"furnace_whoosh"
 base_volume_db = -2.0
 
-[node name="BoilerHumSound" type="AudioStreamPlayer3D" parent="."]
+[node name="BoilerHumSound" type="AudioStreamPlayer3D" parent="." unique_id=665802968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 script = ExtResource("5_snd")
 preset_id = &"boiler_fire"
 loop_preset = true
 base_volume_db = -5.0
 
-[node name="OverheatHissSound" type="AudioStreamPlayer3D" parent="."]
+[node name="OverheatHissSound" type="AudioStreamPlayer3D" parent="." unique_id=1184250000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.25)
 script = ExtResource("5_snd")
 preset_id = &"steam_hiss"
 loop_preset = true
 base_volume_db = -3.0
 
-[node name="BoilerAlarmSound" type="AudioStreamPlayer3D" parent="."]
+[node name="BoilerAlarmSound" type="AudioStreamPlayer3D" parent="." unique_id=983337855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.4)
 script = ExtResource("5_snd")
 preset_id = &"boiler_alarm"
 loop_preset = true
 base_volume_db = -2.0
 
-[node name="IgnitionSwitchSound" type="AudioStreamPlayer3D" parent="."]
+[node name="IgnitionSwitchSound" type="AudioStreamPlayer3D" parent="." unique_id=166533803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.95, -0.25)
 script = ExtResource("5_snd")
 preset_id = &"lever_clunk"
 base_volume_db = -1.0
 
-[node name="CoolingValveSound" type="AudioStreamPlayer3D" parent="."]
+[node name="CoolingValveSound" type="AudioStreamPlayer3D" parent="." unique_id=1758136541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.04, -0.26)
 script = ExtResource("5_snd")
 preset_id = &"valve_turn"
 base_volume_db = -1.0
 
-[node name="CoolingHissSound" type="AudioStreamPlayer3D" parent="."]
+[node name="CoolingHissSound" type="AudioStreamPlayer3D" parent="." unique_id=1094098403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.25, -0.26)
 script = ExtResource("5_snd")
 preset_id = &"steam_vent"
 base_volume_db = 0.0
 
-[node name="ProximityBurnSound" type="AudioStreamPlayer3D" parent="."]
+[node name="ProximityBurnSound" type="AudioStreamPlayer3D" parent="." unique_id=1194890898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.5)
 script = ExtResource("5_snd")
 preset_id = &"burn_sizzle"
 base_volume_db = 1.0
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=1022152063 instance=ExtResource("15_a6b1s")]
 
 [connection signal="item_received" from="DropReceptorArea3D" to="SteamBoostModifier" method="trigger_instant_burst"]
 [connection signal="item_received" from="DropReceptorArea3D" to="FurnaceWhooshSound" method="play_sfx_arg"]

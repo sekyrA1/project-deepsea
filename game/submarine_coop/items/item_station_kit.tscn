@@ -1,36 +1,23 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/submarine_coop/scripts/station_kit_item_3d.gd" id="1_kit"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="2_grab"]
-[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="3_metal"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_station_kit.glb" id="3_x2h0o"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_kit"]
-size = Vector3(0.42, 0.30, 0.42)
+size = Vector3(0.42, 0.3, 0.42)
 
-[sub_resource type="BoxMesh" id="BoxMesh_body"]
-size = Vector3(0.38, 0.26, 0.38)
-
-[sub_resource type="BoxMesh" id="BoxMesh_band"]
-size = Vector3(0.40, 0.06, 0.40)
-
-[node name="ItemStationKit" type="RigidBody3D"]
+[node name="ItemStationKit" type="RigidBody3D" unique_id=413230517]
 collision_layer = 8
 collision_mask = 15
 mass = 4.5
 continuous_cd = true
 script = ExtResource("1_kit")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=751722828]
 shape = SubResource("BoxShape_kit")
 
-[node name="CrateMesh" type="MeshInstance3D" parent="."]
-material_override = ExtResource("3_metal")
-mesh = SubResource("BoxMesh_body")
-
-[node name="AccentBand" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-mesh = SubResource("BoxMesh_band")
-
-[node name="Grabbable3D" type="Node" parent="." node_paths=PackedStringArray("body")]
+[node name="Grabbable3D" type="Node" parent="." unique_id=129831942]
 script = ExtResource("2_grab")
-body = NodePath("..")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=526101367 instance=ExtResource("3_x2h0o")]

@@ -1,61 +1,28 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_boss_core.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_boss_core.glb" id="3_w88n5"]
 
 [sub_resource type="SphereShape3D" id="SphereShape_core"]
 radius = 0.22
 
-[sub_resource type="StandardMaterial3D" id="Mat_boss_core"]
-albedo_color = Color(0.98, 0.42, 0.85, 1)
-metallic = 0.4
-roughness = 0.12
-emission_enabled = true
-emission = Color(0.95, 0.28, 0.78, 1)
-emission_energy_multiplier = 1.4
-
-[sub_resource type="StandardMaterial3D" id="Mat_gold_ring"]
-albedo_color = Color(0.98, 0.8, 0.2, 1)
-metallic = 0.88
-roughness = 0.22
-emission_enabled = true
-emission = Color(0.85, 0.65, 0.12, 1)
-emission_energy_multiplier = 0.55
-
-[sub_resource type="SphereMesh" id="SphereMesh_core"]
-material = SubResource("Mat_boss_core")
-radius = 0.18
-height = 0.36
-radial_segments = 16
-rings = 10
-
-[sub_resource type="TorusMesh" id="TorusMesh_ring"]
-material = SubResource("Mat_gold_ring")
-inner_radius = 0.16
-outer_radius = 0.22
-rings = 16
-ring_segments = 8
-
-[node name="ItemBossCore" type="RigidBody3D"]
+[node name="ItemBossCore" type="RigidBody3D" unique_id=2078689152]
 collision_layer = 8
 collision_mask = 15
 mass = 1.1
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=587411339]
 shape = SubResource("SphereShape_core")
 
-[node name="CoreMesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("SphereMesh_core")
-
-[node name="GoldRingMesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("TorusMesh_ring")
-
-[node name="BeaconLight" type="OmniLight3D" parent="."]
+[node name="BeaconLight" type="OmniLight3D" parent="." unique_id=1232847335]
 light_color = Color(1, 0.45, 0.85, 1)
 light_energy = 2.6
 omni_range = 8.0
 
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=1511742816]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=1299285996 instance=ExtResource("3_w88n5")]

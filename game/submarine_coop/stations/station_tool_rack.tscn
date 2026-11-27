@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="1_inter"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/item_dispenser_3d.gd" id="2_disp"]
@@ -6,39 +6,8 @@
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_duct_tape.tscn" id="4_tape"]
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_flashlight.tscn" id="5_light"]
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_extinguisher.tscn" id="6_ext"]
-[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="7_mat_hull"]
-[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="8_mat_rib"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/stations/station_tool_rack.glb" id="8_l3xni"]
 [ext_resource type="PackedScene" path="res://game/submarine_coop/items/item_sonar_radar.tscn" id="9_radar"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_bench_top"]
-size = Vector3(0.46, 0.08, 1.38)
-
-[sub_resource type="BoxMesh" id="BoxMesh_under_shelf"]
-size = Vector3(0.4, 0.05, 1.32)
-
-[sub_resource type="CylinderMesh" id="CylMesh_leg"]
-top_radius = 0.032
-bottom_radius = 0.036
-height = 0.84
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="CylMesh_edge_lip"]
-top_radius = 0.04
-bottom_radius = 0.04
-height = 1.4
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="CylMesh_upright"]
-top_radius = 0.025
-bottom_radius = 0.025
-height = 0.72
-radial_segments = 10
-
-[sub_resource type="SphereMesh" id="SphereMesh_cap"]
-radius = 0.032
-height = 0.064
-radial_segments = 10
-rings = 6
 
 [sub_resource type="BoxShape3D" id="BoxShape_slot"]
 size = Vector3(0.5, 0.8, 0.34)
@@ -46,139 +15,74 @@ size = Vector3(0.5, 0.8, 0.34)
 [sub_resource type="BoxShape3D" id="BoxShape_radar_slot"]
 size = Vector3(0.5, 0.36, 0.46)
 
-[node name="StationToolRack" type="Node3D"]
+[node name="StationToolRack" type="Node3D" unique_id=47927974]
 
-[node name="BenchMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.82, 0)
-material_override = ExtResource("7_mat_hull")
-mesh = SubResource("BoxMesh_bench_top")
-
-[node name="LowerShelf" type="MeshInstance3D" parent="BenchMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.58, 0)
-material_override = ExtResource("7_mat_hull")
-mesh = SubResource("BoxMesh_under_shelf")
-
-[node name="LegFL" type="MeshInstance3D" parent="BenchMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, -0.4, -0.64)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("CylMesh_leg")
-
-[node name="LegFR" type="MeshInstance3D" parent="BenchMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, -0.4, 0.64)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("CylMesh_leg")
-
-[node name="LegRL" type="MeshInstance3D" parent="BenchMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, -0.4, -0.64)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("CylMesh_leg")
-
-[node name="LegRR" type="MeshInstance3D" parent="BenchMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, -0.4, 0.64)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("CylMesh_leg")
-
-[node name="TrimMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.35, 0.82, 0)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("CylMesh_edge_lip")
-
-[node name="BackBarUprightL" type="MeshInstance3D" parent="TrimMesh"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, -0.38, -0.64, 0.38)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("CylMesh_upright")
-
-[node name="BackBarUprightR" type="MeshInstance3D" parent="TrimMesh"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, -0.38, 0.64, 0.38)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("CylMesh_upright")
-
-[node name="TopRailCap" type="MeshInstance3D" parent="TrimMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0, 0.72)
-material_override = ExtResource("7_mat_hull")
-mesh = SubResource("CylMesh_edge_lip")
-
-[node name="TopCapL" type="MeshInstance3D" parent="TrimMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, -0.64, 0.72)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("SphereMesh_cap")
-
-[node name="TopCapR" type="MeshInstance3D" parent="TrimMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.64, 0.72)
-material_override = ExtResource("8_mat_rib")
-mesh = SubResource("SphereMesh_cap")
-
-[node name="SpawnWrench" type="Marker3D" parent="."]
+[node name="SpawnWrench" type="Marker3D" parent="." unique_id=631925446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.05, -0.45)
 
-[node name="SpawnTape" type="Marker3D" parent="."]
+[node name="SpawnTape" type="Marker3D" parent="." unique_id=133037617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.05, -0.15)
 
-[node name="SpawnLight" type="Marker3D" parent="."]
+[node name="SpawnLight" type="Marker3D" parent="." unique_id=2062938007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.05, 0.15)
 
-[node name="SpawnExtinguisher" type="Marker3D" parent="."]
+[node name="SpawnExtinguisher" type="Marker3D" parent="." unique_id=466551987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.15, 0.48)
 
-[node name="SpawnRadar" type="Marker3D" parent="."]
+[node name="SpawnRadar" type="Marker3D" parent="." unique_id=1144294164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.36, 0)
 
-[node name="InterWrench" type="Area3D" parent="."]
+[node name="InterWrench" type="Area3D" parent="." unique_id=1233045100]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.05, -0.45)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("1_inter")
 action_prompt = "Pegar/Repor Chave Inglesa"
-require_empty_hand = false
 
-[node name="Shape" type="CollisionShape3D" parent="InterWrench"]
+[node name="Shape" type="CollisionShape3D" parent="InterWrench" unique_id=73979414]
 shape = SubResource("BoxShape_slot")
 
-[node name="InterTape" type="Area3D" parent="."]
+[node name="InterTape" type="Area3D" parent="." unique_id=607086036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.05, -0.15)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("1_inter")
 action_prompt = "Pegar/Repor Fita Isolante"
-require_empty_hand = false
 
-[node name="Shape" type="CollisionShape3D" parent="InterTape"]
+[node name="Shape" type="CollisionShape3D" parent="InterTape" unique_id=380000288]
 shape = SubResource("BoxShape_slot")
 
-[node name="InterLight" type="Area3D" parent="."]
+[node name="InterLight" type="Area3D" parent="." unique_id=763593980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.05, 0.15)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("1_inter")
 action_prompt = "Pegar/Repor Lanterna"
-require_empty_hand = false
 
-[node name="Shape" type="CollisionShape3D" parent="InterLight"]
+[node name="Shape" type="CollisionShape3D" parent="InterLight" unique_id=1656182001]
 shape = SubResource("BoxShape_slot")
 
-[node name="InterExtinguisher" type="Area3D" parent="."]
+[node name="InterExtinguisher" type="Area3D" parent="." unique_id=497862540]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.05, 0.48)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("1_inter")
 action_prompt = "Pegar/Repor Extintor"
-require_empty_hand = false
 
-[node name="Shape" type="CollisionShape3D" parent="InterExtinguisher"]
+[node name="Shape" type="CollisionShape3D" parent="InterExtinguisher" unique_id=490441164]
 shape = SubResource("BoxShape_slot")
 
-[node name="InterRadar" type="Area3D" parent="."]
+[node name="InterRadar" type="Area3D" parent="." unique_id=1307117070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.4, 0)
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("1_inter")
 action_prompt = "Pegar/Repor Radar de Missão"
-require_empty_hand = false
 
-[node name="Shape" type="CollisionShape3D" parent="InterRadar"]
+[node name="Shape" type="CollisionShape3D" parent="InterRadar" unique_id=1206644543]
 shape = SubResource("BoxShape_radar_slot")
 
-[node name="DispenserWrench" type="Node" parent="." node_paths=PackedStringArray("interactable", "spawn_marker")]
+[node name="DispenserWrench" type="Node" parent="." unique_id=2053621745 node_paths=PackedStringArray("interactable", "spawn_marker")]
 script = ExtResource("2_disp")
 item_scene = ExtResource("3_wrench")
 interactable = NodePath("../InterWrench")
@@ -186,7 +90,7 @@ spawn_marker = NodePath("../SpawnWrench")
 initial_spawn_count = 1
 max_active_items = 1
 
-[node name="DispenserTape" type="Node" parent="." node_paths=PackedStringArray("interactable", "spawn_marker")]
+[node name="DispenserTape" type="Node" parent="." unique_id=871667230 node_paths=PackedStringArray("interactable", "spawn_marker")]
 script = ExtResource("2_disp")
 item_scene = ExtResource("4_tape")
 interactable = NodePath("../InterTape")
@@ -194,7 +98,7 @@ spawn_marker = NodePath("../SpawnTape")
 initial_spawn_count = 1
 max_active_items = 1
 
-[node name="DispenserLight" type="Node" parent="." node_paths=PackedStringArray("interactable", "spawn_marker")]
+[node name="DispenserLight" type="Node" parent="." unique_id=2076604905 node_paths=PackedStringArray("interactable", "spawn_marker")]
 script = ExtResource("2_disp")
 item_scene = ExtResource("5_light")
 interactable = NodePath("../InterLight")
@@ -202,7 +106,7 @@ spawn_marker = NodePath("../SpawnLight")
 initial_spawn_count = 1
 max_active_items = 1
 
-[node name="DispenserExtinguisher" type="Node" parent="." node_paths=PackedStringArray("interactable", "spawn_marker")]
+[node name="DispenserExtinguisher" type="Node" parent="." unique_id=612621644 node_paths=PackedStringArray("interactable", "spawn_marker")]
 script = ExtResource("2_disp")
 item_scene = ExtResource("6_ext")
 interactable = NodePath("../InterExtinguisher")
@@ -210,10 +114,12 @@ spawn_marker = NodePath("../SpawnExtinguisher")
 initial_spawn_count = 1
 max_active_items = 1
 
-[node name="DispenserRadar" type="Node" parent="." node_paths=PackedStringArray("interactable", "spawn_marker")]
+[node name="DispenserRadar" type="Node" parent="." unique_id=1757789041 node_paths=PackedStringArray("interactable", "spawn_marker")]
 script = ExtResource("2_disp")
 item_scene = ExtResource("9_radar")
 interactable = NodePath("../InterRadar")
 spawn_marker = NodePath("../SpawnRadar")
 initial_spawn_count = 1
 max_active_items = 2
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=230200478 instance=ExtResource("8_l3xni")]

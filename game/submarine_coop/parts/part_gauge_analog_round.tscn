@@ -1,94 +1,32 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/parts/part_gauge_casing.glb" id="1_3b424"]
 [ext_resource type="Script" path="res://addons/moving_craft_physics/procedural_part_animator_3d.gd" id="1_anim"]
-[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="2_mat_hull"]
-[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="3_mat_rib"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/parts/part_gauge_needle.glb" id="2_00vo4"]
 [ext_resource type="Material" path="res://assets/materials/mat_cockpit_glass.tres" id="4_mat_glass"]
-
-[sub_resource type="CylinderMesh" id="CylMesh_rim"]
-top_radius = 0.19
-bottom_radius = 0.2
-height = 0.055
-
-[sub_resource type="StandardMaterial3D" id="Mat_dial_face"]
-albedo_color = Color(0.92, 0.9, 0.84, 1)
-roughness = 0.65
-
-[sub_resource type="CylinderMesh" id="CylMesh_face"]
-top_radius = 0.165
-bottom_radius = 0.165
-height = 0.02
-
-[sub_resource type="StandardMaterial3D" id="Mat_needle"]
-albedo_color = Color(0.95, 0.22, 0.08, 1)
-emission_enabled = true
-emission = Color(0.95, 0.2, 0.05, 1)
-emission_energy_multiplier = 1.4
-
-[sub_resource type="BoxMesh" id="BoxMesh_needle"]
-size = Vector3(0.018, 0.13, 0.014)
-
-[sub_resource type="CylinderMesh" id="CylMesh_pin"]
-top_radius = 0.024
-bottom_radius = 0.024
-height = 0.025
-
-[sub_resource type="BoxMesh" id="BoxMesh_tick"]
-size = Vector3(0.012, 0.032, 0.01)
 
 [sub_resource type="CylinderMesh" id="CylMesh_glass"]
 top_radius = 0.168
 bottom_radius = 0.168
 height = 0.008
 
-[node name="GaugeAnalogRound" type="Node3D"]
+[node name="GaugeAnalogRound" type="Node3D" unique_id=2084069421]
 
-[node name="Gauge_Casing" type="Node3D" parent="."]
+[node name="Gauge_Casing" type="Node3D" parent="." unique_id=1168820689]
 
-[node name="RimMesh" type="MeshInstance3D" parent="Gauge_Casing"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
-material_override = ExtResource("2_mat_hull")
-mesh = SubResource("CylMesh_rim")
+[node name="LowPolyModel" type="Node3D" parent="Gauge_Casing" unique_id=1094433198 instance=ExtResource("1_3b424")]
 
-[node name="DialFaceMesh" type="MeshInstance3D" parent="Gauge_Casing"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.022)
-material_override = SubResource("Mat_dial_face")
-mesh = SubResource("CylMesh_face")
-
-[node name="TickMin" type="MeshInstance3D" parent="Gauge_Casing"]
-transform = Transform3D(-0.642788, -0.766044, 0, 0.766044, -0.642788, 0, 0, 0, 1, -0.1, -0.08, 0.032)
-material_override = ExtResource("2_mat_hull")
-mesh = SubResource("BoxMesh_tick")
-
-[node name="TickMid" type="MeshInstance3D" parent="Gauge_Casing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.032)
-material_override = ExtResource("3_mat_rib")
-mesh = SubResource("BoxMesh_tick")
-
-[node name="TickMaxDanger" type="MeshInstance3D" parent="Gauge_Casing"]
-transform = Transform3D(-0.642788, 0.766044, 0, -0.766044, -0.642788, 0, 0, 0, 1, 0.1, -0.08, 0.032)
-material_override = SubResource("Mat_needle")
-mesh = SubResource("BoxMesh_tick")
-
-[node name="Rot_Needle_Main" type="Node3D" parent="."]
+[node name="Rot_Needle_Main" type="Node3D" parent="." unique_id=1817573902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.036)
 
-[node name="NeedleMesh" type="MeshInstance3D" parent="Rot_Needle_Main"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
-material_override = SubResource("Mat_needle")
-mesh = SubResource("BoxMesh_needle")
+[node name="LowPolyNeedle" type="Node3D" parent="Rot_Needle_Main" unique_id=1681794292 instance=ExtResource("2_00vo4")]
 
-[node name="CenterCap" type="MeshInstance3D" parent="Rot_Needle_Main"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.004)
-material_override = ExtResource("3_mat_rib")
-mesh = SubResource("CylMesh_pin")
-
-[node name="Glass_Cover" type="MeshInstance3D" parent="."]
+[node name="Glass_Cover" type="MeshInstance3D" parent="." unique_id=557120103]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.048)
 material_override = ExtResource("4_mat_glass")
 mesh = SubResource("CylMesh_glass")
 
-[node name="NeedleAnimator" type="Node" parent="." node_paths=PackedStringArray("target_mesh_node")]
+[node name="NeedleAnimator" type="Node" parent="." unique_id=322295641 node_paths=PackedStringArray("target_mesh_node")]
 script = ExtResource("1_anim")
 target_mesh_node = NodePath("../Rot_Needle_Main")
 min_vector = Vector3(0, 0, 130)

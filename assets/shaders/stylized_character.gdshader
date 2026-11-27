@@ -12,6 +12,7 @@ uniform float rim_strength : hint_range(0.0, 0.8) = 0.0;
 uniform float rim_power : hint_range(1.0, 6.0) = 3.2;
 uniform vec4 rim_color : source_color = vec4(0.36, 0.78, 0.92, 1.0);
 uniform float char_roughness : hint_range(0.2, 1.0) = 0.84;
+uniform float use_vertex_color : hint_range(0.0, 1.0) = 0.0;
 
 group_uniforms CameraProximityFade;
 uniform float near_fade_enabled : hint_range(0.0, 1.0) = 1.0;
@@ -52,10 +53,16 @@ void fragment() {
 		}
 	}
 
-	vec4 tex = texture(albedo_tex, UV);
-	float weave = (hash21(floor(UV * 180.0)) - 0.5) * 0.08;
-	float grime = smoothstep(0.2, 0.9, sin(UV.x * 19.0) * cos(UV.y * 23.0)) * 0.12;
-	vec3 col = tex.rgb * tint_color.rgb * (1.0 + weave - grime);
+	vec3 col;
+	float grime = 0.0;
+	if (use_vertex_color > 0.5) {
+		col = COLOR.rgb * tint_color.rgb;
+	} else {
+		vec4 tex = texture(albedo_tex, UV);
+		float weave = (hash21(floor(UV * 180.0)) - 0.5) * 0.08;
+		grime = smoothstep(0.2, 0.9, sin(UV.x * 19.0) * cos(UV.y * 23.0)) * 0.12;
+		col = tex.rgb * tint_color.rgb * (1.0 + weave - grime);
+	}
 
 	ALBEDO = col;
 	ROUGHNESS = clamp(char_roughness + grime * 0.12, 0.35, 0.96);

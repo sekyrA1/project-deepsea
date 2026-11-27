@@ -1,84 +1,27 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/moving_craft_physics/procedural_part_animator_3d.gd" id="1_anim"]
-[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="2_mat_hull"]
-[ext_resource type="Material" path="res://assets/materials/mat_rib_hazard.tres" id="3_mat_rib"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/parts/part_wheel_mount.glb" id="1_o7qcd"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/parts/part_wheel_handle.glb" id="2_anurq"]
 
-[sub_resource type="CylinderMesh" id="CylMesh_flange"]
-top_radius = 0.08
-bottom_radius = 0.11
-height = 0.04
+[node name="WheelValveHeavy" type="Node3D" unique_id=1002435012]
 
-[sub_resource type="CylinderMesh" id="CylMesh_shaft"]
-top_radius = 0.032
-bottom_radius = 0.032
-height = 0.09
+[node name="Valve_Mount" type="Node3D" parent="." unique_id=806685856]
 
-[sub_resource type="TorusMesh" id="TorusMesh_rim"]
-inner_radius = 0.24
-outer_radius = 0.3
+[node name="LowPolyModel" type="Node3D" parent="Valve_Mount" unique_id=2083961948 instance=ExtResource("1_o7qcd")]
 
-[sub_resource type="BoxMesh" id="BoxMesh_spoke"]
-size = Vector3(0.52, 0.038, 0.03)
-
-[sub_resource type="CylinderMesh" id="CylMesh_hub"]
-top_radius = 0.055
-bottom_radius = 0.055
-height = 0.05
-
-[sub_resource type="CylinderMesh" id="CylMesh_knob"]
-top_radius = 0.022
-bottom_radius = 0.026
-height = 0.08
-
-[node name="WheelValveHeavy" type="Node3D"]
-
-[node name="Valve_Mount" type="Node3D" parent="."]
-
-[node name="FlangeMesh" type="MeshInstance3D" parent="Valve_Mount"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.01)
-material_override = ExtResource("2_mat_hull")
-mesh = SubResource("CylMesh_flange")
-
-[node name="ShaftMesh" type="MeshInstance3D" parent="Valve_Mount"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.05)
-material_override = ExtResource("2_mat_hull")
-mesh = SubResource("CylMesh_shaft")
-
-[node name="Rot_Wheel_Handle" type="Node3D" parent="."]
+[node name="Rot_Wheel_Handle" type="Node3D" parent="." unique_id=1737082254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
 
-[node name="RimMesh" type="MeshInstance3D" parent="Rot_Wheel_Handle"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
-material_override = ExtResource("3_mat_rib")
-mesh = SubResource("TorusMesh_rim")
-
-[node name="SpokeHorizontal" type="MeshInstance3D" parent="Rot_Wheel_Handle"]
-material_override = ExtResource("2_mat_hull")
-mesh = SubResource("BoxMesh_spoke")
-
-[node name="SpokeVertical" type="MeshInstance3D" parent="Rot_Wheel_Handle"]
-transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0)
-material_override = ExtResource("2_mat_hull")
-mesh = SubResource("BoxMesh_spoke")
-
-[node name="HubMesh" type="MeshInstance3D" parent="Rot_Wheel_Handle"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
-material_override = ExtResource("3_mat_rib")
-mesh = SubResource("CylMesh_hub")
-
-[node name="SpinKnob" type="MeshInstance3D" parent="Rot_Wheel_Handle"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.27, 0.04)
-material_override = ExtResource("2_mat_hull")
-mesh = SubResource("CylMesh_knob")
-
-[node name="WheelGripLeft" type="Marker3D" parent="Rot_Wheel_Handle"]
+[node name="WheelGripLeft" type="Marker3D" parent="Rot_Wheel_Handle" unique_id=638385231]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0, 0.065)
 
-[node name="WheelGripRight" type="Marker3D" parent="Rot_Wheel_Handle"]
+[node name="WheelGripRight" type="Marker3D" parent="Rot_Wheel_Handle" unique_id=947993751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0, 0.065)
 
-[node name="WheelAnimator" type="Node" parent="." node_paths=PackedStringArray("target_mesh_node")]
+[node name="LowPolyWheel" type="Node3D" parent="Rot_Wheel_Handle" unique_id=1878135252 instance=ExtResource("2_anurq")]
+
+[node name="WheelAnimator" type="Node" parent="." unique_id=865209216 node_paths=PackedStringArray("target_mesh_node")]
 script = ExtResource("1_anim")
 target_mesh_node = NodePath("../Rot_Wheel_Handle")
 min_vector = Vector3(0, 0, -140)

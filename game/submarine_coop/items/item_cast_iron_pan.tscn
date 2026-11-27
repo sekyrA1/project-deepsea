@@ -1,81 +1,49 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_cast_iron_pan.tres" id="2_def"]
 [ext_resource type="Script" path="res://addons/modular_weapons_3d/modular_weapon_3d.gd" id="3_weap"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/weapons/weapon_def_cast_iron_pan.tres" id="4_wdef"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="5_snd"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_cast_iron_pan.glb" id="6_f6yfn"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_pan"]
 size = Vector3(0.32, 0.09, 0.54)
 
-[sub_resource type="StandardMaterial3D" id="Mat_cast_iron"]
-albedo_color = Color(0.14, 0.15, 0.17, 1)
-metallic = 0.82
-roughness = 0.42
-
-[sub_resource type="CylinderMesh" id="CylMesh_pan_bottom"]
-top_radius = 0.15
-bottom_radius = 0.14
-height = 0.025
-radial_segments = 18
-
-[sub_resource type="TorusMesh" id="TorusMesh_pan_rim"]
-inner_radius = 0.128
-outer_radius = 0.156
-rings = 18
-ring_segments = 8
-
-[sub_resource type="BoxMesh" id="BoxMesh_handle"]
-size = Vector3(0.036, 0.024, 0.24)
-
-[node name="ItemCastIronPan" type="RigidBody3D"]
+[node name="ItemCastIronPan" type="RigidBody3D" unique_id=1641720255]
 collision_layer = 8
 collision_mask = 15
 mass = 2.6
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=902803449]
 shape = SubResource("BoxShape_pan")
 
-[node name="PanDishMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, -0.1)
-material_override = SubResource("Mat_cast_iron")
-mesh = SubResource("CylMesh_pan_bottom")
-
-[node name="PanRimMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.1)
-material_override = SubResource("Mat_cast_iron")
-mesh = SubResource("TorusMesh_pan_rim")
-
-[node name="HandleMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.14)
-material_override = SubResource("Mat_cast_iron")
-mesh = SubResource("BoxMesh_handle")
-
-[node name="Muzzle" type="Marker3D" parent="."]
+[node name="Muzzle" type="Marker3D" parent="." unique_id=1479236811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.26)
 
-[node name="FireSound" type="AudioStreamPlayer3D" parent="."]
+[node name="FireSound" type="AudioStreamPlayer3D" parent="." unique_id=311515806]
+max_distance = 18.0
 script = ExtResource("5_snd")
 preset_id = &"furnace_whoosh"
 base_volume_db = -3.0
-max_distance = 18.0
 
-[node name="HitSound" type="AudioStreamPlayer3D" parent="."]
+[node name="HitSound" type="AudioStreamPlayer3D" parent="." unique_id=1956292067]
+max_distance = 28.0
 script = ExtResource("5_snd")
 preset_id = &"pan_clang"
 base_volume_db = 2.0
-max_distance = 28.0
 
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=1921205583]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
 
-[node name="ModularWeapon3D" type="Node" parent="." node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_sound", "hit_sound")]
+[node name="ModularWeapon3D" type="Node" parent="." unique_id=1822210646 node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_sound", "hit_sound")]
 script = ExtResource("3_weap")
 definition = ExtResource("4_wdef")
 grabbable = NodePath("../Grabbable3D")
 muzzle_marker = NodePath("../Muzzle")
 fire_sound = NodePath("../FireSound")
 hit_sound = NodePath("../HitSound")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=1037922248 instance=ExtResource("6_f6yfn")]

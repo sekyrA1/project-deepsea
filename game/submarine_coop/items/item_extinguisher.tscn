@@ -1,50 +1,14 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_extinguisher.tres" id="2_def"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/hand_item_effect_3d.gd" id="3_effect"]
-[ext_resource type="Material" path="res://assets/materials/mat_hull_metal.tres" id="4_metal"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_extinguisher.glb" id="5_docx4"]
 [ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_foam.tres" id="5_mat_vfx_foam"]
 
 [sub_resource type="CylinderShape3D" id="CylShape_ext"]
 height = 0.48
 radius = 0.1
-
-[sub_resource type="StandardMaterial3D" id="Mat_ext"]
-albedo_color = Color(0.82, 0.14, 0.12, 1)
-metallic = 0.35
-roughness = 0.35
-
-[sub_resource type="StandardMaterial3D" id="Mat_rubber"]
-albedo_color = Color(0.1, 0.11, 0.12, 1)
-roughness = 0.78
-
-[sub_resource type="CapsuleMesh" id="CapsMesh_tank"]
-radius = 0.088
-height = 0.38
-radial_segments = 16
-rings = 6
-
-[sub_resource type="TorusMesh" id="TorusMesh_base_ring"]
-inner_radius = 0.072
-outer_radius = 0.092
-rings = 16
-ring_segments = 8
-
-[sub_resource type="CylinderMesh" id="CylMesh_neck"]
-top_radius = 0.026
-bottom_radius = 0.036
-height = 0.065
-radial_segments = 12
-
-[sub_resource type="BoxMesh" id="BoxMesh_lever"]
-size = Vector3(0.024, 0.022, 0.09)
-
-[sub_resource type="CylinderMesh" id="CylMesh_horn"]
-top_radius = 0.016
-bottom_radius = 0.044
-height = 0.12
-radial_segments = 12
 
 [sub_resource type="Gradient" id="Grad_foam"]
 offsets = PackedFloat32Array(0, 0.16, 0.7, 1)
@@ -61,17 +25,17 @@ point_count = 3
 curve = SubResource("Curve_foam")
 
 [sub_resource type="ParticleProcessMaterial" id="PartMat_foam"]
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 0, -1)
 spread = 18.0
 initial_velocity_min = 5.5
 initial_velocity_max = 9.5
+angular_velocity_min = -80.0
+angular_velocity_max = 80.0
 gravity = Vector3(0, -1, 0)
 damping_min = 2.4
 damping_max = 4.0
-angle_min = -180.0
-angle_max = 180.0
-angular_velocity_min = -80.0
-angular_velocity_max = 80.0
 scale_min = 0.25
 scale_max = 0.52
 scale_curve = SubResource("CurveTex_foam")
@@ -81,46 +45,16 @@ color_ramp = SubResource("GradTex_foam")
 material = ExtResource("5_mat_vfx_foam")
 size = Vector2(0.55, 0.55)
 
-[node name="ItemExtinguisher" type="RigidBody3D"]
+[node name="ItemExtinguisher" type="RigidBody3D" unique_id=1616942195]
 collision_layer = 8
 collision_mask = 15
 mass = 2.2
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1382392743]
 shape = SubResource("CylShape_ext")
 
-[node name="TankCapsuleMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, 0)
-material_override = SubResource("Mat_ext")
-mesh = SubResource("CapsMesh_tank")
-
-[node name="BottomStandMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
-material_override = SubResource("Mat_rubber")
-mesh = SubResource("TorusMesh_base_ring")
-
-[node name="ValveNeckMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
-material_override = ExtResource("4_metal")
-mesh = SubResource("CylMesh_neck")
-
-[node name="CarryHandleMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0.215, 0.038)
-material_override = ExtResource("4_metal")
-mesh = SubResource("BoxMesh_lever")
-
-[node name="TriggerLeverMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 0.235, 0.032)
-material_override = SubResource("Mat_ext")
-mesh = SubResource("BoxMesh_lever")
-
-[node name="NozzleHornMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.19, -0.075)
-material_override = SubResource("Mat_rubber")
-mesh = SubResource("CylMesh_horn")
-
-[node name="FoamParticles" type="GPUParticles3D" parent="."]
+[node name="FoamParticles" type="GPUParticles3D" parent="." unique_id=1062300879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, -0.15)
 emitting = false
 amount = 42
@@ -130,12 +64,14 @@ explosiveness = 0.65
 process_material = SubResource("PartMat_foam")
 draw_pass_1 = SubResource("QuadMesh_foam")
 
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=1835363541]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
 
-[node name="HandItemEffect3D" type="Node" parent="." node_paths=PackedStringArray("grabbable", "burst_particles")]
+[node name="HandItemEffect3D" type="Node" parent="." unique_id=2076192928 node_paths=PackedStringArray("grabbable", "burst_particles")]
 script = ExtResource("3_effect")
 grabbable = NodePath("../Grabbable3D")
 burst_particles = NodePath("../FoamParticles")
 recoil_strength = 9.0
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=339090461 instance=ExtResource("5_docx4")]

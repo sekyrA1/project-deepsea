@@ -1,58 +1,28 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_scrap_pearl.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_scrap_pearl.glb" id="3_m38ed"]
 
 [sub_resource type="SphereShape3D" id="SphereShape_pearl"]
 radius = 0.14
 
-[sub_resource type="StandardMaterial3D" id="Mat_pearl"]
-albedo_color = Color(0.82, 0.96, 1, 1)
-metallic = 0.35
-roughness = 0.14
-emission_enabled = true
-emission = Color(0.32, 0.86, 0.96, 1)
-emission_energy_multiplier = 0.75
-
-[sub_resource type="StandardMaterial3D" id="Mat_brass_collar"]
-albedo_color = Color(0.84, 0.64, 0.22, 1)
-metallic = 0.82
-roughness = 0.32
-
-[sub_resource type="SphereMesh" id="SphereMesh_core"]
-material = SubResource("Mat_pearl")
-radius = 0.115
-height = 0.23
-radial_segments = 14
-rings = 8
-
-[sub_resource type="TorusMesh" id="TorusMesh_belt"]
-material = SubResource("Mat_brass_collar")
-inner_radius = 0.1
-outer_radius = 0.132
-rings = 14
-ring_segments = 8
-
-[node name="ItemScrapPearl" type="RigidBody3D"]
+[node name="ItemScrapPearl" type="RigidBody3D" unique_id=811867619]
 collision_layer = 8
 collision_mask = 15
 mass = 0.85
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1937431180]
 shape = SubResource("SphereShape_pearl")
 
-[node name="CoreMesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("SphereMesh_core")
-
-[node name="BrassBeltMesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("TorusMesh_belt")
-
-[node name="BeaconLight" type="OmniLight3D" parent="."]
+[node name="BeaconLight" type="OmniLight3D" parent="." unique_id=530293366]
 light_color = Color(0.45, 0.92, 1, 1)
 light_energy = 1.2
 omni_range = 4.0
 
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=2133543126]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=1282967655 instance=ExtResource("3_m38ed")]

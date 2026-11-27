@@ -1,92 +1,48 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="1_grab"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_abyssal_stapler.tres" id="2_def"]
 [ext_resource type="Script" path="res://addons/modular_weapons_3d/modular_weapon_3d.gd" id="3_weap"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/weapons/weapon_def_abyssal_stapler.tres" id="4_wdef"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="5_snd"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_abyssal_stapler.glb" id="6_vkbtn"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_st"]
 size = Vector3(0.11, 0.16, 0.34)
 
-[sub_resource type="StandardMaterial3D" id="Mat_stapler_red"]
-albedo_color = Color(0.84, 0.14, 0.12, 1)
-metallic = 0.25
-roughness = 0.38
-
-[sub_resource type="StandardMaterial3D" id="Mat_stapler_steel"]
-albedo_color = Color(0.75, 0.78, 0.82, 1)
-metallic = 0.9
-roughness = 0.26
-
-[sub_resource type="StandardMaterial3D" id="Mat_rubber_dark"]
-albedo_color = Color(0.14, 0.15, 0.17, 1)
-roughness = 0.82
-
-[sub_resource type="BoxMesh" id="BoxMesh_base"]
-size = Vector3(0.085, 0.036, 0.28)
-
-[sub_resource type="BoxMesh" id="BoxMesh_top_arm"]
-size = Vector3(0.075, 0.068, 0.26)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rail"]
-size = Vector3(0.056, 0.028, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pad"]
-size = Vector3(0.082, 0.025, 0.14)
-
-[node name="ItemAbyssalStapler" type="RigidBody3D"]
+[node name="ItemAbyssalStapler" type="RigidBody3D" unique_id=1218192278]
 collision_layer = 8
 collision_mask = 15
 mass = 1.45
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1188577646]
 shape = SubResource("BoxShape_st")
 
-[node name="BasePlateMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
-material_override = SubResource("Mat_stapler_steel")
-mesh = SubResource("BoxMesh_base")
-
-[node name="RailMagazineMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, -0.015)
-material_override = SubResource("Mat_stapler_steel")
-mesh = SubResource("BoxMesh_rail")
-
-[node name="UpperHeadMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.996195, -0.0871557, 0, 0.0871557, 0.996195, 0, 0.042, -0.01)
-material_override = SubResource("Mat_stapler_red")
-mesh = SubResource("BoxMesh_top_arm")
-
-[node name="RubberPalmPad" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.996195, -0.0871557, 0, 0.0871557, 0.996195, 0, 0.075, 0.02)
-material_override = SubResource("Mat_rubber_dark")
-mesh = SubResource("BoxMesh_pad")
-
-[node name="Muzzle" type="Marker3D" parent="."]
+[node name="Muzzle" type="Marker3D" parent="." unique_id=496970790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.17)
 
-[node name="FireSound" type="AudioStreamPlayer3D" parent="."]
+[node name="FireSound" type="AudioStreamPlayer3D" parent="." unique_id=1847180086]
+max_distance = 22.0
 script = ExtResource("5_snd")
 preset_id = &"stapler_clack"
 base_volume_db = -1.0
-max_distance = 22.0
 
-[node name="HitSound" type="AudioStreamPlayer3D" parent="."]
-script = ExtResource("5_snd")
-preset_id = &"metal_clank"
-base_volume_db = -2.0
+[node name="HitSound" type="AudioStreamPlayer3D" parent="." unique_id=689249252]
 max_distance = 20.0
+script = ExtResource("5_snd")
+base_volume_db = -2.0
 
-[node name="Grabbable3D" type="Node" parent="."]
+[node name="Grabbable3D" type="Node" parent="." unique_id=291778733]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
 
-[node name="ModularWeapon3D" type="Node" parent="." node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_sound", "hit_sound")]
+[node name="ModularWeapon3D" type="Node" parent="." unique_id=1122599936 node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_sound", "hit_sound")]
 script = ExtResource("3_weap")
 definition = ExtResource("4_wdef")
 grabbable = NodePath("../Grabbable3D")
 muzzle_marker = NodePath("../Muzzle")
 fire_sound = NodePath("../FireSound")
 hit_sound = NodePath("../HitSound")
+
+[node name="LowPolyModel" type="Node3D" parent="." unique_id=1220924580 instance=ExtResource("6_vkbtn")]

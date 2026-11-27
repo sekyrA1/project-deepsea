@@ -16,6 +16,8 @@ signal chunk_recycled(cell: Vector3i)
 const BiomeDef := preload("res://addons/endless_sector_3d/abyssal_biome_definition.gd")
 const BiomeCatalog := preload("res://addons/endless_sector_3d/abyssal_biome_catalog.gd")
 const QuestIsland := preload("res://addons/endless_sector_3d/procedural_quest_island_3d.gd")
+const TerrainSampler := preload("res://addons/endless_sector_3d/abyssal_terrain_sampler.gd")
+const TerrainChunk := preload("res://addons/endless_sector_3d/abyssal_terrain_chunk_3d.gd")
 
 const CHUNK_SIZE_XZ: float = 110.0
 const CHUNK_SIZE_Y: float = 64.0
@@ -50,21 +52,30 @@ const SCENE_BOSS_CORE_PATH: String = "res://game/submarine_coop/items/item_boss_
 @export var base_route_chunks_count: int = 2
 @export var max_route_chunks_count: int = 4
 @export var world_seed_base: int = 4242
+@export var near_lod_radius: int = 1
+@export var far_lod_radius: int = 3
+@export var recycle_radius: int = 4
+@export var max_chunks_per_frame: int = 2
 @export var stream_radius_xz: int = 1
 @export var stream_radius_y: int = 1
 @export var recycle_radius_xz: int = 2
 @export var recycle_radius_y: int = 2
 @export var stream_interval_sec: float = 0.22
 @export var atmosphere_transition_speed: float = 2.4
+@export var enable_atmosphere_override: bool = true
 
 var active_world_seed: int = 4242
 var current_biome_id: StringName = BiomeCatalog.ID_RUST_KELP
 var current_biome_name: String = "Fenda de Algas Enferrujadas"
+var current_archetype: int = BiomeDef.TerrainArchetype.FLAT
 var current_difficulty_tier: int = 1
+var terrain_sampler: TerrainSampler = null
 
 var _biomes: Array[BiomeDef] = []
-var _streamed_chunks: Dictionary = {} # Vector3i -> Node3D
-var _visited_loot_cells: Dictionary = {} # Vector3i -> bool
+var _streamed_chunks: Dictionary = {} # Vector2i -> AbyssalTerrainChunk3D
+var _pending_chunk_queue: Array[Dictionary] = [] # [{cell: Vector2i, lod: int, force_rebuild: bool}]
+var _pending_chunk_keys: Dictionary = {} # Vector2i -> int (target lod)
+var _visited_loot_cells: Dictionary = {} # Vector2i -> bool
 var _quest_islands: Dictionary = {} # int (quest_index) -> ProceduralQuestIsland3D
 var _scene_cache: Dictionary = {} # String -> PackedScene
 var _active_chunks: Array[Node] = []
@@ -79,9 +90,10 @@ var _current_sector_seed: int = 0
 var _is_boss_defeated_in_sector: bool = false
 var _transition_lock: bool = false
 
-var _last_sub_cell: Vector3i = Vector3i(999999, 999999, 999999)
+var _last_sub_cell_xz: Vector2i = Vector2i(999999, 999999)
 var _stream_timer: float = 0.0
 var _creature_sync_timer: float = 0.0
+var _env_effect_time: float = 0.0
 var _env_duplicated: bool = false
 var _fallback_chunks_root: Node3D = null
 
@@ -90,6 +102,7 @@ func _ready() -> void:
 	add_to_group(&"sector_directors")
 	_biomes = BiomeCatalog.create_default_biomes()
 	active_world_seed = world_seed_base if world_seed_base != 0 else 4242
+	terrain_sampler = TerrainSampler.new(active_world_seed, _biomes)
 
 	if economy_manager == null:
 		for n in get_tree().get_nodes_in_group(&"economy_managers"):
@@ -123,16 +136,19 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_env_effect_time += delta
 	_update_atmosphere(delta, false)
 
-	if _streamed_chunks.is_empty():
+	if _streamed_chunks.is_empty() and _pending_chunk_queue.is_empty():
 		return
 
 	_stream_timer += delta
-	var cur_cell: Vector3i = world_pos_to_cell(_get_reference_position())
-	if cur_cell != _last_sub_cell or _stream_timer >= stream_interval_sec:
+	var cur_cell_xz: Vector2i = world_pos_to_cell_xz(_get_reference_position())
+	if cur_cell_xz != _last_sub_cell_xz or _stream_timer >= stream_interval_sec:
 		_stream_timer = 0.0
 		_update_streaming(false)
+
+	_process_chunk_build_queue(max_chunks_per_frame)
 
 	if _is_authoritative() and _has_network_peers() and not multiplayer.get_peers().is_empty():
 		_creature_sync_timer += delta
@@ -248,7 +264,12 @@ func _build_initial_world(sector_idx: int, seed_val: int, is_authority: bool) ->
 	active_world_seed = seed_val
 	_is_boss_defeated_in_sector = false
 	_transition_lock = false
-	_last_sub_cell = Vector3i(999999, 999999, 999999)
+	_last_sub_cell_xz = Vector2i(999999, 999999)
+
+	if terrain_sampler == null:
+		terrain_sampler = TerrainSampler.new(active_world_seed, _biomes)
+	else:
+		terrain_sampler.configure(active_world_seed, _biomes)
 
 	var parent_target: Node3D = _get_chunks_parent()
 
@@ -260,7 +281,6 @@ func _build_initial_world(sector_idx: int, seed_val: int, is_authority: bool) ->
 			parent_target.add_child(bunker)
 			bunker.global_position = Vector3.ZERO
 			_bunker_chunk = bunker
-			_streamed_chunks[BUNKER_ANCHOR_CELL] = bunker
 			_active_chunks.append(bunker)
 			if bunker is ModularRouteChunk3D:
 				(bunker as ModularRouteChunk3D).grid_cell = BUNKER_ANCHOR_CELL
@@ -270,7 +290,7 @@ func _build_initial_world(sector_idx: int, seed_val: int, is_authority: bool) ->
 			if not is_authority:
 				_freeze_chunk_static_grabbables(bunker)
 
-	# 2. Streaming inicial 3D ao redor do submarino
+	# 2. Streaming inicial 2-aneis (LOD0 imediato ao redor do submarino; LOD1 enfileirado por frame)
 	force_stream_update(true)
 	_apply_departure_barrier_state()
 
@@ -283,205 +303,222 @@ func _build_initial_world(sector_idx: int, seed_val: int, is_authority: bool) ->
 	sector_generated.emit(sector_idx, CHUNK_SIZE_XZ * 3.0)
 
 
-func force_stream_update(snap_atmosphere: bool = false) -> void:
+func force_stream_update(snap_atmosphere: bool = false, build_all_immediate: bool = false) -> void:
 	_update_streaming(true)
+	if build_all_immediate:
+		_process_chunk_build_queue(9999)
+	else:
+		# Garante que todo o anel LOD0 proximo seja construido imediatamente no boot/teleporte
+		_build_all_pending_lod0_now()
 	_update_atmosphere(1.0, snap_atmosphere)
 
 
 func _update_streaming(force_check: bool) -> void:
 	var sub_pos: Vector3 = _get_reference_position()
-	var sub_cell: Vector3i = world_pos_to_cell(sub_pos)
-	if not force_check and sub_cell == _last_sub_cell and not _streamed_chunks.is_empty():
+	var sub_cell: Vector2i = world_pos_to_cell_xz(sub_pos)
+	if not force_check and sub_cell == _last_sub_cell_xz and not _streamed_chunks.is_empty():
 		return
-	_last_sub_cell = sub_cell
+	_last_sub_cell_xz = sub_cell
 
-	var is_authority: bool = _is_authoritative()
+	var near_r: int = maxi(1, near_lod_radius)
+	var far_r: int = maxi(near_r + 1, far_lod_radius)
+	var rec_r: int = maxi(far_r + 1, recycle_radius)
 
-	# 1. Carrega grade 3D ao redor do submarino em todas as direcoes (X, Y, Z)
-	for dx in range(-stream_radius_xz, stream_radius_xz + 1):
-		for dy in range(-stream_radius_y, stream_radius_y + 1):
-			for dz in range(-stream_radius_xz, stream_radius_xz + 1):
-				var target_cell := Vector3i(sub_cell.x + dx, sub_cell.y + dy, sub_cell.z + dz)
-				if not _streamed_chunks.has(target_cell):
-					_spawn_cell(target_cell, is_authority)
+	# 1. Enfileira grade 2D (X, Z) com 2 aneis de LOD (LOD0 proximo, LOD1 horizonte)
+	for dx: int in range(-far_r, far_r + 1):
+		for dz: int in range(-far_r, far_r + 1):
+			var target_cell := Vector2i(sub_cell.x + dx, sub_cell.y + dz)
+			var cheb: int = maxi(absi(dx), absi(dz))
+			var desired_lod: int = 0 if cheb <= near_r else 1
+			var existing: TerrainChunk = _streamed_chunks.get(target_cell, null) as TerrainChunk
+			if existing == null or existing.current_lod != desired_lod:
+				_enqueue_chunk_build(target_cell, desired_lod, false)
 
-	# Celula extra de lookahead na frente da trajetoria do submarino
-	if thruster != null and thruster.velocity.length_squared() > 4.0:
-		var ahead_pos: Vector3 = sub_pos + thruster.velocity.normalized() * CHUNK_SIZE_XZ * 1.4
-		var ahead_cell: Vector3i = world_pos_to_cell(ahead_pos)
-		if not _streamed_chunks.has(ahead_cell):
-			_spawn_cell(ahead_cell, is_authority)
-
-	# 2. Recicla celulas distantes que nao sejam ancoras protegidas (Bunker ou ilhas de missao ativas)
+	# 2. Recicla celulas alem do anel de histerese (preservando ilhas de missao ativas)
 	var env_zones: Array = []
 	if submarine != null:
 		env_zones = submarine.find_children("*", "PhysicsEnvironmentZone3D", true, false)
 
-	var to_recycle: Array[Vector3i] = []
+	var to_recycle: Array[Vector2i] = []
 	for raw_cell in _streamed_chunks.keys():
-		var c: Vector3i = raw_cell as Vector3i
-		if c == BUNKER_ANCHOR_CELL:
+		var c: Vector2i = raw_cell as Vector2i
+		if absi(c.x - sub_cell.x) <= rec_r and absi(c.y - sub_cell.y) <= rec_r:
 			continue
-		if _is_cell_protected_by_quest(c):
+		if _is_cell_xz_protected_by_quest(c):
 			continue
-		var node: Node = _streamed_chunks[c] as Node
-		if node is ModularRouteChunk3D and (node as ModularRouteChunk3D).is_protected_anchor:
-			continue
-		if absi(c.x - sub_cell.x) > recycle_radius_xz \
-				or absi(c.y - sub_cell.y) > recycle_radius_y \
-				or absi(c.z - sub_cell.z) > recycle_radius_xz:
-			to_recycle.append(c)
+		to_recycle.append(c)
 
 	for rc in to_recycle:
-		_recycle_cell(rc, env_zones)
+		_recycle_cell_xz(rc, env_zones)
 
-
-func _spawn_cell(cell: Vector3i, spawn_server_entities: bool) -> Node3D:
-	if _streamed_chunks.has(cell):
-		return _streamed_chunks[cell] as Node3D
-
-	var origin: Vector3 = cell_to_world_origin(cell)
-	var cell_center: Vector3 = origin + Vector3(0.0, 0.0, -CHUNK_SIZE_XZ * 0.5)
-	var sample: Dictionary = BiomeCatalog.sample_biome_at(cell_center, active_world_seed, _biomes)
-	var biome: BiomeDef = sample.get("primary", null) as BiomeDef
-	var difficulty_tier: int = int(sample.get("difficulty_tier", 1))
-	var seabed_world_y: float = float(sample.get("seabed_y", -14.0))
-	var seabed_gy: int = floori((seabed_world_y + CHUNK_SIZE_Y * 0.5) / CHUNK_SIZE_Y)
-
-	var is_seabed_layer: bool = (cell.y == seabed_gy)
-	var is_subsurface_cavern: bool = (cell.y < seabed_gy)
-	var local_seabed_y: float = clampf(seabed_world_y - origin.y, -28.0, 22.0)
-
-	# Se a celula esta imediatamente acima do Bunker (0, 1, 0), nunca cria chao tampando a doca
-	if cell.x == 0 and cell.z == 0 and cell.y > 0:
-		is_seabed_layer = false
-		is_subsurface_cavern = false
-
-	var cell_seed: int = _compute_cell_seed(cell)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = cell_seed
-
-	var chunk: ModularRouteChunk3D = null
-	var is_procedural_shell: bool = true
-
-	if is_seabed_layer and not route_chunk_scenes.is_empty():
-		var template_idx: int = _pick_template_index_for_biome(biome, rng)
-		if template_idx >= 0 and template_idx < route_chunk_scenes.size():
-			var template_scene: PackedScene = route_chunk_scenes[template_idx]
-			if template_scene != null:
-				var inst := template_scene.instantiate() as ModularRouteChunk3D
-				if inst != null:
-					chunk = inst
-					is_procedural_shell = false
-
-	if chunk == null:
-		chunk = ModularRouteChunk3D.new()
-		chunk.chunk_id = biome.biome_id if biome != null else &"procedural_biome"
-		chunk.chunk_length = CHUNK_SIZE_XZ
-		is_procedural_shell = true
-
-	chunk.name = "ChunkCell_%d_%d_%d" % [cell.x, cell.y, cell.z]
-	var parent_target: Node3D = _get_chunks_parent()
-	parent_target.add_child(chunk)
-	chunk.global_position = origin
-
-	# Ponte traseira opcional atras do Bunker (0, 0, 1) cobrindo z in [+20, 0]
-	if cell == Vector3i(0, 0, 1) and is_seabed_layer:
-		var apron_body := StaticBody3D.new()
-		apron_body.name = "BunkerRearApron"
-		apron_body.collision_layer = 1
-		apron_body.collision_mask = 0
-		chunk.add_child(apron_body)
-		var col := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(110.0, 2.0, 22.0)
-		col.shape = box
-		col.position = Vector3(0.0, -14.0, -120.0)
-		apron_body.add_child(col)
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = box.size
-		var apron_mat := StandardMaterial3D.new()
-		apron_mat.albedo_color = biome.rock_secondary_color if biome != null else Color(0.05, 0.07, 0.06, 1.0)
-		apron_mat.roughness = 0.94
-		bm.material = apron_mat
-		mi.mesh = bm
-		col.add_child(mi)
-
-	var exclusions: Array[Vector3] = _collect_exclusion_points()
-	chunk.configure_biome_cell(
-		biome,
-		rng,
-		cell,
-		difficulty_tier,
-		is_seabed_layer,
-		is_subsurface_cavern,
-		local_seabed_y,
-		is_procedural_shell,
-		exclusions,
-		32.0
+	# Ordena a fila por proximidade (LOD0 sempre antes de LOD1)
+	_pending_chunk_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var la: int = int(a["lod"])
+		var lb: int = int(b["lod"])
+		if la != lb:
+			return la < lb
+		var ca: Vector2i = a["cell"] as Vector2i
+		var cb: Vector2i = b["cell"] as Vector2i
+		return ca.distance_squared_to(sub_cell) < cb.distance_squared_to(sub_cell)
 	)
-	chunk.spawn_obstacles(rng, difficulty_tier, biome, exclusions, 30.0)
 
-	var b_loot: Array[PackedScene] = _resolve_biome_pool(biome.loot_scene_paths if biome != null else PackedStringArray(), loot_pool)
-	var b_enemy: Array[PackedScene] = []
-	if not disable_enemies:
-		b_enemy = _resolve_biome_pool(biome.enemy_scene_paths if biome != null else PackedStringArray(), enemy_pool)
-	var b_hazard: Array[PackedScene] = []
-	if not disable_hazards:
-		b_hazard = _resolve_biome_pool(biome.hazard_scene_paths if biome != null else PackedStringArray(), hazard_pool)
-	var b_nest: Array[PackedScene] = []
-	if not disable_enemies:
-		b_nest = _resolve_biome_pool(biome.nest_scene_paths if biome != null else PackedStringArray(), nest_pool)
-	var b_tool: Array[PackedScene] = _resolve_biome_pool(biome.tool_loot_scene_paths if biome != null else PackedStringArray(), tool_loot_pool)
 
-	var spawn_loot_now: bool = spawn_server_entities and not _visited_loot_cells.has(cell)
-	if spawn_loot_now:
-		_visited_loot_cells[cell] = true
+func _enqueue_chunk_build(cell: Vector2i, lod: int, force_rebuild: bool) -> void:
+	if _pending_chunk_keys.has(cell):
+		var prev_lod: int = int(_pending_chunk_keys[cell])
+		if not force_rebuild and prev_lod <= lod:
+			return
+		for item in _pending_chunk_queue:
+			if (item["cell"] as Vector2i) == cell:
+				item["lod"] = mini(prev_lod, lod) if not force_rebuild else lod
+				item["force_rebuild"] = bool(item["force_rebuild"]) or force_rebuild
+				_pending_chunk_keys[cell] = int(item["lod"])
+				return
+	_pending_chunk_keys[cell] = lod
+	_pending_chunk_queue.append({
+		"cell": cell,
+		"lod": lod,
+		"force_rebuild": force_rebuild,
+	})
 
-	var spawned: Array[Node] = chunk.populate_procedural(
-		rng,
-		difficulty_tier,
-		b_loot,
-		b_enemy,
-		b_hazard,
-		b_nest,
-		b_tool,
+
+func _build_all_pending_lod0_now() -> void:
+	var is_auth: bool = _is_authoritative()
+	var remaining: Array[Dictionary] = []
+	for item in _pending_chunk_queue:
+		if int(item["lod"]) == 0:
+			var c: Vector2i = item["cell"] as Vector2i
+			_pending_chunk_keys.erase(c)
+			_spawn_or_update_terrain_chunk(c, 0, is_auth, bool(item["force_rebuild"]))
+		else:
+			remaining.append(item)
+	_pending_chunk_queue = remaining
+
+
+func _process_chunk_build_queue(budget: int) -> void:
+	if _pending_chunk_queue.is_empty() or budget <= 0:
+		return
+	var is_auth: bool = _is_authoritative()
+	var built: int = 0
+	while built < budget and not _pending_chunk_queue.is_empty():
+		var item: Dictionary = _pending_chunk_queue.pop_front() as Dictionary
+		var c: Vector2i = item["cell"] as Vector2i
+		_pending_chunk_keys.erase(c)
+		_spawn_or_update_terrain_chunk(c, int(item["lod"]), is_auth, bool(item["force_rebuild"]))
+		built += 1
+
+
+func _spawn_or_update_terrain_chunk(
+	cell: Vector2i,
+	lod_level: int,
+	spawn_server_entities: bool,
+	force_rebuild: bool
+) -> TerrainChunk:
+	if terrain_sampler == null:
+		terrain_sampler = TerrainSampler.new(active_world_seed, _biomes)
+
+	var chunk: TerrainChunk = _streamed_chunks.get(cell, null) as TerrainChunk
+	if chunk != null and is_instance_valid(chunk):
+		if chunk.current_lod == lod_level and not force_rebuild:
+			return chunk
+		var env_zones: Array = []
+		if submarine != null:
+			env_zones = submarine.find_children("*", "PhysicsEnvironmentZone3D", true, false)
+		for dyn in chunk.get_owned_dynamic_nodes():
+			_active_dynamic_nodes.erase(dyn)
+		chunk.clear_all_content(env_zones)
+	else:
+		chunk = TerrainChunk.new()
+		chunk.name = "TerrainChunk_%d_%d" % [cell.x, cell.y]
+		_get_chunks_parent().add_child(chunk)
+		_streamed_chunks[cell] = chunk
+		_active_chunks.append(chunk)
+
+	var center_w := Vector3(float(cell.x) * CHUNK_SIZE_XZ, 0.0, float(cell.y) * CHUNK_SIZE_XZ)
+	var sample: Dictionary = terrain_sampler.sample_point(center_w.x, center_w.z)
+	var biome: BiomeDef = sample.get("primary_biome", null) as BiomeDef
+	var cell_seed: int = _compute_cell_seed(Vector3i(cell.x, 0, cell.y))
+
+	var pools: Dictionary = {}
+	var spawn_loot_now: bool = false
+	if lod_level == 0:
+		var b_loot: Array[PackedScene] = _resolve_biome_pool(biome.loot_scene_paths if biome != null else PackedStringArray(), loot_pool)
+		var b_enemy: Array[PackedScene] = []
+		if not disable_enemies:
+			b_enemy = _resolve_biome_pool(biome.enemy_scene_paths if biome != null else PackedStringArray(), enemy_pool)
+		var b_hazard: Array[PackedScene] = []
+		if not disable_hazards:
+			b_hazard = _resolve_biome_pool(biome.hazard_scene_paths if biome != null else PackedStringArray(), hazard_pool)
+		var b_nest: Array[PackedScene] = []
+		if not disable_enemies:
+			b_nest = _resolve_biome_pool(biome.nest_scene_paths if biome != null else PackedStringArray(), nest_pool)
+		var b_tool: Array[PackedScene] = _resolve_biome_pool(biome.tool_loot_scene_paths if biome != null else PackedStringArray(), tool_loot_pool)
+		pools = {
+			"loot": b_loot,
+			"enemy": b_enemy,
+			"hazard": b_hazard,
+			"nest": b_nest,
+			"tool": b_tool,
+		}
+		spawn_loot_now = spawn_server_entities and not _visited_loot_cells.has(cell)
+		if spawn_loot_now:
+			_visited_loot_cells[cell] = true
+
+	chunk.build_chunk(
+		cell,
+		lod_level,
+		terrain_sampler,
+		cell_seed,
+		pools,
 		spawn_server_entities,
 		spawn_loot_now,
-		biome,
-		exclusions,
-		28.0
+		disable_enemies,
+		disable_hazards
 	)
-	_active_dynamic_nodes.append_array(spawned)
 
-	# Encontros raros de Leviata/Kraken errante na Fossa Termovulcanica ou Tier 2+
-	if not disable_enemies and spawn_server_entities and biome != null and biome.has_boss_roaming and is_seabed_layer:
-		if rng.randf() < 0.14 and not _has_nearby_boss(cell_center, 220.0):
-			_spawn_roaming_leviathan(chunk, cell_center + Vector3(0.0, 10.0, 0.0), difficulty_tier)
+	if lod_level == 0:
+		_active_dynamic_nodes.append_array(chunk.get_owned_dynamic_nodes())
+		if not disable_enemies and spawn_server_entities and biome != null and biome.has_boss_roaming:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = cell_seed + 409
+			if rng.randf() < 0.14 and not _has_nearby_boss(center_w, 220.0):
+				var fy: float = float(sample["floor_y"])
+				_spawn_roaming_leviathan_on_chunk(chunk, Vector3(center_w.x, fy + 14.0, center_w.z), int(sample["difficulty_tier"]))
 
-	_streamed_chunks[cell] = chunk
-	_active_chunks.append(chunk)
-	chunk_streamed.emit(cell, chunk.biome_id)
+	chunk_streamed.emit(Vector3i(cell.x, 0, cell.y), chunk.primary_biome_id)
 	return chunk
 
 
-func _recycle_cell(cell: Vector3i, env_zones: Array) -> void:
+func _recycle_cell_xz(cell: Vector2i, env_zones: Array) -> void:
 	if not _streamed_chunks.has(cell):
 		return
 	var chunk: Node = _streamed_chunks[cell] as Node
 	_streamed_chunks.erase(cell)
 	_active_chunks.erase(chunk)
 	if is_instance_valid(chunk):
-		if chunk is ModularRouteChunk3D:
-			var mrc := chunk as ModularRouteChunk3D
-			for dyn in mrc.get_owned_dynamic_nodes():
+		if chunk is TerrainChunk:
+			var tc := chunk as TerrainChunk
+			for dyn in tc.get_owned_dynamic_nodes():
 				_active_dynamic_nodes.erase(dyn)
-			mrc.clear_all_cell_content(env_zones)
+			tc.clear_all_content(env_zones)
 		if chunk.get_parent() != null:
 			chunk.get_parent().remove_child(chunk)
 		chunk.queue_free()
-	chunk_recycled.emit(cell)
+	chunk_recycled.emit(Vector3i(cell.x, 0, cell.y))
+
+
+func _restamp_affected_chunks(center: Vector3, outer_radius: float) -> void:
+	var min_cx: int = floori((center.x - outer_radius - CHUNK_SIZE_XZ * 0.5) / CHUNK_SIZE_XZ)
+	var max_cx: int = ceili((center.x + outer_radius + CHUNK_SIZE_XZ * 0.5) / CHUNK_SIZE_XZ)
+	var min_cz: int = floori((center.z - outer_radius - CHUNK_SIZE_XZ * 0.5) / CHUNK_SIZE_XZ)
+	var max_cz: int = ceili((center.z + outer_radius + CHUNK_SIZE_XZ * 0.5) / CHUNK_SIZE_XZ)
+	for cx: int in range(min_cx, max_cx + 1):
+		for cz: int in range(min_cz, max_cz + 1):
+			var c := Vector2i(cx, cz)
+			if _streamed_chunks.has(c):
+				var existing: TerrainChunk = _streamed_chunks[c] as TerrainChunk
+				if existing != null and is_instance_valid(existing):
+					_enqueue_chunk_build(c, existing.current_lod, true)
 
 
 func _on_quest_accepted(_sector_idx: int) -> void:
@@ -499,8 +536,8 @@ func spawn_quest_island_for_active_quest() -> QuestIsland:
 			return existing as QuestIsland
 
 	var target_pos: Vector3 = quest_manager.target_world_position
-	var sample: Dictionary = BiomeCatalog.sample_biome_at(target_pos, active_world_seed, _biomes)
-	var biome: BiomeDef = sample.get("primary", null) as BiomeDef
+	var sample: Dictionary = terrain_sampler.sample_point(target_pos.x, target_pos.z) if terrain_sampler != null else BiomeCatalog.sample_biome_at(target_pos, active_world_seed, _biomes)
+	var biome: BiomeDef = sample.get("primary_biome", sample.get("primary", null)) as BiomeDef
 	if quest_manager.target_biome_id != &"":
 		var by_id: BiomeDef = BiomeCatalog.get_biome_by_id(_biomes, quest_manager.target_biome_id)
 		if by_id != null:
@@ -560,6 +597,21 @@ func _create_and_register_island(
 	)
 	if already_completed:
 		island.set_objective_completed_visual(true)
+
+	# Terrain Stamping suave para encaixar a ilha/estacao de missao no terreno continuo
+	if terrain_sampler != null:
+		var stamp_id := StringName("quest_%d" % q_idx)
+		var outer_r: float = 68.0
+		terrain_sampler.register_stamp(
+			stamp_id,
+			world_pos,
+			28.0,
+			outer_r,
+			world_pos.y - 6.0,
+			world_pos.y + 36.0,
+			true
+		)
+		_restamp_affected_chunks(world_pos, outer_r)
 
 	_quest_islands[q_idx] = island
 	quest_island_spawned.emit(island, q_idx)
@@ -756,6 +808,8 @@ func _cleanup_completed_quest_islands() -> void:
 	for k in to_remove:
 		var island: Variant = _quest_islands[k]
 		_quest_islands.erase(k)
+		if terrain_sampler != null:
+			terrain_sampler.remove_stamp(StringName("quest_%d" % k))
 		if is_instance_valid(island):
 			(island as Node).queue_free()
 
@@ -807,14 +861,20 @@ func _clear_sector() -> void:
 
 	for ch in _active_chunks:
 		if is_instance_valid(ch):
-			if ch is ModularRouteChunk3D:
+			if ch is TerrainChunk:
+				(ch as TerrainChunk).clear_all_content(env_zones)
+			elif ch is ModularRouteChunk3D:
 				(ch as ModularRouteChunk3D).clear_all_cell_content(env_zones)
 			if ch.get_parent() != null:
 				ch.get_parent().remove_child(ch)
 			ch.queue_free()
 	_active_chunks.clear()
 	_streamed_chunks.clear()
+	_pending_chunk_queue.clear()
+	_pending_chunk_keys.clear()
 	_visited_loot_cells.clear()
+	if terrain_sampler != null:
+		terrain_sampler.clear_dynamic_stamps()
 
 	for raw_k in _quest_islands.keys():
 		var isl: Variant = _quest_islands[raw_k]
@@ -839,14 +899,15 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 		return
 
 	var ref_pos: Vector3 = _get_reference_position()
-	var sample: Dictionary = BiomeCatalog.sample_biome_at(ref_pos, active_world_seed, _biomes)
-	var primary: BiomeDef = sample.get("primary", null) as BiomeDef
-	var secondary: BiomeDef = sample.get("secondary", null) as BiomeDef
+	var sample: Dictionary = terrain_sampler.sample_point(ref_pos.x, ref_pos.z) if terrain_sampler != null else BiomeCatalog.sample_biome_at(ref_pos, active_world_seed, _biomes)
+	var primary: BiomeDef = sample.get("primary_biome", sample.get("primary", null)) as BiomeDef
+	var secondary: BiomeDef = sample.get("secondary_biome", sample.get("secondary", null)) as BiomeDef
 	if primary == null:
 		return
 
-	var blend_w: float = float(sample.get("blend", 0.0))
+	var blend_w: float = float(sample.get("biome_blend", sample.get("blend", 0.0)))
 	var tier: int = int(sample.get("difficulty_tier", 1))
+	current_archetype = int(sample.get("archetype", BiomeDef.TerrainArchetype.FLAT))
 	if secondary == null:
 		secondary = primary
 
@@ -873,7 +934,7 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 	var speed_mult: float = 1.8 if clear_ocean_view else 2.6
 	var t: float = 1.0 if snap_immediate else clampf(delta * atmosphere_transition_speed * speed_mult, 0.0, 1.0)
 
-	if world_environment != null and world_environment.environment != null:
+	if enable_atmosphere_override and world_environment != null and world_environment.environment != null:
 		var env: Environment = world_environment.environment
 		env.fog_enabled = true
 		env.volumetric_fog_enabled = true
@@ -886,7 +947,7 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 		env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(target_vfog_alb, t)
 		env.volumetric_fog_emission = env.volumetric_fog_emission.lerp(target_vfog_emi, t)
 
-	if directional_light != null:
+	if enable_atmosphere_override and directional_light != null:
 		directional_light.light_color = directional_light.light_color.lerp(target_dir_col, t)
 		directional_light.light_energy = lerpf(directional_light.light_energy, target_dir_energy, t)
 
@@ -895,6 +956,33 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 		current_biome_name = primary.display_name
 		current_difficulty_tier = tier
 		biome_changed.emit(current_biome_id, current_biome_name, current_difficulty_tier)
+
+	_apply_biome_environmental_effects(primary, secondary, blend_w, ref_pos)
+
+
+func _apply_biome_environmental_effects(primary: BiomeDef, secondary: BiomeDef, blend_w: float, ref_pos: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var in_safe_dock: bool = Vector2(ref_pos.x, ref_pos.z).length() < 95.0
+	var heat_mult: float = 1.0 if in_safe_dock else lerpf(primary.ambient_heat_multiplier, secondary.ambient_heat_multiplier, blend_w)
+	var cur_strength: float = 0.0 if in_safe_dock else lerpf(primary.current_strength, secondary.current_strength, blend_w)
+	var sonar_interf: float = 0.0 if in_safe_dock else lerpf(primary.sonar_interference, secondary.sonar_interference, blend_w)
+
+	for f_node: Node in get_tree().get_nodes_in_group(&"furnace_controllers"):
+		if f_node != null and is_instance_valid(f_node) and f_node.has_method(&"set_ambient_heat_multiplier"):
+			f_node.call(&"set_ambient_heat_multiplier", heat_mult)
+
+	if thruster != null and is_instance_valid(thruster) and thruster.has_method(&"set_external_current"):
+		if cur_strength > 0.02:
+			var flow_ang: float = _env_effect_time * 0.14 + ref_pos.x * 0.004 - ref_pos.z * 0.003
+			var cur_vec := Vector3(cos(flow_ang), sin(flow_ang * 0.7) * 0.2, sin(flow_ang)) * cur_strength
+			thruster.call(&"set_external_current", cur_vec)
+		else:
+			thruster.call(&"set_external_current", Vector3.ZERO)
+
+	for s_node: Node in get_tree().get_nodes_in_group(&"sonar_scanners"):
+		if s_node != null and is_instance_valid(s_node) and s_node.has_method(&"set_biome_interference"):
+			s_node.call(&"set_biome_interference", sonar_interf)
 
 
 func _should_use_clear_ocean_view() -> bool:
@@ -937,17 +1025,14 @@ func _get_reference_position() -> Vector3:
 	return Vector3.ZERO
 
 
+func world_pos_to_cell_xz(world_pos: Vector3) -> Vector2i:
+	return Vector2i(roundi(world_pos.x / CHUNK_SIZE_XZ), roundi(world_pos.z / CHUNK_SIZE_XZ))
+
+
 func world_pos_to_cell(world_pos: Vector3) -> Vector3i:
-	var gx: int = roundi(world_pos.x / CHUNK_SIZE_XZ)
+	var c2: Vector2i = world_pos_to_cell_xz(world_pos)
 	var gy: int = floori((world_pos.y + CHUNK_SIZE_Y * 0.5) / CHUNK_SIZE_Y)
-	var gz: int = 0
-	if world_pos.z < -BUNKER_LENGTH_Z:
-		gz = -1 - floori((-BUNKER_LENGTH_Z - world_pos.z) / CHUNK_SIZE_XZ)
-	elif world_pos.z <= 20.0:
-		gz = 0
-	else:
-		gz = 1 + floori((world_pos.z - 20.0) / CHUNK_SIZE_XZ)
-	return Vector3i(gx, gy, gz)
+	return Vector3i(c2.x, gy, c2.y)
 
 
 func cell_to_world_origin(cell: Vector3i) -> Vector3:
@@ -1016,7 +1101,7 @@ func _collect_exclusion_points() -> Array[Vector3]:
 	return pts
 
 
-func _is_cell_protected_by_quest(cell: Vector3i) -> bool:
+func _is_cell_xz_protected_by_quest(cell: Vector2i) -> bool:
 	for k in _quest_islands.keys():
 		var isl: Variant = _quest_islands[k]
 		if not is_instance_valid(isl) or not (isl is QuestIsland):
@@ -1024,10 +1109,33 @@ func _is_cell_protected_by_quest(cell: Vector3i) -> bool:
 		var island := isl as QuestIsland
 		var is_active_q: bool = quest_manager != null and island.quest_index == quest_manager.active_quest_index
 		if not island.is_objective_completed or is_active_q:
-			var icell: Vector3i = world_pos_to_cell(island.global_position)
-			if absi(icell.x - cell.x) <= 1 and absi(icell.y - cell.y) <= 1 and absi(icell.z - cell.z) <= 1:
+			var icell: Vector2i = world_pos_to_cell_xz(island.global_position)
+			if absi(icell.x - cell.x) <= 1 and absi(icell.y - cell.y) <= 1:
 				return true
 	return false
+
+
+func _spawn_roaming_leviathan_on_chunk(chunk: TerrainChunk, world_pos: Vector3, tier: int) -> void:
+	var b_scene: PackedScene = boss_creature_scene
+	if b_scene == null:
+		b_scene = _load_cached_scene(SCENE_BOSS_KRAKEN_PATH)
+	if b_scene == null:
+		return
+	var kraken := b_scene.instantiate() as Node3D
+	if kraken == null:
+		return
+	kraken.name = "RoamingKraken_%d_%d" % [chunk.cell_xz.x, chunk.cell_xz.y]
+	kraken.set_meta(&"_sector_dynamic", true)
+	chunk.add_child(kraken)
+	kraken.global_position = world_pos
+	kraken.add_to_group(&"boss_creatures")
+	var hc: HealthComponent = WeaponHitUtils.find_health_component(kraken, false)
+	if hc != null:
+		var scaled: float = hc.max_health * (0.85 + float(tier - 1) * 0.35)
+		hc.max_health = scaled
+		hc.current_health = scaled
+	chunk.register_owned_dynamic_node(kraken)
+	_active_dynamic_nodes.append(kraken)
 
 
 func _has_nearby_boss(pos: Vector3, radius: float) -> bool:
@@ -1102,8 +1210,17 @@ func get_active_chunk_count() -> int:
 func get_streamed_cell_keys() -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
 	for k in _streamed_chunks.keys():
-		out.append(k as Vector3i)
+		var c2: Vector2i = k as Vector2i
+		out.append(Vector3i(c2.x, 0, c2.y))
 	return out
+
+
+func get_terrain_sampler() -> TerrainSampler:
+	return terrain_sampler
+
+
+func get_current_archetype() -> int:
+	return current_archetype
 
 
 func get_current_biome() -> BiomeDef:
@@ -1119,8 +1236,11 @@ func get_current_difficulty_tier() -> int:
 
 
 func get_biome_at_position(world_pos: Vector3) -> BiomeDef:
-	var sample: Dictionary = BiomeCatalog.sample_biome_at(world_pos, active_world_seed, _biomes)
-	return sample.get("primary", null) as BiomeDef
+	if terrain_sampler != null:
+		var sample: Dictionary = terrain_sampler.sample_point(world_pos.x, world_pos.z)
+		return sample.get("primary_biome", null) as BiomeDef
+	var sample_fb: Dictionary = BiomeCatalog.sample_biome_at(world_pos, active_world_seed, _biomes)
+	return sample_fb.get("primary", null) as BiomeDef
 
 
 func get_active_quest_island() -> QuestIsland:

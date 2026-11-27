@@ -1,62 +1,19 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/sea_creatures_3d/sea_creature_3d.gd" id="1_creature"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/creatures/creature_def_boxer_crab.tres" id="2_cdef"]
 [ext_resource type="Script" path="res://addons/damage_and_hazards_3d/health_component.gd" id="3_hp"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly/creatures/creature_boxer_crab.glb" id="4_iv51s"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="4_snd"]
-[ext_resource type="Material" path="res://assets/materials/mat_creature_chitin.tres" id="5_chitin"]
 
 [sub_resource type="SphereShape3D" id="SphereShape_crab"]
 radius = 0.65
-
-[sub_resource type="StandardMaterial3D" id="Mat_crab_shell"]
-albedo_color = Color(0.24, 0.13, 0.09, 1)
-roughness = 0.62
-
-[sub_resource type="StandardMaterial3D" id="Mat_crab_glove"]
-albedo_color = Color(0.32, 0.14, 0.1, 1)
-roughness = 0.56
-
-[sub_resource type="StandardMaterial3D" id="Mat_eye_white"]
-albedo_color = Color(0.68, 0.65, 0.54, 1)
-roughness = 0.3
-
-[sub_resource type="StandardMaterial3D" id="Mat_eye_pupil"]
-albedo_color = Color(0.02, 0.02, 0.03, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_pin_ring"]
 albedo_color = Color(0.75, 0.52, 0.16, 1)
 emission_enabled = true
 emission = Color(0.75, 0.52, 0.16, 1)
 emission_energy_multiplier = 0.7
-
-[sub_resource type="SphereMesh" id="SphereMesh_shell"]
-material = ExtResource("5_chitin")
-radius = 0.46
-height = 0.56
-radial_segments = 28
-rings = 16
-
-[sub_resource type="SphereMesh" id="SphereMesh_glove"]
-material = ExtResource("5_chitin")
-radius = 0.22
-height = 0.42
-radial_segments = 24
-rings = 14
-
-[sub_resource type="SphereMesh" id="SphereMesh_eye"]
-material = SubResource("Mat_eye_white")
-radius = 0.085
-height = 0.17
-radial_segments = 20
-rings = 12
-
-[sub_resource type="SphereMesh" id="SphereMesh_pupil"]
-material = SubResource("Mat_eye_pupil")
-radius = 0.042
-height = 0.084
-radial_segments = 16
-rings = 10
 
 [sub_resource type="TorusMesh" id="TorusMesh_pin"]
 material = SubResource("Mat_pin_ring")
@@ -72,12 +29,16 @@ initial_velocity_min = 2.0
 initial_velocity_max = 4.5
 gravity = Vector3(0, 0.5, 0)
 
+[sub_resource type="StandardMaterial3D" id="Mat_crab_shell"]
+albedo_color = Color(0.24, 0.13, 0.09, 1)
+roughness = 0.62
+
 [sub_resource type="SphereMesh" id="SphereMesh_spark"]
 material = SubResource("Mat_crab_shell")
 radius = 0.04
 height = 0.08
 
-[node name="CreatureBoxerCrab" type="RigidBody3D" node_paths=PackedStringArray("health_component", "visual_root", "body_sound", "hurt_particles", "pin_indicator_node")]
+[node name="CreatureBoxerCrab" type="RigidBody3D" unique_id=1426609076 node_paths=PackedStringArray("health_component", "visual_root", "body_sound", "hurt_particles", "pin_indicator_node")]
 collision_layer = 8
 collision_mask = 15
 mass = 3.2
@@ -89,49 +50,22 @@ body_sound = NodePath("BodySound")
 hurt_particles = NodePath("HurtParticles")
 pin_indicator_node = NodePath("VisualRoot/PinIndicator")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=366973455]
 shape = SubResource("SphereShape_crab")
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="HealthComponent" type="Node" parent="." unique_id=53106931]
 script = ExtResource("3_hp")
 max_health = 65.0
-current_health = 65.0
 
-[node name="VisualRoot" type="Node3D" parent="."]
+[node name="VisualRoot" type="Node3D" parent="." unique_id=1060835026]
 
-[node name="ShellMesh" type="MeshInstance3D" parent="VisualRoot"]
-scale = Vector3(1.25, 0.72, 1)
-mesh = SubResource("SphereMesh_shell")
-
-[node name="ClawGloveL" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.06, -0.45)
-mesh = SubResource("SphereMesh_glove")
-
-[node name="ClawGloveR" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.06, -0.45)
-mesh = SubResource("SphereMesh_glove")
-
-[node name="EyeL" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.34, -0.3)
-mesh = SubResource("SphereMesh_eye")
-
-[node name="PupilL" type="MeshInstance3D" parent="VisualRoot/EyeL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.065)
-mesh = SubResource("SphereMesh_pupil")
-
-[node name="EyeR" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.34, -0.3)
-mesh = SubResource("SphereMesh_eye")
-
-[node name="PupilR" type="MeshInstance3D" parent="VisualRoot/EyeR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.065)
-mesh = SubResource("SphereMesh_pupil")
-
-[node name="PinIndicator" type="MeshInstance3D" parent="VisualRoot"]
+[node name="PinIndicator" type="MeshInstance3D" parent="VisualRoot" unique_id=1287345404]
 visible = false
 mesh = SubResource("TorusMesh_pin")
 
-[node name="HurtParticles" type="GPUParticles3D" parent="."]
+[node name="LowPolyModel" type="Node3D" parent="VisualRoot" unique_id=1121390335 instance=ExtResource("4_iv51s")]
+
+[node name="HurtParticles" type="GPUParticles3D" parent="." unique_id=595494164]
 emitting = false
 amount = 14
 lifetime = 0.32
@@ -140,8 +74,8 @@ explosiveness = 0.9
 process_material = SubResource("PartMat_hurt")
 draw_pass_1 = SubResource("SphereMesh_spark")
 
-[node name="BodySound" type="AudioStreamPlayer3D" parent="."]
+[node name="BodySound" type="AudioStreamPlayer3D" parent="." unique_id=439707385]
+max_distance = 26.0
 script = ExtResource("4_snd")
 preset_id = &"creature_chirp"
 base_volume_db = -1.0
-max_distance = 26.0
