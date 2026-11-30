@@ -27,7 +27,11 @@ enum FireMode {
 @export var pellets_per_shot: int = 1
 @export var max_ammo: int = -1 # -1 = munição infinita
 @export var ammo_per_shot: int = 1
-@export var refill_in_water_rate: float = 0.0 # Unidades/s recarregadas ao estar submerso (ex: Pistola d'Água)
+@export var reload_ammo_type: StringName = &"" # Ex: &"staples", &"carrots" (consome item real da mochila/hotbar)
+@export var reload_duration_sec: float = 1.2
+@export var reload_sound_preset: StringName = &"lever_clunk"
+@export var refill_in_water_rate: float = 0.0 # Unidades/s recarregadas passivamente ao estar submerso (ex: Pistola d'Água)
+@export var water_manual_refill_rate: float = 0.0 # Unidades/s recarregadas ativamente ao apertar [R] na água
 @export var pin_duration_sec: float = 0.0 # Duração de imobilização/grampo no alvo
 @export var tether_pull_impulse: float = 0.0 # Força do cabo/desentupidor para puxar itens ou rebocar jogador
 @export var lure_group: StringName = &"" # Grupo de isca opcional para projéteis (ex: &"carrot_lure")

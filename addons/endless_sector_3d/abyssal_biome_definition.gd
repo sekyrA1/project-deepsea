@@ -1,3 +1,4 @@
+@tool
 class_name AbyssalBiomeDefinition
 extends Resource
 ## Definicao modular de bioma abissal-industrial para streaming infinito 3D.
@@ -27,11 +28,23 @@ enum TerrainArchetype {
 @export var ambient_light_energy: float = 0.14
 @export var fog_light_color: Color = Color(0.035, 0.085, 0.068, 1.0)
 @export var fog_density: float = 0.034
+@export var directional_light_color: Color = Color(0.26, 0.44, 0.36, 1.0)
+@export var directional_light_energy: float = 0.11
+
+@export_group("Volumetric Fog e Luz Volumetrica Low-Cost")
+@export var use_volumetric_fog: bool = true
 @export var volumetric_fog_density: float = 0.026
 @export var volumetric_fog_albedo: Color = Color(0.22, 0.36, 0.28, 1.0)
 @export var volumetric_fog_emission: Color = Color(0.008, 0.022, 0.016, 1.0)
-@export var directional_light_color: Color = Color(0.26, 0.44, 0.36, 1.0)
-@export var directional_light_energy: float = 0.11
+@export_range(-0.9, 0.9, 0.02) var volumetric_fog_anisotropy: float = 0.45
+@export_range(24.0, 160.0, 2.0) var volumetric_fog_length: float = 72.0
+@export_range(0.5, 6.0, 0.1) var volumetric_fog_detail_spread: float = 2.0
+@export_range(0.0, 2.0, 0.05) var volumetric_fog_ambient_inject: float = 0.35
+@export_range(0.0, 1.0, 0.05) var volumetric_fog_sky_affect: float = 0.25
+@export var use_low_cost_god_rays: bool = true
+@export var god_ray_color: Color = Color(0.45, 0.88, 0.92, 1.0)
+@export_range(0.0, 1.2, 0.02) var god_ray_intensity: float = 0.28
+@export_range(0, 16, 1) var god_ray_count: int = 8
 
 @export_group("Paleta e Terreno")
 @export var rock_primary_color: Color = Color(0.09, 0.125, 0.105, 1.0)
@@ -61,6 +74,25 @@ enum TerrainArchetype {
 @export var loot_density_mult: float = 1.0
 @export var has_boss_roaming: bool = false
 
+@export_group("Distribuicao Voronoi no Mundo")
+@export var min_distance_from_bunker: float = 0.0
+@export var max_distance_from_bunker: float = 0.0 # 0 = sem limite maximo
+@export var spawn_weight: float = 1.0
+@export var is_starter_biome: bool = false
+
+@export_group("Pipeline Modular (.tres Strategy Stack)")
+@export var terrain_modifiers: Array[BiomeTerrainModifier] = []
+@export var surface_rules: Array[BiomeSurfaceRule] = []
+@export var prop_layers: Array[BiomePropLayer] = []
+@export var feature_spawners: Array[BiomeFeatureSpawner] = []
+@export var environment_modules: Array[BiomeEnvironmentModule] = []
+
+
+func prepare_modules_for_seed(world_seed: int) -> void:
+	for mod in terrain_modifiers:
+		if mod != null:
+			mod.prepare_for_seed(world_seed)
+
 
 func get_tier_scaled_fog_density(difficulty_tier: int) -> float:
 	var tier_step: int = maxi(0, difficulty_tier - 1)
@@ -68,8 +100,10 @@ func get_tier_scaled_fog_density(difficulty_tier: int) -> float:
 
 
 func get_tier_scaled_volumetric_density(difficulty_tier: int) -> float:
+	if not use_volumetric_fog:
+		return 0.0
 	var tier_step: int = maxi(0, difficulty_tier - 1)
-	return clampf(volumetric_fog_density + float(tier_step) * 0.003, 0.014, 0.062)
+	return clampf(volumetric_fog_density + float(tier_step) * 0.003, 0.004, 0.068)
 
 
 func get_tier_scaled_enemy_multiplier(difficulty_tier: int) -> float:

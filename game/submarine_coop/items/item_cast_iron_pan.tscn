@@ -34,9 +34,13 @@ script = ExtResource("5_snd")
 preset_id = &"pan_clang"
 base_volume_db = 2.0
 
-[node name="Grabbable3D" type="Node" parent="." unique_id=1921205583]
+[node name="Grabbable3D" type="Node" parent="." unique_id=1921205583 node_paths=PackedStringArray("left_grip_point")]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
+left_grip_point = NodePath("../LeftHandGrip")
+
+[node name="LeftHandGrip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, -0.012, 0.055)
 
 [node name="ModularWeapon3D" type="Node" parent="." unique_id=1822210646 node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_sound", "hit_sound")]
 script = ExtResource("3_weap")

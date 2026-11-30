@@ -2,6 +2,11 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
+uniform sampler2D roughness_tex : hint_default_white, filter_linear_mipmap;
+uniform sampler2D metallic_tex : hint_default_black, filter_linear_mipmap;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap;
+uniform float use_pbr_maps : hint_range(0.0, 1.0) = 0.0;
+uniform float normal_strength : hint_range(0.0, 2.0) = 0.75;
 uniform vec4 tint_color : source_color = vec4(0.84, 0.80, 0.74, 1.0);
 uniform vec4 shadow_tint : source_color = vec4(0.32, 0.48, 0.62, 1.0);
 uniform float shade_cutoff : hint_range(0.1, 0.9) = 0.48;
@@ -57,6 +62,8 @@ void fragment() {
 	float grime = 0.0;
 	if (use_vertex_color > 0.5) {
 		col = COLOR.rgb * tint_color.rgb;
+	} else if (use_pbr_maps > 0.5) {
+		col = texture(albedo_tex, UV).rgb * tint_color.rgb;
 	} else {
 		vec4 tex = texture(albedo_tex, UV);
 		float weave = (hash21(floor(UV * 180.0)) - 0.5) * 0.08;
@@ -65,8 +72,15 @@ void fragment() {
 	}
 
 	ALBEDO = col;
-	ROUGHNESS = clamp(char_roughness + grime * 0.12, 0.35, 0.96);
-	METALLIC = 0.05;
+	if (use_pbr_maps > 0.5) {
+		ROUGHNESS = clamp(texture(roughness_tex, UV).r, 0.12, 0.98);
+		METALLIC = clamp(texture(metallic_tex, UV).r, 0.0, 1.0);
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+		NORMAL_MAP_DEPTH = normal_strength;
+	} else {
+		ROUGHNESS = clamp(char_roughness + grime * 0.12, 0.35, 0.96);
+		METALLIC = 0.05;
+	}
 	SPECULAR = specular_strength;
 	EMISSION = vec3(0.0);
 }

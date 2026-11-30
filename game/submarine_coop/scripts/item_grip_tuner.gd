@@ -6,7 +6,7 @@ const ITEMS_DIR := "res://game/submarine_coop/items/"
 const PLAYER_SCENE := preload("res://game/submarine_coop/scenes/player_mechanic.tscn")
 
 enum CameraMode { FIRST_PERSON, HAND_CLOSEUP, SIDE_PROFILE }
-enum EditTarget { ITEM_ONLY, BOTH }
+enum EditTarget { ITEM_ONLY, BOTH, LEFT_HAND }
 
 var _player: ModularFPCharacter
 var _fp_controller: PlayerFPController
@@ -25,6 +25,7 @@ var _updating_ui: bool = false
 var _item_select: OptionButton
 var _cam_select: OptionButton
 var _mode_buttons: Array[Button] = []
+var _two_handed_check: CheckButton
 var _pos_hdr: Label
 var _rot_hdr: Label
 var _status_label: Label
@@ -171,10 +172,10 @@ func _build_ui() -> void:
 	panel.anchor_top = 0.0
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 0.0
-	panel.offset_left = -390.0
+	panel.offset_left = -430.0
 	panel.offset_top = 16.0
 	panel.offset_right = -16.0
-	panel.offset_bottom = 590.0
+	panel.offset_bottom = 635.0
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.06, 0.09, 0.13, 0.90)
 	style.border_color = Color(0.25, 0.85, 1.0, 0.85)
@@ -246,7 +247,11 @@ func _build_ui() -> void:
 	mode_row.add_theme_constant_override(&"separation", 6)
 	vbox.add_child(mode_row)
 	_mode_buttons.clear()
-	for mode_spec in [[EditTarget.ITEM_ONLY, "1. Item no Socket"], [EditTarget.BOTH, "2. Mão + Item"]]:
+	for mode_spec in [
+		[EditTarget.ITEM_ONLY, "1. Item"],
+		[EditTarget.BOTH, "2. Mão + Item"],
+		[EditTarget.LEFT_HAND, "3. Mão Esq."],
+	]:
 		var btn := Button.new()
 		btn.text = mode_spec[1]
 		btn.toggle_mode = true
@@ -255,6 +260,16 @@ func _build_ui() -> void:
 		btn.pressed.connect(func(): _set_edit_target(target_id))
 		mode_row.add_child(btn)
 		_mode_buttons.append(btn)
+
+	_two_handed_check = CheckButton.new()
+	_two_handed_check.text = "Usar Mão Esquerda no Item (two_handed)"
+	_two_handed_check.visible = false
+	_two_handed_check.toggled.connect(func(pressed: bool):
+		if _updating_ui or _current_def == null:
+			return
+		_current_def.two_handed = pressed
+	)
+	vbox.add_child(_two_handed_check)
 
 	vbox.add_child(HSeparator.new())
 
@@ -415,14 +430,22 @@ func _set_edit_target(target_id: int) -> void:
 	_edit_target = target_id
 	_mode_buttons[0].button_pressed = (_edit_target == EditTarget.ITEM_ONLY)
 	_mode_buttons[1].button_pressed = (_edit_target == EditTarget.BOTH)
+	if _mode_buttons.size() > 2:
+		_mode_buttons[2].button_pressed = (_edit_target == EditTarget.LEFT_HAND)
+	if _two_handed_check != null:
+		_two_handed_check.visible = (_edit_target == EditTarget.LEFT_HAND)
 	if _edit_target == EditTarget.ITEM_ONLY:
 		_pos_hdr.text = "Posição — ITEM NO SOCKET (grip_position_offset)"
 		_rot_hdr.text = "Rotação — ITEM NO SOCKET (grip_rotation_degrees)"
 		_pos_hdr.modulate = Color(1.0, 0.80, 0.35, 1.0)
-	else:
+	elif _edit_target == EditTarget.BOTH:
 		_pos_hdr.text = "Posição — MÃO + ITEM (both_position_offset)"
 		_rot_hdr.text = "Rotação — MÃO + ITEM (both_rotation_degrees)"
 		_pos_hdr.modulate = Color(0.95, 0.55, 1.0, 1.0)
+	else:
+		_pos_hdr.text = "Posição — MÃO ESQUERDA (left_hand_position_offset)"
+		_rot_hdr.text = "Rotação — MÃO ESQUERDA (left_hand_rotation_degrees)"
+		_pos_hdr.modulate = Color(0.35, 0.90, 1.0, 1.0)
 	_sync_ui_from_def()
 
 
@@ -433,11 +456,16 @@ func _sync_ui_from_def() -> void:
 		if _edit_target == EditTarget.ITEM_ONLY:
 			pos = _current_def.grip_position_offset
 			rot = _current_def.grip_rotation_degrees
-		else:
+		elif _edit_target == EditTarget.BOTH:
 			pos = _current_def.both_position_offset
 			rot = _current_def.both_rotation_degrees
+		else:
+			pos = _current_def.left_hand_position_offset
+			rot = _current_def.left_hand_rotation_degrees
 
 	_updating_ui = true
+	if _two_handed_check != null:
+		_two_handed_check.button_pressed = (_current_def != null and _current_def.two_handed)
 	for axis in ["x", "y", "z"]:
 		var pv: float = pos[axis]
 		(_pos_controls[axis]["slider"] as HSlider).value = pv
@@ -464,9 +492,18 @@ func _on_transform_ui_changed() -> void:
 	if _edit_target == EditTarget.ITEM_ONLY:
 		_current_def.grip_position_offset = pos
 		_current_def.grip_rotation_degrees = rot
-	else:
+	elif _edit_target == EditTarget.BOTH:
 		_current_def.both_position_offset = pos
 		_current_def.both_rotation_degrees = rot
+	else:
+		_current_def.left_hand_position_offset = pos
+		_current_def.left_hand_rotation_degrees = rot
+		if not _current_def.two_handed and (pos != Vector3.ZERO or rot != Vector3.ZERO):
+			_current_def.two_handed = true
+			if _two_handed_check != null:
+				_updating_ui = true
+				_two_handed_check.button_pressed = true
+				_updating_ui = false
 
 
 func _on_reset_pressed() -> void:
@@ -475,9 +512,12 @@ func _on_reset_pressed() -> void:
 	if _edit_target == EditTarget.ITEM_ONLY:
 		_current_def.grip_position_offset = Vector3.ZERO
 		_current_def.grip_rotation_degrees = Vector3.ZERO
-	else:
+	elif _edit_target == EditTarget.BOTH:
 		_current_def.both_position_offset = Vector3.ZERO
 		_current_def.both_rotation_degrees = Vector3.ZERO
+	else:
+		_current_def.left_hand_position_offset = Vector3.ZERO
+		_current_def.left_hand_rotation_degrees = Vector3.ZERO
 	_sync_ui_from_def()
 	_status_label.text = "Modificador atual zerado (clique em 'Salvar no .tres' para gravar)."
 

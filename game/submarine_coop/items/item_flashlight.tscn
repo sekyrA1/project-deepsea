@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_flashlight.tres" id="2_def"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/hand_item_effect_3d.gd" id="3_effect"]
 [ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_flashlight.glb" id="4_t20ef"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/volumetric_light_beam_3d.gd" id="5_vbeam"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_light"]
 size = Vector3(0.11, 0.11, 0.29)
@@ -24,6 +25,14 @@ light_energy = 6.0
 shadow_enabled = true
 spot_range = 36.0
 spot_angle = 36.0
+
+[node name="VolumetricBeam" type="MeshInstance3D" parent="SpotLight3D"]
+script = ExtResource("5_vbeam")
+beam_intensity = 0.22
+camera_fade_distance = 1.4
+length_ratio_of_spotlight = 0.62
+angle_radius_multiplier = 0.85
+max_visible_distance = 85.0
 
 [node name="Grabbable3D" type="Node" parent="." unique_id=829248720]
 script = ExtResource("1_grab")

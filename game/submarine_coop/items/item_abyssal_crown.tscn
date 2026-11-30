@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/active_artifact_3d.gd" id="1_art"]
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/grabbable_3d.gd" id="2_grab"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/items/item_def_abyssal_crown.tres" id="3_def"]
+
+[sub_resource type="CylinderShape3D" id="Shape_crown"]
+radius = 0.24
+height = 0.28
+
+[node name="ItemAbyssalCrown" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 15
+mass = 1.2
+continuous_cd = true
+script = ExtResource("1_art")
+artifact_type = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_crown")
+
+[node name="Grabbable3D" type="Node" parent="."]
+script = ExtResource("2_grab")
+definition = ExtResource("3_def")

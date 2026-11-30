@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://addons/moving_craft_physics/craft_segment_3d.gd" id="1_seg"]
 [ext_resource type="Script" path="res://addons/modular_resources_grid/resource_threshold_listener.gd" id="2_thresh"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://game/submarine_coop/parts/part_lever_industrial_box.tscn" id="10_lever"]
 [ext_resource type="PackedScene" path="res://game/submarine_coop/parts/part_gauge_analog_round.tscn" id="11_gauge"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="12_snd"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/volumetric_light_beam_3d.gd" id="13_vbeam"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_floor"]
 size = Vector3(3.4, 0.5, 3.0)
@@ -142,6 +143,15 @@ light_energy = 12.0
 shadow_enabled = true
 spot_range = 75.0
 spot_angle = 40.0
+
+[node name="BowVolumetricBeam" type="MeshInstance3D" parent="BowSpotLight"]
+script = ExtResource("13_vbeam")
+beam_intensity = 0.28
+camera_fade_distance = 3.2
+length_ratio_of_spotlight = 0.72
+angle_radius_multiplier = 0.78
+edge_softness = 2.6
+max_visible_distance = 175.0
 
 [node name="CockpitLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0.2)

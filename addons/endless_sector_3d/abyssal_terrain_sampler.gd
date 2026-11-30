@@ -1,3 +1,4 @@
+@tool
 class_name AbyssalTerrainSampler
 extends RefCounted
 ## Amostrador deterministico de terreno Noise + Voronoi Progressivo com 6 Modificadores de Relevo
@@ -18,7 +19,9 @@ const SEAMOUNT_PLATEAU_RADIUS: float = 46.0
 
 var world_seed: int = 4242
 var biomes: Array[BiomeDef] = []
+var biome_registry: AbyssalBiomeRegistry = null
 
+var _eval_ctx: BiomeTerrainContext = BiomeTerrainContext.new()
 var _warp_x: FastNoiseLite = null
 var _warp_z: FastNoiseLite = null
 var _base_fbm: FastNoiseLite = null
@@ -32,15 +35,24 @@ var _stamps: Dictionary = {} # StringName -> Dictionary
 var _cell_cache: Dictionary = {} # Vector2i -> Dictionary
 
 
-func _init(p_seed: int = 4242, p_biomes: Array[BiomeDef] = []) -> void:
-	configure(p_seed, p_biomes)
+func _init(p_seed: int = 4242, p_biomes: Array[BiomeDef] = [], p_registry: AbyssalBiomeRegistry = null) -> void:
+	configure(p_seed, p_biomes, p_registry)
 
 
-func configure(p_seed: int, p_biomes: Array[BiomeDef] = []) -> void:
+func configure(p_seed: int, p_biomes: Array[BiomeDef] = [], p_registry: AbyssalBiomeRegistry = null) -> void:
 	world_seed = p_seed if p_seed != 0 else 4242
-	biomes = p_biomes if not p_biomes.is_empty() else BiomeCatalog.create_default_biomes()
+	biome_registry = p_registry
+	if not p_biomes.is_empty():
+		biomes = p_biomes
+	elif biome_registry != null and not biome_registry.get_active_biomes().is_empty():
+		biomes = biome_registry.get_active_biomes()
+	else:
+		biomes = BiomeCatalog.create_default_biomes()
 	_cell_cache.clear()
 	_setup_noises()
+	for b in biomes:
+		if b != null:
+			b.prepare_modules_for_seed(world_seed)
 	_ensure_bunker_stamp()
 
 
@@ -360,6 +372,27 @@ func _evaluate_archetype(
 	# Retorna Vector3(floor_y, ceiling_y, ceiling_mask)
 	var base_depth: float = biome.target_seabed_depth - float(maxi(0, tier - 1)) * 14.0
 
+	# Pipeline Modular (.tres): se o bioma define terrain_modifiers, executa o stack polimorfico!
+	if biome != null and not biome.terrain_modifiers.is_empty():
+		_eval_ctx.reset_for_eval(
+			world_x,
+			world_z,
+			cell_cx,
+			cell_cz,
+			tier,
+			base_depth,
+			n_fbm,
+			n_canyon,
+			n_spire,
+			n_terrace,
+			n_ceil,
+			0.0
+		)
+		for mod in biome.terrain_modifiers:
+			if mod != null and mod.enabled:
+				mod.apply(_eval_ctx)
+		return Vector3(_eval_ctx.floor_y, _eval_ctx.ceiling_y, clampf(_eval_ctx.ceiling_mask, 0.0, 1.0))
+
 	match arch:
 		BiomeDef.TerrainArchetype.FLAT:
 			# Planicie aberta ampla com crateras / bacias suaves
@@ -474,6 +507,10 @@ func _get_voronoi_cell_info(cell: Vector2i) -> Dictionary:
 
 
 func _pick_progressive_biome(dist_origin: float, rng: RandomNumberGenerator) -> BiomeDef:
+	if biome_registry != null:
+		var picked: BiomeDef = biome_registry.pick_biome_for_distance(dist_origin, rng)
+		if picked != null:
+			return picked
 	if biomes.is_empty():
 		return null
 	var count: int = biomes.size()

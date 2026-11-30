@@ -15,6 +15,7 @@ signal loot_shattered()
 @export var fallback_name: String = "Objeto"
 @export var default_throw_impulse: float = 11.0
 @export var grip_point: Node3D
+@export var left_grip_point: Node3D
 @export var override_fragile_loot: bool = false
 @export var fallback_base_value: int = 0
 
@@ -25,6 +26,8 @@ var is_stowed: bool = false
 var is_network_proxy: bool = false
 var max_loot_health: float = 100.0
 var current_loot_health: float = 100.0
+var remaining_ammo_units: int = -1
+var stored_backpack_items: Array[Dictionary] = []
 var _base_collision_layer: int = 0
 var _base_collision_mask: int = 0
 var _has_saved_physics_state: bool = false
@@ -32,6 +35,9 @@ var _saved_collision_mask: int = 0
 var _saved_angular_damp: float = 0.0
 var _saved_lock_rotation: bool = false
 var _saved_can_sleep: bool = true
+var _saved_interp_mode: Node.PhysicsInterpolationMode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+var _world_parent: Node = null
+var _attached_socket: Node3D = null
 var _prev_linear_velocity: Vector3 = Vector3.ZERO
 var _spawn_grace_timer: float = 0.25
 var _impact_cooldown: float = 0.0
@@ -89,16 +95,18 @@ func set_stowed(stowed: bool, keep_frozen: bool = false) -> void:
 		return
 	body.visible = not stowed
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
-	body.freeze = stowed or keep_frozen
-	if stowed:
+	var held_in_hand: bool = current_holder != null
+	body.freeze = stowed or keep_frozen or held_in_hand
+	if stowed or held_in_hand:
 		body.collision_layer = 0
 		body.collision_mask = 0
 		body.linear_velocity = Vector3.ZERO
 		body.angular_velocity = Vector3.ZERO
+		body.sleeping = true
 	else:
 		body.collision_layer = _base_collision_layer
 		if _has_saved_physics_state:
-			body.collision_mask = _saved_collision_mask & ~12
+			body.collision_mask = _saved_collision_mask
 		elif _base_collision_mask != 0:
 			body.collision_mask = _base_collision_mask
 
@@ -233,23 +241,79 @@ func on_grabbed(holder: Node3D, hand_node: Node = null) -> void:
 		_saved_angular_damp = body.angular_damp
 		_saved_lock_rotation = body.lock_rotation
 		_saved_can_sleep = body.can_sleep
+		_saved_interp_mode = body.physics_interpolation_mode
 		_has_saved_physics_state = true
+	if _world_parent == null and body.get_parent() != null and not is_socket_attached():
+		_world_parent = body.get_parent()
+	# Desliga completamente a fisica/colisao enquanto o objeto esta preso no socket da mao
 	body.gravity_scale = 0.0
-	body.sleeping = false
-	body.can_sleep = false
+	body.can_sleep = true
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	body.freeze = true
 	body.lock_rotation = true
 	body.angular_damp = 25.0
 	body.angular_velocity = Vector3.ZERO
 	body.linear_velocity = Vector3.ZERO
-	body.collision_mask = _saved_collision_mask & ~12
+	body.collision_layer = 0
+	body.collision_mask = 0
+	body.sleeping = true
+	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	if holder is CollisionObject3D:
 		body.add_collision_exception_with(holder)
 	picked_up.emit(holder)
 
 
+func is_socket_attached() -> bool:
+	return _attached_socket != null and is_instance_valid(_attached_socket) and is_instance_valid(body) and body.get_parent() == _attached_socket
+
+
+func attach_to_hand_socket(socket: Node3D, local_xf: Transform3D = Transform3D.IDENTITY) -> void:
+	if not is_instance_valid(body) or socket == null or not is_instance_valid(socket):
+		return
+	if _world_parent == null and body.get_parent() != null and body.get_parent() != socket:
+		_world_parent = body.get_parent()
+	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	body.freeze = true
+	body.collision_layer = 0
+	body.collision_mask = 0
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+	body.sleeping = true
+	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if body.get_parent() != socket:
+		body.set_meta(&"_socket_reparenting", true)
+		body.reparent(socket, false)
+		body.remove_meta(&"_socket_reparenting")
+	_attached_socket = socket
+	body.transform = local_xf
+
+
+func detach_from_hand_socket(target_parent: Node = null, release_world_xf: Transform3D = Transform3D(), use_release_xf: bool = false) -> void:
+	if not is_instance_valid(body):
+		_attached_socket = null
+		return
+	var saved_world_xf: Transform3D = release_world_xf if use_release_xf else (body.global_transform if body.is_inside_tree() else Transform3D.IDENTITY)
+	var dest_parent: Node = target_parent
+	if dest_parent == null or not is_instance_valid(dest_parent):
+		if _world_parent != null and is_instance_valid(_world_parent) and _world_parent.is_inside_tree():
+			dest_parent = _world_parent
+		elif body.get_tree() != null and body.get_tree().current_scene != null:
+			dest_parent = body.get_tree().current_scene
+		elif body.get_tree() != null:
+			dest_parent = body.get_tree().root
+	if dest_parent != null and body.get_parent() != dest_parent:
+		body.set_meta(&"_socket_reparenting", true)
+		body.reparent(dest_parent, true)
+		body.remove_meta(&"_socket_reparenting")
+	_attached_socket = null
+	if body.is_inside_tree():
+		body.global_transform = saved_world_xf
+
+
 func on_released(inherited_velocity: Vector3 = Vector3.ZERO) -> void:
+	var release_xf: Transform3D = body.global_transform if (is_instance_valid(body) and body.is_inside_tree()) else Transform3D.IDENTITY
+	if is_socket_attached():
+		detach_from_hand_socket(null, release_xf, true)
 	if is_stowed:
 		set_stowed(false, false)
 	var prev := current_holder
@@ -258,16 +322,21 @@ func on_released(inherited_velocity: Vector3 = Vector3.ZERO) -> void:
 	current_holder = null
 	current_hand_holder = null
 	body.collision_layer = _base_collision_layer
-	body.freeze = false
 	if _has_saved_physics_state:
 		body.collision_mask = _saved_collision_mask
 		body.angular_damp = _saved_angular_damp
 		body.lock_rotation = _saved_lock_rotation
 		body.can_sleep = _saved_can_sleep
+		body.physics_interpolation_mode = _saved_interp_mode
 		_has_saved_physics_state = false
+	else:
+		body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	body.freeze = false
+	body.sleeping = false
 	body.gravity_scale = 1.0
 	body.angular_velocity = Vector3.ZERO
 	body.linear_velocity = inherited_velocity
+	body.reset_physics_interpolation()
 	_prev_linear_velocity = inherited_velocity
 	_spawn_grace_timer = 0.04
 	released.emit(prev)
@@ -328,8 +397,95 @@ func get_grip_local_offset() -> Vector3:
 	return Vector3.ZERO
 
 
+func is_weapon() -> bool:
+	return has_tag(&"weapon") or has_tag(&"weapon_ranged") or has_tag(&"weapon_melee") or has_tag(&"weapon_utility")
+
+
+func is_two_handed_definition() -> bool:
+	return definition != null and definition.two_handed
+
+
+func get_left_hand_position_offset() -> Vector3:
+	return definition.left_hand_position_offset if definition != null else Vector3.ZERO
+
+
+func get_left_hand_rotation_basis() -> Basis:
+	if definition == null or definition.left_hand_rotation_degrees == Vector3.ZERO:
+		return Basis.IDENTITY
+	var deg: Vector3 = definition.left_hand_rotation_degrees
+	return Basis.from_euler(Vector3(deg_to_rad(deg.x), deg_to_rad(deg.y), deg_to_rad(deg.z))).orthonormalized()
+
+
+func get_left_grip_node() -> Node3D:
+	if not is_instance_valid(body):
+		return null
+	if left_grip_point != null and is_instance_valid(left_grip_point):
+		return left_grip_point
+	for node_name: StringName in [&"LeftHandGrip", &"LeftGripPoint", &"ForegripPoint", &"ForegripMesh"]:
+		var candidate: Node = body.find_child(String(node_name), true, false)
+		if candidate is Node3D:
+			var local_pos: Vector3 = body.to_local((candidate as Node3D).global_position)
+			if local_pos.length() <= 0.85:
+				return candidate as Node3D
+	return null
+
+
+func has_left_grip_point() -> bool:
+	return get_left_grip_node() != null
+
+
+func get_left_grip_local_offset() -> Vector3:
+	if not is_instance_valid(body):
+		return Vector3.ZERO
+	var node: Node3D = get_left_grip_node()
+	if node != null:
+		return body.to_local(node.global_position)
+	return Vector3.ZERO
+
+
 func get_icon() -> Texture2D:
 	return definition.icon if definition != null else null
+
+
+func is_equippable() -> bool:
+	return definition != null and definition.equip_slot != &""
+
+
+func get_equip_slot() -> StringName:
+	return definition.equip_slot if definition != null else &""
+
+
+func get_ammo_type() -> StringName:
+	return definition.ammo_type if definition != null else &""
+
+
+func get_ammo_units() -> int:
+	if definition == null or definition.ammo_type == &"":
+		return 0
+	if remaining_ammo_units < 0:
+		remaining_ammo_units = maxi(0, definition.ammo_amount)
+	return remaining_ammo_units
+
+
+func consume_ammo_units(requested: int) -> int:
+	if requested <= 0:
+		return 0
+	var avail: int = get_ammo_units()
+	if avail <= 0:
+		return 0
+	var taken: int = mini(avail, requested)
+	remaining_ammo_units = avail - taken
+	if remaining_ammo_units <= 0:
+		consume_safely()
+	return taken
+
+
+func get_world_scene_path() -> String:
+	if definition != null and not definition.world_scene_path.is_empty():
+		return definition.world_scene_path
+	if is_instance_valid(body) and not body.scene_file_path.is_empty():
+		return body.scene_file_path
+	return ""
 
 
 func consume_safely() -> void:

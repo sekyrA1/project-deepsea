@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbyssalBiomeRegistry" format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/abyssal_biome_definition.gd" id="1_2hqj7"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_00_rust_kelp.tres" id="2_bsvkt"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_01_fog_archipelago.tres" id="3_pvmmf"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_02_hull_graveyard.tres" id="4_30qjh"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_03_glacial_shelf.tres" id="5_bwew2"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_04_biolum_caverns.tres" id="6_8kxof"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_05_biotoxic_mire.tres" id="7_4bot6"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_06_fungal_garden.tres" id="8_j0ob2"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_07_electro_rift.tres" id="9_csrgo"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_08_thermal_abyss.tres" id="10_p6vqo"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_09_bone_peaks.tres" id="11_mxl07"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/biomes/biome_10_void_monoliths.tres" id="12_tairt"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/abyssal_biome_registry.gd" id="13_k5mmj"]
+
+[resource]
+script = ExtResource("13_k5mmj")
+starter_biome = ExtResource("2_bsvkt")
+biomes = Array[ExtResource("1_2hqj7")]([ExtResource("2_bsvkt"), ExtResource("3_pvmmf"), ExtResource("4_30qjh"), ExtResource("5_bwew2"), ExtResource("6_8kxof"), ExtResource("7_4bot6"), ExtResource("8_j0ob2"), ExtResource("9_csrgo"), ExtResource("10_p6vqo"), ExtResource("11_mxl07"), ExtResource("12_tairt")])

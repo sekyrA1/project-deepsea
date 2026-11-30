@@ -1,0 +1,171 @@
+[gd_resource type="Resource" script_class="AbyssalBiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/environment/biome_environment_module.gd" id="1_eok6v"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/spawners/biome_feature_spawner.gd" id="2_lqgx8"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/spawners/feature_spawner_builtin.gd" id="3_5rkj6"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/props/biome_prop_layer.gd" id="4_uqivp"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/abyssal_biome_definition.gd" id="5_xhgql"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/biome_surface_rule.gd" id="6_b5g2y"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/surface_rule_coastline.gd" id="7_pyid3"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/surface_rule_accent_veins.gd" id="8_1sgjb"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/biome_terrain_modifier.gd" id="9_bp5n0"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/terrain/terrain_mod_terraces.gd" id="10_mdo40"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/terrain/terrain_mod_cavern_ceiling.gd" id="11_df45n"]
+
+[sub_resource type="Resource" id="Resource_qx22i"]
+script = ExtResource("1_eok6v")
+effect_kind = 1
+intensity = 0.25
+
+[sub_resource type="Resource" id="Resource_pl5nr"]
+script = ExtResource("3_5rkj6")
+builtin_kind = 24
+spawner_name = "BiomeLandmark"
+category = 0
+spawn_chance = 1.0
+
+[sub_resource type="Resource" id="Resource_ntyli"]
+script = ExtResource("3_5rkj6")
+builtin_kind = 8
+spawner_name = "CarnivorousPlants"
+category = 3
+spawn_chance = 1.0
+max_count = 2
+
+[sub_resource type="Resource" id="Resource_lkpp6"]
+script = ExtResource("3_5rkj6")
+builtin_kind = 9
+bio_primary_type = 1
+bio_secondary_type = 0
+spawner_name = "BioObjects"
+category = 1
+spawn_chance = 1.0
+max_count = 2
+
+[sub_resource type="Resource" id="Resource_8mh8s"]
+script = ExtResource("3_5rkj6")
+builtin_kind = 12
+spawner_name = "HiddenChests"
+category = 5
+spawn_chance = 0.44
+
+[sub_resource type="Resource" id="Resource_0q61d"]
+script = ExtResource("3_5rkj6")
+builtin_kind = 10
+spawner_name = "MimicChests"
+category = 3
+spawn_chance = 0.18
+
+[sub_resource type="Resource" id="Resource_oky32"]
+script = ExtResource("3_5rkj6")
+builtin_kind = 11
+spawner_name = "RareRelicShrine"
+spawn_chance = 0.09
+
+[sub_resource type="Resource" id="Resource_ue8ni"]
+script = ExtResource("3_5rkj6")
+spawner_name = "ReactiveFishSchool"
+category = 1
+spawn_chance = 0.65
+
+[sub_resource type="Resource" id="Resource_x4g8r"]
+script = ExtResource("3_5rkj6")
+builtin_kind = 1
+spawner_name = "PassiveManta"
+category = 1
+spawn_chance = 0.38
+
+[sub_resource type="Resource" id="Resource_d1sse"]
+script = ExtResource("4_uqivp")
+layer_name = "RocksMultiMesh"
+probability = 0.24
+ignore_slope_check = true
+min_scale = 2.2
+max_scale = 6.2
+height_scale_range = Vector2(0.75, 1.85)
+y_embed_factor = 0.22
+roughness = 0.9
+metallic = 0.06
+
+[sub_resource type="Resource" id="Resource_8ui5u"]
+script = ExtResource("4_uqivp")
+layer_name = "MushroomsMultiMesh"
+mesh_preset = 4
+probability = 0.72
+max_y = 116.0
+min_scale = 2.2
+max_scale = 6.4
+height_scale_range = Vector2(0.85, 1.65)
+roughness = 0.55
+emission_energy = 0.95
+color_source = 1
+
+[sub_resource type="Resource" id="Resource_6iyp4"]
+script = ExtResource("7_pyid3")
+
+[sub_resource type="Resource" id="Resource_l57pw"]
+script = ExtResource("8_1sgjb")
+noise_threshold = 0.28
+gain = 2.3
+min_biome_emit_strength = 0.18
+
+[sub_resource type="Resource" id="Resource_trkvj"]
+script = ExtResource("10_mdo40")
+step_height = 9.0
+base_offset = -14.0
+
+[sub_resource type="Resource" id="Resource_xi78b"]
+script = ExtResource("11_df45n")
+floor_offset = 0.0
+floor_fbm_amp = 3.0
+ceiling_height_above_base = 52.0
+ceiling_coverage = 0.85
+
+[resource]
+script = ExtResource("5_xhgql")
+biome_id = &"fungal_spore_garden"
+biome_index = 6
+display_name = "Jardim de Fungos Abissais"
+subtitle = "Giant Spore Forest"
+danger_tier_base = 3
+background_color = Color(0.028, 0.01, 0.036, 1)
+ambient_light_color = Color(0.26, 0.11, 0.28, 1)
+ambient_light_energy = 0.18
+fog_light_color = Color(0.16, 0.06, 0.2, 1)
+fog_density = 0.036
+directional_light_color = Color(0.76, 0.36, 0.82, 1)
+directional_light_energy = 0.12
+volumetric_fog_density = 0.032
+volumetric_fog_albedo = Color(0.54, 0.2, 0.56, 1)
+volumetric_fog_emission = Color(0.038, 0.012, 0.044, 1)
+volumetric_fog_anisotropy = 0.52
+volumetric_fog_ambient_inject = 0.42
+volumetric_fog_sky_affect = 0.22
+god_ray_color = Color(0.86, 0.42, 1, 1)
+god_ray_intensity = 0.3
+god_ray_count = 9
+rock_primary_color = Color(0.28, 0.14, 0.34, 1)
+rock_secondary_color = Color(0.15, 0.08, 0.2, 1)
+bio_moss_color = Color(0.86, 0.28, 0.62, 1)
+metal_rust_color = Color(0.42, 0.2, 0.36, 1)
+accent_glow_color = Color(1, 0.42, 0.78, 1)
+accent_emission_energy = 2.05
+bio_emission_strength = 0.72
+target_seabed_depth = -50.0
+preferred_chunk_indices = PackedInt32Array(0)
+terrain_archetypes = PackedInt32Array(3, 5, 2)
+current_strength = 0.25
+sonar_interference = 0.18
+enemy_scene_paths = PackedStringArray("res://game/submarine_coop/creatures/creature_spore_drifter.tscn", "res://game/submarine_coop/creatures/creature_spore_drifter.tscn", "res://game/submarine_coop/creatures/creature_acid_leech.tscn")
+hazard_scene_paths = PackedStringArray("res://game/submarine_coop/hazards/hazard_naval_mine.tscn", "res://game/submarine_coop/hazards/hazard_debris_cable.tscn")
+loot_scene_paths = PackedStringArray("res://game/submarine_coop/items/item_abyssal_crystal.tscn", "res://game/submarine_coop/items/item_scrap_pearl.tscn", "res://game/submarine_coop/items/item_hull_kit.tscn", "res://game/submarine_coop/items/item_coal.tscn", "res://game/submarine_coop/items/item_bio_amber.tscn", "res://game/submarine_coop/items/item_ancient_relic.tscn")
+tool_loot_scene_paths = PackedStringArray("res://game/submarine_coop/stations/node_harvestable_crystal.tscn")
+nest_scene_paths = PackedStringArray("res://game/submarine_coop/hazards/creature_nest.tscn")
+hazard_density_mult = 0.95
+loot_density_mult = 1.15
+min_distance_from_bunker = 950.0
+terrain_modifiers = Array[ExtResource("9_bp5n0")]([SubResource("Resource_trkvj"), SubResource("Resource_xi78b")])
+surface_rules = Array[ExtResource("6_b5g2y")]([SubResource("Resource_6iyp4"), SubResource("Resource_l57pw")])
+prop_layers = Array[ExtResource("4_uqivp")]([SubResource("Resource_d1sse"), SubResource("Resource_8ui5u")])
+feature_spawners = Array[ExtResource("2_lqgx8")]([SubResource("Resource_pl5nr"), SubResource("Resource_ntyli"), SubResource("Resource_lkpp6"), SubResource("Resource_8mh8s"), SubResource("Resource_0q61d"), SubResource("Resource_oky32"), SubResource("Resource_ue8ni"), SubResource("Resource_x4g8r")])
+environment_modules = Array[ExtResource("1_eok6v")]([SubResource("Resource_qx22i")])

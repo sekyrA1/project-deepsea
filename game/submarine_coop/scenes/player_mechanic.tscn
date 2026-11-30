@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://addons/modular_character_fp/modular_fp_character.gd" id="1_char"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/ray_interactor_3d.gd" id="2_ray"]
@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://addons/coop_enet_session/proximity_voice_chat_3d.gd" id="10_voice"]
 [ext_resource type="Script" path="res://game/submarine_coop/scripts/player_vitals_3d.gd" id="11_vitals"]
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/interactable_3d.gd" id="12_inter"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/volumetric_light_beam_3d.gd" id="13_vbeam"]
+[ext_resource type="Script" path="res://game/submarine_coop/scripts/player_equipment_inventory_3d.gd" id="14_equip"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.26
@@ -102,7 +104,7 @@ head_camera = NodePath("../HeadPivot/Camera3D")
 ray_interactor = NodePath("../HeadPivot/Camera3D/RayInteractor3D")
 hand_holder = NodePath("../HeadPivot/Camera3D/HandSlot")
 fp_controller = NodePath("../PlayerFPController")
-model_scale = 1.56
+model_scale = 1.0
 
 [node name="HeadPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.11)
@@ -131,6 +133,15 @@ light_volumetric_fog_energy = 1.2
 shadow_enabled = true
 spot_range = 38.0
 spot_angle = 28.0
+
+[node name="FlashlightVolumetricBeam" type="MeshInstance3D" parent="HeadPivot/Camera3D/Flashlight"]
+script = ExtResource("13_vbeam")
+beam_intensity = 0.16
+camera_fade_distance = 2.4
+length_ratio_of_spotlight = 0.58
+angle_radius_multiplier = 0.82
+edge_softness = 2.8
+max_visible_distance = 70.0
 
 [node name="RayInteractor3D" type="RayCast3D" parent="HeadPivot/Camera3D" node_paths=PackedStringArray("owner_body", "hand_holder")]
 target_position = Vector3(0, 0, -2.6)
@@ -215,3 +226,10 @@ revive_interactable = NodePath("../ReviveInteractable")
 ray_interactor = NodePath("../HeadPivot/Camera3D/RayInteractor3D")
 head_camera = NodePath("../HeadPivot/Camera3D")
 camera_juice = NodePath("../CameraProceduralJuice3D")
+
+[node name="PlayerEquipmentInventory3D" type="Node" parent="." node_paths=PackedStringArray("character", "hand_holder", "character_ik", "vitals")]
+script = ExtResource("14_equip")
+character = NodePath("..")
+hand_holder = NodePath("../HeadPivot/Camera3D/HandSlot")
+character_ik = NodePath("../MainCharacterRig")
+vitals = NodePath("../PlayerVitals3D")

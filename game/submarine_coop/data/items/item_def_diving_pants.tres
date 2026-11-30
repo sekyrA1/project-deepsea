@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/icon_hull_kit.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/wear_diving_pants.glb" id="3_wear"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"diving_pants"
+display_name = "Calça de Mergulho (+12% Arm.)"
+icon = ExtResource("2_icon")
+tags = Array[StringName]([&"equipment", &"clothing", &"slot_legs"])
+throw_impulse = 10.5
+equip_slot = &"legs"
+wearable_rigged_scene = ExtResource("3_wear")
+bonus_swim_speed = 0.4
+damage_reduction = 0.12
+world_scene_path = "res://game/submarine_coop/items/item_diving_pants.tscn"

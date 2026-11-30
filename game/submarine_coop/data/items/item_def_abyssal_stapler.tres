@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
 [ext_resource type="Texture2D" path="res://assets/icons/items/icon_abyssal_stapler.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_hold_weapon_ranged.tres" id="3_hold"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_equip_draw.tres" id="4_equip"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_weapon_fire_recoil.tres" id="5_use"]
 
 [resource]
 script = ExtResource("1_def")
@@ -9,6 +12,11 @@ item_id = &"abyssal_stapler"
 display_name = "Grampeador Abissal"
 icon = ExtResource("2_icon")
 tags = Array[StringName]([&"weapon", &"weapon_ranged", &"stapler"])
-grip_position_offset = Vector3(0.015, 0.055, -0.055)
-both_position_offset = Vector3(0.095, -0.09, 0.01)
-both_rotation_degrees = Vector3(-10, 4, 0)
+grip_position_offset = Vector3(0, 0, 0)
+grip_rotation_degrees = Vector3(0, 0, 0)
+both_position_offset = Vector3(0.01, -0.06, -0.14)
+both_rotation_degrees = Vector3(-12, -9, 0)
+two_handed = true
+hold_animation_clip = ExtResource("3_hold")
+equip_animation_clip = ExtResource("4_equip")
+use_animation_clip = ExtResource("5_use")

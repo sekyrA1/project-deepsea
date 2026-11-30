@@ -10,10 +10,12 @@ const SCENE_EXCALIBUR: String = "res://game/submarine_coop/items/item_excalibur.
 @export var relic_scene_path: String = SCENE_EXCALIBUR
 @export var relic_name: String = "Excalibur Abissal"
 @export var pull_hold_duration: float = 2.0
+@export var accent_color: Color = Color(0.35, 0.88, 1.0, 1.0)
 
 var is_claimed: bool = false
 var _embedded_sword: Node3D = null
 var _shrine_light: OmniLight3D = null
+var _shrine_beam: VolumetricLightBeam3D = null
 var _interactable: Interactable3D = null
 var _beacon: SonarBeacon3D = null
 var _sfx: SpatialSoundEmitter3D = null
@@ -46,7 +48,9 @@ func claim_relic(interactor: Node = null) -> Node3D:
 			spawned = ps.instantiate() as Node3D
 			if spawned != null:
 				spawned.set_meta(&"_dynamic_sync", true)
-				var parent_t: Node = get_tree().current_scene if get_tree() != null else get_parent()
+				var parent_t: Node = get_tree().current_scene if get_tree() != null else null
+				if parent_t == null:
+					parent_t = get_parent()
 				if parent_t != null:
 					parent_t.add_child(spawned)
 					spawned.global_position = global_position + Vector3(0.0, 2.3, 0.0)
@@ -85,6 +89,8 @@ func _apply_claimed_state() -> void:
 		_beacon.is_active = not is_claimed
 	if _shrine_light != null:
 		_shrine_light.light_energy = 0.4 if is_claimed else 4.5
+	if _shrine_beam != null:
+		_shrine_beam.visible = not is_claimed
 	if _sfx != null:
 		_sfx.play_sfx()
 
@@ -103,11 +109,11 @@ func _build_shrine_visuals() -> void:
 	gold_mat.emission_energy_multiplier = 0.6
 
 	var blade_mat := StandardMaterial3D.new()
-	blade_mat.albedo_color = Color(0.82, 0.96, 1.0, 1.0)
+	blade_mat.albedo_color = accent_color.lightened(0.45)
 	blade_mat.metallic = 0.9
 	blade_mat.roughness = 0.16
 	blade_mat.emission_enabled = true
-	blade_mat.emission = Color(0.35, 0.88, 1.0, 1.0)
+	blade_mat.emission = accent_color
 	blade_mat.emission_energy_multiplier = 1.85
 
 	# Pedestal de pedra antigo low-poly
@@ -177,10 +183,28 @@ func _build_shrine_visuals() -> void:
 
 	_shrine_light = OmniLight3D.new()
 	_shrine_light.position = Vector3(0.0, 2.8, 0.0)
-	_shrine_light.light_color = Color(0.55, 0.92, 1.0, 1.0)
+	_shrine_light.light_color = accent_color
 	_shrine_light.light_energy = 4.5
 	_shrine_light.omni_range = 26.0
+	_shrine_light.shadow_enabled = false
+	_shrine_light.distance_fade_enabled = true
+	_shrine_light.distance_fade_begin = 36.0
+	_shrine_light.distance_fade_length = 14.0
 	add_child(_shrine_light)
+
+	# Feixe volumetrico vertical low-cost iluminando a Excalibur / reliquia
+	_shrine_beam = VolumetricLightBeam3D.new()
+	_shrine_beam.name = "ShrineVolumetricShaft"
+	_shrine_beam.sync_with_parent_spotlight = false
+	_shrine_beam.position = Vector3(0.0, 18.0, 0.0)
+	_shrine_beam.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	_shrine_beam.beam_color = accent_color
+	_shrine_beam.beam_intensity = 0.34
+	_shrine_beam.beam_length = 17.5
+	_shrine_beam.beam_end_radius = 3.4
+	_shrine_beam.edge_softness = 2.2
+	_shrine_beam.max_visible_distance = 135.0
+	add_child(_shrine_beam)
 
 	_interactable = Interactable3D.new()
 	_interactable.name = "PullExcaliburInteractable"

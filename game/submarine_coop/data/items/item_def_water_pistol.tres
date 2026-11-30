@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
 [ext_resource type="Texture2D" path="res://assets/icons/items/icon_water_pistol.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_hold_weapon_ranged.tres" id="3_hold"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_equip_draw.tres" id="4_equip"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_weapon_fire_recoil.tres" id="5_use"]
 
 [resource]
 script = ExtResource("1_def")
@@ -10,7 +13,13 @@ display_name = "Pistola d'Água Pressurizada"
 icon = ExtResource("2_icon")
 tags = Array[StringName]([&"weapon", &"weapon_ranged", &"water_jet", &"cleaner"])
 throw_impulse = 10.0
-grip_position_offset = Vector3(0.01, -0.065, 0)
-grip_rotation_degrees = Vector3(0, -1, 0)
-both_position_offset = Vector3(0.1, 0, 0)
-both_rotation_degrees = Vector3(-2, -2, -1)
+grip_position_offset = Vector3(-0.045, -0.015, 0.06)
+grip_rotation_degrees = Vector3(13, 18, 4)
+both_position_offset = Vector3(0.11, -0.055, -0.005)
+both_rotation_degrees = Vector3(-6, -21, 0)
+two_handed = true
+left_hand_position_offset = Vector3(0.08, -0.02, -0.04)
+left_hand_rotation_degrees = Vector3(-45, -23, -12)
+hold_animation_clip = ExtResource("3_hold")
+equip_animation_clip = ExtResource("4_equip")
+use_animation_clip = ExtResource("5_use")

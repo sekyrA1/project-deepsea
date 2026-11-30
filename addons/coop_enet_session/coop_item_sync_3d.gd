@@ -157,6 +157,9 @@ func _rpc_sync_item_health(item_id: String, health_ratio: float) -> void:
 
 
 func _on_item_tree_exiting(item_id: String, inst_id: int) -> void:
+	var exiting_body: Variant = _items.get(item_id)
+	if exiting_body is Node and is_instance_valid(exiting_body) and (exiting_body as Node).has_meta(&"_socket_reparenting"):
+		return
 	_items.erase(item_id)
 	_body_to_id.erase(inst_id)
 	_dynamic_meta.erase(item_id)
@@ -239,12 +242,14 @@ func _physics_process(delta: float) -> void:
 			var holder_hand := _get_player_hand(holder_pid)
 			if holder_hand == null:
 				continue
+			var g_held := _get_grabbable(rb)
+			if g_held != null and g_held.is_socket_attached():
+				continue
 			if holder_pid == my_id:
-				var g_local := _get_grabbable(rb)
-				var grip_b := g_local.get_grip_rotation_basis() if (g_local != null and g_local.has_method(&"get_grip_rotation_basis")) else Basis.IDENTITY
+				var grip_b := g_held.get_grip_rotation_basis() if (g_held != null and g_held.has_method(&"get_grip_rotation_basis")) else Basis.IDENTITY
 				rb.global_position = holder_hand.global_position
 				rb.global_basis = (holder_hand.global_basis * grip_b).orthonormalized()
-			elif _get_grabbable(rb) != null and (_get_grabbable(rb) as Grabbable3D).is_stowed:
+			elif g_held != null and g_held.is_stowed:
 				rb.global_position = holder_hand.global_position
 			else:
 				var alpha := clampf(delta * 24.0, 0.0, 1.0)

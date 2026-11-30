@@ -32,6 +32,10 @@ window/size/viewport_height=920
 
 project/assembly_name="Project Delta - Mecanicos da Fuga"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/fp_ik_animator/plugin.cfg")
+
 [input]
 
 move_forward={

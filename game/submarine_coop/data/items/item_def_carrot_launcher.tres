@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
 [ext_resource type="Texture2D" path="res://assets/icons/items/icon_carrot_launcher.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_hold_weapon_heavy.tres" id="3_hold"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_equip_draw.tres" id="4_equip"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_weapon_fire_heavy.tres" id="5_use"]
 
 [resource]
 script = ExtResource("1_def")
@@ -10,7 +13,13 @@ display_name = "Atirador de Cenoura"
 icon = ExtResource("2_icon")
 tags = Array[StringName]([&"weapon", &"weapon_ranged", &"decoy_lure"])
 throw_impulse = 10.5
-grip_position_offset = Vector3(-0.045, -0.035, 0.03)
-grip_rotation_degrees = Vector3(2, 10, 24)
-both_position_offset = Vector3(0.1, -0.085, -0.02)
-both_rotation_degrees = Vector3(-8, -13, 0)
+grip_position_offset = Vector3(-0.025, -0.025, 0.02)
+grip_rotation_degrees = Vector3(-2, 0, 0)
+both_position_offset = Vector3(0.15, -0.095, 0.07)
+both_rotation_degrees = Vector3(13, -3, 0)
+two_handed = true
+left_hand_position_offset = Vector3(0.14, -0.05, -0.275)
+left_hand_rotation_degrees = Vector3(-45, 4, -61)
+hold_animation_clip = ExtResource("3_hold")
+equip_animation_clip = ExtResource("4_equip")
+use_animation_clip = ExtResource("5_use")

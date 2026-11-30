@@ -6,6 +6,8 @@ extends Node
 signal fired(weapon_def: WeaponDefinition, holder: Node3D)
 signal ammo_changed(current: int, maximum: int)
 signal hit_landed(target: Node, hit_pos: Vector3, result: Dictionary)
+signal reload_started(duration_sec: float)
+signal reload_finished(current_ammo: int, max_ammo: int)
 
 @export var definition: WeaponDefinition
 @export var grabbable: Grabbable3D
@@ -19,6 +21,11 @@ var _current_ammo: int = -1
 var _refill_accum: float = 0.0
 var _next_fire_sec: float = 0.0
 var _tether_hide_at_sec: float = 0.0
+var _reloading: bool = false
+var _reload_timer: float = 0.0
+var _reload_duration: float = 0.0
+var _pending_reload_amount: int = 0
+var _water_pump_active: bool = false
 
 
 func _ready() -> void:
@@ -45,6 +52,26 @@ func _physics_process(delta: float) -> void:
 	if tether_beam_mesh != null and tether_beam_mesh.visible and now >= _tether_hide_at_sec:
 		tether_beam_mesh.visible = false
 
+	if _reloading:
+		_reload_timer -= delta
+		if _water_pump_active:
+			if _is_submerged() and definition != null and definition.max_ammo > 0:
+				var rate: float = maxf(definition.water_manual_refill_rate, definition.refill_in_water_rate * 2.5)
+				_refill_accum += rate * delta
+				if _refill_accum >= 1.0:
+					var add_w: int = int(floorf(_refill_accum))
+					_refill_accum -= float(add_w)
+					refill_ammo(add_w)
+				if _current_ammo >= definition.max_ammo or _reload_timer <= 0.0:
+					_finish_reload()
+			else:
+				_finish_reload()
+		elif _reload_timer <= 0.0:
+			if _pending_reload_amount > 0:
+				refill_ammo(_pending_reload_amount)
+			_finish_reload()
+		return
+
 	if definition == null or definition.max_ammo <= 0 or definition.refill_in_water_rate <= 0.0:
 		return
 	if _current_ammo >= definition.max_ammo:
@@ -57,6 +84,112 @@ func _physics_process(delta: float) -> void:
 		var added := int(floorf(_refill_accum))
 		_refill_accum -= float(added)
 		refill_ammo(added)
+
+
+func _finish_reload() -> void:
+	_reloading = false
+	_water_pump_active = false
+	_reload_timer = 0.0
+	_pending_reload_amount = 0
+	var max_a: int = definition.max_ammo if definition != null else -1
+	reload_finished.emit(_current_ammo, max_a)
+
+
+func is_reloading() -> bool:
+	return _reloading
+
+
+func get_reload_progress() -> float:
+	if not _reloading or _reload_duration <= 0.001:
+		return 0.0
+	return clampf(1.0 - (_reload_timer / _reload_duration), 0.0, 1.0)
+
+
+func uses_water_refill() -> bool:
+	return definition != null and definition.max_ammo > 0 and (definition.refill_in_water_rate > 0.0 or definition.water_manual_refill_rate > 0.0)
+
+
+func needs_ammo_item() -> bool:
+	return definition != null and definition.max_ammo > 0 and definition.reload_ammo_type != &""
+
+
+func try_reload(holder: Node3D) -> Dictionary:
+	if definition == null or definition.max_ammo <= 0:
+		return {"ok": false, "reason": ""}
+	if _reloading:
+		return {"ok": false, "reason": "Já recarregando..."}
+	if _current_ammo >= definition.max_ammo:
+		return {"ok": false, "reason": "Munição cheia (%d/%d)" % [_current_ammo, definition.max_ammo]}
+
+	var needed: int = definition.max_ammo - _current_ammo
+
+	# 1. Armas recarregáveis na água (ex: Pistola d'Água)
+	if uses_water_refill():
+		if not _is_submerged_for_holder(holder):
+			if fire_sound != null:
+				fire_sound.stream = ProceduralSoundLibrary.get_stream(definition.empty_sound_preset, false)
+				fire_sound.play_sfx()
+			return {"ok": false, "reason": "Entre na água para recarregar %s!" % definition.display_name}
+		_reloading = true
+		_water_pump_active = true
+		_reload_duration = maxf(0.45, definition.reload_duration_sec)
+		_reload_timer = _reload_duration
+		_pending_reload_amount = 0
+		if fire_sound != null and definition.reload_sound_preset != &"":
+			fire_sound.stream = ProceduralSoundLibrary.get_stream(definition.reload_sound_preset, false)
+			fire_sound.play_sfx()
+		reload_started.emit(_reload_duration)
+		return {"ok": true, "mode": &"water", "reason": "Bombeando água no reservatório..."}
+
+	# 2. Armas que consomem itens reais de munição (Mochila ou outros slots da Hotbar)
+	if needs_ammo_item():
+		var equip_inv: PlayerEquipmentInventory3D = _find_equipment_inventory(holder)
+		var taken: int = 0
+		if equip_inv != null:
+			taken = equip_inv.consume_ammo_for_reload(definition.reload_ammo_type, needed)
+		if taken <= 0:
+			if fire_sound != null:
+				fire_sound.stream = ProceduralSoundLibrary.get_stream(definition.empty_sound_preset, false)
+				fire_sound.play_sfx()
+			var ammo_label: String = "grampos" if definition.reload_ammo_type == &"staples" else ("cenouras" if definition.reload_ammo_type == &"carrots" else String(definition.reload_ammo_type))
+			return {"ok": false, "reason": "Sem %s na mochila ou hotbar!" % ammo_label}
+		_reloading = true
+		_water_pump_active = false
+		_reload_duration = maxf(0.35, definition.reload_duration_sec)
+		_reload_timer = _reload_duration
+		_pending_reload_amount = taken
+		if fire_sound != null and definition.reload_sound_preset != &"":
+			fire_sound.stream = ProceduralSoundLibrary.get_stream(definition.reload_sound_preset, false)
+			fire_sound.play_sfx()
+		reload_started.emit(_reload_duration)
+		return {"ok": true, "mode": &"ammo_item", "taken": taken, "reason": "Recarregando +%d..." % taken}
+
+	return {"ok": false, "reason": ""}
+
+
+func _find_equipment_inventory(holder: Node3D) -> PlayerEquipmentInventory3D:
+	if holder == null:
+		return null
+	var direct: Node = holder.get_node_or_null("PlayerEquipmentInventory3D")
+	if direct is PlayerEquipmentInventory3D:
+		return direct as PlayerEquipmentInventory3D
+	for child: Node in holder.find_children("*", "PlayerEquipmentInventory3D", true, false):
+		if child is PlayerEquipmentInventory3D:
+			return child as PlayerEquipmentInventory3D
+	return null
+
+
+func _is_submerged_for_holder(holder: Node3D) -> bool:
+	var h: Node3D = holder if holder != null else (grabbable.current_holder if grabbable != null else null)
+	if h == null:
+		return false
+	if "current_locomotion_mode" in h and h.get("current_locomotion_mode") != &"walk":
+		return true
+	if "vitals" in h:
+		var v: Variant = h.get("vitals")
+		if v != null and v is Node and (v as Node).has_method(&"is_submerged") and bool((v as Node).call(&"is_submerged")):
+			return true
+	return false
 
 
 func get_current_ammo() -> int:
@@ -79,7 +212,7 @@ func refill_ammo(amount: int) -> void:
 
 
 func try_fire(holder: Node3D) -> bool:
-	if definition == null:
+	if definition == null or _reloading:
 		return false
 	var now := Time.get_ticks_msec() * 0.001
 	if now < _next_fire_sec:
@@ -406,11 +539,7 @@ func _apply_spread(dir: Vector3, spread_rad: float) -> Vector3:
 
 
 func _is_submerged() -> bool:
-	if grabbable != null and grabbable.current_holder != null:
-		var holder := grabbable.current_holder
-		if "current_locomotion_mode" in holder:
-			return holder.get("current_locomotion_mode") != &"walk"
-	return false
+	return _is_submerged_for_holder(null)
 
 
 func _is_authoritative() -> bool:

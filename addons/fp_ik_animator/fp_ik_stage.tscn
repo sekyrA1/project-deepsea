@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/fp_ik_animator/fp_ik_stage_3d.gd" id="1_stage"]
+
+[sub_resource type="Environment" id="Environment_studio"]
+background_mode = 1
+background_color = Color(0.06, 0.08, 0.11, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.65, 0.75, 1)
+ambient_light_energy = 0.85
+fog_enabled = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(8, 0.2, 8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.11, 0.14, 0.18, 1)
+roughness = 0.85
+
+[node name="FPIKAnimatorStage" type="Node3D"]
+script = ExtResource("1_stage")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_studio")
+
+[node name="StudioSun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 4, 2)
+light_energy = 1.05
+
+[node name="StudioFloor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = SubResource("Mat_floor")
+
+[node name="CameraOrigin" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.11)
+
+[node name="PreviewCamera3D" type="Camera3D" parent="CameraOrigin"]
+cull_mask = 1048573
+fov = 75.0
+near = 0.04
+far = 100.0
+
+[node name="RightHandTarget" type="Marker3D" parent="CameraOrigin"]
+transform = Transform3D(0.990268, 0.038356, 0.133815, 0, 0.961262, -0.275637, -0.139173, 0.272955, 0.951907, 0.23, -0.19, -0.315)
+
+[node name="LeftHandTarget" type="Marker3D" parent="CameraOrigin"]
+transform = Transform3D(0.990268, -0.038356, -0.133815, 0, 0.961262, -0.275637, 0.139173, 0.272955, 0.951907, -0.23, -0.19, -0.315)
+
+[node name="RightElbowPole" type="Marker3D" parent="CameraOrigin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, -0.45, -0.08)
+
+[node name="LeftElbowPole" type="Marker3D" parent="CameraOrigin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, -0.45, -0.08)

@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const HOTBAR_SLOT_COUNT := 3
 const VoiceSettingsPanelScript := preload("res://game/submarine_coop/scripts/voice_settings_panel.gd")
+const EquipmentInventoryPanelScript := preload("res://game/submarine_coop/scripts/equipment_inventory_panel.gd")
 
 const COL_BG_DARK := Color(0.055, 0.060, 0.058, 0.90)
 const COL_BG_INACTIVE := Color(0.045, 0.050, 0.048, 0.78)
@@ -56,6 +57,7 @@ var _transient_notice: String = ""
 var _transient_timer: float = 0.0
 var _reticle_accum: float = 0.0
 var _voice_panel: PanelContainer
+var _equip_panel: EquipmentInventoryPanel
 
 
 func _ready() -> void:
@@ -523,9 +525,15 @@ func _get_item_sublabel(item: Grabbable3D, is_active: bool) -> String:
 		for child in item.body.get_children():
 			if child is ModularWeapon3D:
 				var w := child as ModularWeapon3D
+				if w.is_reloading():
+					return "RECARREGANDO..."
 				if w.definition != null and w.definition.max_ammo > 0:
-					return "%d / %d" % [w.get_current_ammo(), w.definition.max_ammo]
+					return "%d / %d  [R]" % [w.get_current_ammo(), w.definition.max_ammo]
 				break
+	if item.is_equippable():
+		return "[LMB] EQUIPAR" if is_active else "EQUIPÁVEL"
+	if item.get_ammo_type() != &"":
+		return "%d UN. [B] MOCHILA" % item.get_ammo_units() if is_active else "%d UN." % item.get_ammo_units()
 	return "EQUIPADO" if is_active else "GUARDADO"
 
 
@@ -584,3 +592,42 @@ func close_voice_settings() -> void:
 func _on_voice_panel_closed() -> void:
 	if character != null and character.is_multiplayer_authority():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _ensure_equipment_panel() -> void:
+	if _equip_panel != null or _hud_root == null:
+		return
+	var center := CenterContainer.new()
+	center.name = "EquipmentInventoryCenter"
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_root.add_child(center)
+
+	_equip_panel = EquipmentInventoryPanelScript.new() as EquipmentInventoryPanel
+	var eq_inv: PlayerEquipmentInventory3D = character.get_node_or_null("PlayerEquipmentInventory3D") as PlayerEquipmentInventory3D if character != null else null
+	_equip_panel.bind_equipment(eq_inv)
+	_equip_panel.closed_requested.connect(_on_voice_panel_closed)
+	center.add_child(_equip_panel)
+
+
+func toggle_equipment_panel() -> bool:
+	_ensure_equipment_panel()
+	if _equip_panel == null:
+		return false
+	if _equip_panel.visible:
+		_equip_panel.close_panel()
+		return false
+	var eq_inv: PlayerEquipmentInventory3D = character.get_node_or_null("PlayerEquipmentInventory3D") as PlayerEquipmentInventory3D if character != null else null
+	_equip_panel.bind_equipment(eq_inv)
+	_equip_panel.open_panel()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	return true
+
+
+func is_equipment_panel_open() -> bool:
+	return _equip_panel != null and _equip_panel.visible
+
+
+func close_equipment_panel() -> void:
+	if _equip_panel != null and _equip_panel.visible:
+		_equip_panel.close_panel()

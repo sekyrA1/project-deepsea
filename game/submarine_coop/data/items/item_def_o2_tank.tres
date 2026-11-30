@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/icon_extinguisher.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/wear_o2_tank.glb" id="3_wear"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"o2_tank"
+display_name = "Tanque de O2 (+120 O2)"
+icon = ExtResource("2_icon")
+tags = Array[StringName]([&"equipment", &"o2_tank", &"slot_back"])
+throw_impulse = 9.5
+equip_slot = &"back"
+wearable_rigged_scene = ExtResource("3_wear")
+bonus_max_oxygen = 120.0
+oxygen_drain_multiplier = 0.68
+world_scene_path = "res://game/submarine_coop/items/item_o2_tank.tscn"

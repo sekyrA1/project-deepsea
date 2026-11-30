@@ -6,14 +6,26 @@ extends Node3D
 ## - Estende os braços por IK até objetos ao interagir ([E]) e segura itens físicos com curvatura de dedos.
 ## - Replica estado de locomoção, pitch da cabeça/tronco, alvos IK das mãos e ações em multiplayer.
 
-const MAIN_CHARACTER_SCENE := preload("res://assets/models/characters/MainCharacterLowPoly.glb")
+const MAIN_CHARACTER_SCENE := preload("res://assets/models/characters/MainCharacter.glb")
 const HUMANOID_ANIM_LIB := preload("res://assets/animations/humanoid_animations.res")
-const MAIN_CHARACTER_MAT := preload("res://assets/materials/mat_main_character_lowpoly.tres")
-const MAIN_CHARACTER_EYE_MAT := preload("res://assets/materials/mat_main_character_lowpoly.tres")
+const MAIN_CHARACTER_MAT := preload("res://assets/materials/mat_main_character.tres")
+const MAIN_CHARACTER_EYE_MAT := preload("res://assets/materials/mat_main_character.tres")
 
-const HEAD_MESH_NAMES: PackedStringArray = ["head2", "eye_L", "eye_R_001", "teeth", "tonge"]
-const EYE_MESH_NAMES: PackedStringArray = ["eye_L", "eye_R_001"]
-const TEXTURED_MESH_NAMES: PackedStringArray = ["apnts", "arms", "feet_L", "foot_l", "head2", "shirt", "shoe_L", "shoe_R", "teeth", "tonge"]
+const CLIP_HOLD_ONE_HAND: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_hold_one_hand.tres")
+const CLIP_HOLD_WEAPON_RANGED: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_hold_weapon_ranged.tres")
+const CLIP_HOLD_WEAPON_HEAVY: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_hold_weapon_heavy.tres")
+const CLIP_HOLD_WEAPON_MELEE: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_hold_weapon_melee.tres")
+const CLIP_HOLD_TWO_HAND_HEAVY: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_hold_two_hand_heavy.tres")
+const CLIP_EQUIP_DRAW: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_equip_draw.tres")
+const CLIP_WEAPON_FIRE_RECOIL: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_weapon_fire_recoil.tres")
+const CLIP_WEAPON_FIRE_HEAVY: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_weapon_fire_heavy.tres")
+const CLIP_WEAPON_MELEE_SWING: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_weapon_melee_swing.tres")
+const CLIP_WEAPON_RELOAD: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_weapon_reload.tres")
+const CLIP_USE_TOOL: FPIKAnimationClip = preload("res://game/submarine_coop/data/fp_animations/fp_use_tool.tres")
+
+const HEAD_MESH_NAMES: PackedStringArray = ["Mesh_Head", "Head", "Hair", "Eyes", "Mouth", "Teeth", "head2", "eye_L", "eye_R_001", "teeth", "tonge"]
+const EYE_MESH_NAMES: PackedStringArray = ["Eyes", "eye_L", "eye_R_001"]
+const TEXTURED_MESH_NAMES: PackedStringArray = ["Mesh_Head", "Head", "Hair", "Eyes", "Mouth", "Teeth", "Body", "Cloth_Shirt", "Cloth_Belt", "Cloth_Pants", "Cloth_Boots", "Cloth_Wristband", "apnts", "arms", "feet_L", "foot_l", "head2", "shirt", "shoe_L", "shoe_R", "teeth", "tonge"]
 
 enum LocomotionState {
 	GROUND = 0,
@@ -23,6 +35,7 @@ enum LocomotionState {
 }
 
 signal emote_triggered(emote_type: int, title: String)
+signal fp_animation_event(event_name: StringName, payload: String, clip: FPIKAnimationClip)
 
 enum ActionGesture {
 	NONE = 0,
@@ -40,6 +53,9 @@ enum ActionGesture {
 }
 
 const DEFAULT_EMOTE_DURATION := 1.85
+const LEFT_PALM_CENTER_IN_HAND := Vector3(-0.012, 0.056, 0.024)
+const WEAPON_STANCE_SHIFT_CAM := Vector3(-0.085, 0.015, 0.145)
+const WEAPON_TWO_HAND_PHYS_REACH_M := 0.368
 const HAND_EMOTE_ORDER: Array[int] = [
 	ActionGesture.EMOTE_WAVE,
 	ActionGesture.EMOTE_THUMBS_UP,
@@ -58,7 +74,7 @@ const HAND_EMOTE_ORDER: Array[int] = [
 @export var fp_controller: PlayerFPController
 
 @export_group("Configuração Visual & IK")
-@export var model_scale: float = 1.56
+@export var model_scale: float = 1.0
 @export var model_offset: Vector3 = Vector3(0.0, 0.0, -0.13)
 @export var max_arm_reach_m: float = 0.49
 @export var camera_hand_right_idle: Vector3 = Vector3(0.23, -0.19, -0.315)
@@ -114,7 +130,20 @@ var _left_hand_target: Marker3D
 var _right_elbow_pole: Marker3D
 var _left_elbow_pole: Marker3D
 var _right_hand_socket: BoneAttachment3D
+var _hand_item_mount: Node3D
+var _left_hand_socket: BoneAttachment3D
+var _right_upper_arm_socket: BoneAttachment3D
+var _left_upper_arm_socket: BoneAttachment3D
 var _socket_to_palm_xf: Transform3D = Transform3D.IDENTITY
+var _holding_weapon_two_handed: bool = false
+var _active_hold_item_id: int = 0
+var _hooked_weapon: ModularWeapon3D = null
+var _last_use_anim_sec: float = -10.0
+var _active_anim_item_pos_offset: Vector3 = Vector3.ZERO
+var _active_anim_item_rot_deg: Vector3 = Vector3.ZERO
+var _active_anim_r_elbow_rig: Vector3 = Vector3.ZERO
+var _active_anim_l_elbow_rig: Vector3 = Vector3.ZERO
+var _has_anim_elbows: bool = false
 
 var _head_meshes: Array[MeshInstance3D] = []
 var _body_meshes: Array[MeshInstance3D] = []
@@ -135,6 +164,7 @@ var _emote_cycle_idx: int = 0
 var _voice_speaking_level: float = 0.0
 var _desired_r_finger_pose: int = UpperBodyIKModifier3D.HandFingerPose.POSE_DEFAULT_GRIP
 var _desired_l_finger_pose: int = UpperBodyIKModifier3D.HandFingerPose.POSE_DEFAULT_GRIP
+var _fp_mixer: FPIKBlendMixer = null
 
 var _right_target_pos_cur: Vector3 = Vector3(0.21, 1.39, -0.40)
 var _right_target_quat_cur: Quaternion = Quaternion.IDENTITY
@@ -173,6 +203,8 @@ func _ready() -> void:
 
 	if hand_holder != null:
 		hand_holder.socket_driven = true
+		if _hand_item_mount != null and hand_holder.has_method(&"set_hand_socket"):
+			hand_holder.set_hand_socket(_hand_item_mount)
 
 	if character != null:
 		_prev_yaw = character.rotation.y
@@ -274,6 +306,28 @@ func _build_character_rig() -> void:
 		_right_hand_socket.bone_name = &"RightHand"
 		_skeleton.add_child(_right_hand_socket)
 
+		_hand_item_mount = Node3D.new()
+		_hand_item_mount.name = "HandItemMount"
+		_right_hand_socket.add_child(_hand_item_mount)
+
+	if _skeleton.find_bone(&"LeftHand") >= 0:
+		_left_hand_socket = BoneAttachment3D.new()
+		_left_hand_socket.name = "LeftHandSocket"
+		_left_hand_socket.bone_name = &"LeftHand"
+		_skeleton.add_child(_left_hand_socket)
+
+	if _idx_upper_arm_r >= 0:
+		_right_upper_arm_socket = BoneAttachment3D.new()
+		_right_upper_arm_socket.name = "RightUpperArmSocket"
+		_right_upper_arm_socket.bone_name = &"RightUpperArm"
+		_skeleton.add_child(_right_upper_arm_socket)
+
+	if _idx_upper_arm_l >= 0:
+		_left_upper_arm_socket = BoneAttachment3D.new()
+		_left_upper_arm_socket.name = "LeftUpperArmSocket"
+		_left_upper_arm_socket.bone_name = &"LeftUpperArm"
+		_skeleton.add_child(_left_upper_arm_socket)
+
 	# Fecha discretamente a abertura interna da gola em 1ª pessoa (sem vazar para fora da camisa)
 	var collar_bone := &"Neck" if _skeleton.find_bone(&"Neck") >= 0 else &"UpperChest"
 	if _skeleton.find_bone(collar_bone) >= 0:
@@ -291,6 +345,7 @@ func _build_character_rig() -> void:
 		if cap_mat != null:
 			var white_img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 			white_img.set_pixel(0, 0, Color.WHITE)
+			cap_mat.set_shader_parameter(&"use_pbr_maps", 0.0)
 			cap_mat.set_shader_parameter(&"albedo_tex", ImageTexture.create_from_image(white_img))
 			cap_mat.set_shader_parameter(&"tint_color", Color(0.56, 0.40, 0.33, 1.0))
 			cap_mat.set_shader_parameter(&"char_roughness", 0.96)
@@ -693,6 +748,8 @@ func _connect_signals() -> void:
 			hand_holder.item_dropped.connect(_on_item_dropped)
 		if not hand_holder.item_thrown.is_connected(_on_item_thrown):
 			hand_holder.item_thrown.connect(_on_item_thrown)
+		if not hand_holder.slots_changed.is_connected(_on_slots_changed):
+			hand_holder.slots_changed.connect(_on_slots_changed)
 
 
 func refresh_visibility_for_authority(is_local: bool) -> void:
@@ -724,6 +781,7 @@ func notify_primary_interact_ended() -> void:
 
 func notify_use_held_item() -> void:
 	if hand_holder != null and hand_holder.is_holding_item():
+		_play_held_item_use_animation(hand_holder.held_item)
 		return
 	_trigger_gesture(ActionGesture.USE_ITEM, 0.26)
 
@@ -797,6 +855,36 @@ func get_skeleton() -> Skeleton3D:
 	return _skeleton
 
 
+func get_fp_mixer() -> FPIKBlendMixer:
+	if _fp_mixer == null:
+		_fp_mixer = FPIKBlendMixer.new()
+		_fp_mixer.animation_event.connect(_on_fp_mixer_event)
+	return _fp_mixer
+
+
+func play_fp_clip(
+	clip: FPIKAnimationClip,
+	layer_name: StringName = &"action",
+	blend_in_override: float = -1.0,
+	limb_mask_override: int = -1,
+	additive_override: int = -1,
+	speed: float = 1.0,
+	priority: int = 10
+) -> void:
+	if clip == null:
+		return
+	get_fp_mixer().play_clip(clip, layer_name, blend_in_override, limb_mask_override, additive_override, speed, priority)
+
+
+func stop_fp_layer(layer_name: StringName = &"action", blend_out_override: float = -1.0) -> void:
+	if _fp_mixer != null:
+		_fp_mixer.stop_layer(layer_name, blend_out_override)
+
+
+func _on_fp_mixer_event(event_name: StringName, payload: String, clip: FPIKAnimationClip) -> void:
+	fp_animation_event.emit(event_name, payload, clip)
+
+
 static func get_emote_title(emote_type: int) -> String:
 	match emote_type:
 		ActionGesture.EMOTE_WAVE:
@@ -832,20 +920,135 @@ static func get_finger_pose_for_emote(emote_type: int) -> int:
 
 
 func _on_item_grabbed(_item: Grabbable3D) -> void:
-	# Ao segurar um objeto, cancela qualquer avanço da mão para deixar a animação/movimento do objeto guiar o pulso
+	# Ao segurar um objeto, cancela gestos vazios e ativa a animacao FP IK do item no socket
 	_active_gesture = ActionGesture.NONE
 	_action_timer = 0.0
 	_tracked_held_item_id = 0
 	_held_grip_rest_in_body = Transform3D.IDENTITY
+	_sync_held_item_animation_state(true)
+	_sync_held_item_to_socket()
+
+
+func _on_slots_changed() -> void:
+	_sync_held_item_animation_state(true)
+	_sync_held_item_to_socket()
 
 
 func _on_item_dropped(_item: Grabbable3D) -> void:
+	_sync_held_item_animation_state(false)
 	if _active_gesture != ActionGesture.THROW:
 		_trigger_gesture(ActionGesture.DROP, 0.22)
 
 
 func _on_item_thrown(_item: Grabbable3D, _impulse: Vector3) -> void:
+	_sync_held_item_animation_state(false)
 	_trigger_gesture(ActionGesture.THROW, 0.32)
+
+
+func _on_held_weapon_fired(_weapon_def: WeaponDefinition, _holder: Node3D) -> void:
+	if hand_holder != null and hand_holder.is_holding_item():
+		_play_held_item_use_animation(hand_holder.held_item)
+
+
+func _on_held_weapon_reload_started(duration_sec: float) -> void:
+	if not _is_local_authority() or CLIP_WEAPON_RELOAD == null:
+		return
+	var speed_scale: float = clampf(CLIP_WEAPON_RELOAD.duration_sec / maxf(duration_sec, 0.35), 0.55, 2.0)
+	play_fp_clip(CLIP_WEAPON_RELOAD, &"action", -1.0, -1, -1, speed_scale, 28)
+
+
+func _unhook_weapon_signal() -> void:
+	if _hooked_weapon != null and is_instance_valid(_hooked_weapon):
+		if _hooked_weapon.fired.is_connected(_on_held_weapon_fired):
+			_hooked_weapon.fired.disconnect(_on_held_weapon_fired)
+		if _hooked_weapon.has_signal(&"reload_started") and _hooked_weapon.reload_started.is_connected(_on_held_weapon_reload_started):
+			_hooked_weapon.reload_started.disconnect(_on_held_weapon_reload_started)
+	_hooked_weapon = null
+
+
+func _resolve_hold_clip(item: Grabbable3D) -> FPIKAnimationClip:
+	if item == null:
+		return null
+	if item.definition != null and item.definition.hold_animation_clip != null:
+		return item.definition.hold_animation_clip
+	if item.has_tag(&"weapon_melee"):
+		return CLIP_HOLD_WEAPON_MELEE
+	if _is_weapon_item(item):
+		if item.body != null and item.body.mass >= 2.0:
+			return CLIP_HOLD_WEAPON_HEAVY
+		return CLIP_HOLD_WEAPON_RANGED
+	if _is_two_handed_item(item):
+		return CLIP_HOLD_TWO_HAND_HEAVY
+	return CLIP_HOLD_ONE_HAND
+
+
+func _resolve_equip_clip(item: Grabbable3D) -> FPIKAnimationClip:
+	if item != null and item.definition != null and item.definition.equip_animation_clip != null:
+		return item.definition.equip_animation_clip
+	return CLIP_EQUIP_DRAW
+
+
+func _resolve_use_clip(item: Grabbable3D) -> FPIKAnimationClip:
+	if item == null:
+		return null
+	if item.has_tag(&"weapon_melee"):
+		if item.definition != null and item.definition.melee_swing_clip != null:
+			return item.definition.melee_swing_clip
+		if item.definition != null and item.definition.use_animation_clip != null:
+			return item.definition.use_animation_clip
+		return CLIP_WEAPON_MELEE_SWING
+	if item.definition != null and item.definition.use_animation_clip != null:
+		return item.definition.use_animation_clip
+	if _is_weapon_item(item):
+		if item.body != null and item.body.mass >= 1.55:
+			return CLIP_WEAPON_FIRE_HEAVY
+		return CLIP_WEAPON_FIRE_RECOIL
+	return CLIP_USE_TOOL
+
+
+func _play_held_item_use_animation(item: Grabbable3D) -> void:
+	if item == null or not _is_local_authority():
+		return
+	var now: float = Time.get_ticks_msec() * 0.001
+	if now - _last_use_anim_sec < 0.04:
+		return
+	_last_use_anim_sec = now
+	var clip: FPIKAnimationClip = _resolve_use_clip(item)
+	if clip != null:
+		play_fp_clip(clip, &"action", -1.0, -1, -1, 1.0, 25)
+
+
+func _sync_held_item_animation_state(play_draw: bool) -> void:
+	var item: Grabbable3D = hand_holder.held_item if (hand_holder != null and hand_holder.is_holding_item()) else null
+	if item == null or not is_instance_valid(item):
+		_unhook_weapon_signal()
+		if _active_hold_item_id != 0:
+			_active_hold_item_id = 0
+			stop_fp_layer(&"hold", 0.16)
+			stop_fp_layer(&"action", 0.10)
+		return
+	var iid: int = item.get_instance_id()
+	if iid == _active_hold_item_id:
+		return
+	_active_hold_item_id = iid
+	_unhook_weapon_signal()
+	if is_instance_valid(item.body):
+		var mw: ModularWeapon3D = item.body.get_node_or_null("ModularWeapon3D") as ModularWeapon3D
+		if mw != null:
+			_hooked_weapon = mw
+			if not mw.fired.is_connected(_on_held_weapon_fired):
+				mw.fired.connect(_on_held_weapon_fired)
+			if mw.has_signal(&"reload_started") and not mw.reload_started.is_connected(_on_held_weapon_reload_started):
+				mw.reload_started.connect(_on_held_weapon_reload_started)
+	if not _is_local_authority():
+		return
+	var hold_clip: FPIKAnimationClip = _resolve_hold_clip(item)
+	if hold_clip != null:
+		play_fp_clip(hold_clip, &"hold", -1.0, -1, -1, 1.0, 5)
+	if play_draw:
+		var equip_clip: FPIKAnimationClip = _resolve_equip_clip(item)
+		if equip_clip != null:
+			play_fp_clip(equip_clip, &"action", -1.0, -1, -1, 1.0, 20)
 
 
 func _trigger_gesture(gesture: int, duration: float) -> void:
@@ -878,16 +1081,25 @@ func _on_skeleton_updated() -> void:
 	_sync_held_item_to_socket()
 
 
+func _get_active_anim_item_xf() -> Transform3D:
+	var anim_rot: Basis = Basis.IDENTITY
+	if _active_anim_item_rot_deg != Vector3.ZERO:
+		var rd: Vector3 = _active_anim_item_rot_deg
+		anim_rot = Basis.from_euler(Vector3(deg_to_rad(rd.x), deg_to_rad(rd.y), deg_to_rad(rd.z))).orthonormalized()
+	return Transform3D(anim_rot, _active_anim_item_pos_offset)
+
+
 func _sync_held_item_to_socket() -> void:
-	if hand_holder == null or not hand_holder.is_holding_item() or _right_hand_socket == null:
+	if hand_holder == null or not hand_holder.is_holding_item() or _hand_item_mount == null:
 		return
 	var held_item := hand_holder.held_item
 	if held_item == null or not is_instance_valid(held_item.body):
 		return
-	var item_rot: Basis = held_item.get_grip_rotation_basis() if held_item.has_method(&"get_grip_rotation_basis") else Basis.IDENTITY
-	var item_pos: Vector3 = held_item.get_grip_position_offset() if held_item.has_method(&"get_grip_position_offset") else Vector3.ZERO
-	var item_only_xf := Transform3D(item_rot, item_pos)
-	held_item.body.global_transform = _right_hand_socket.global_transform * _socket_to_palm_xf * item_only_xf
+	var local_socket_xf: Transform3D = _socket_to_palm_xf * _get_held_item_only_xf(held_item) * _get_active_anim_item_xf()
+	if not held_item.is_socket_attached():
+		held_item.attach_to_hand_socket(_hand_item_mount, local_socket_xf)
+	else:
+		held_item.body.transform = local_socket_xf
 
 
 func _soft_clamp_scalar(v: float, neg_lim: float, pos_lim: float) -> float:
@@ -1174,6 +1386,7 @@ func _step_local_authoritative(delta: float) -> void:
 
 		if holding:
 			var held_item := hand_holder.held_item
+			_sync_held_item_animation_state(false)
 			var slot_in_rig := global_transform.affine_inverse() * hand_holder.global_transform if hand_holder != null else Transform3D(Basis.IDENTITY, Vector3(0.24, 1.35, -0.32))
 			var slot_in_cam := cam_xf_local.affine_inverse() * slot_in_rig
 			var slot_rest_basis := slot_in_cam.basis.orthonormalized()
@@ -1189,7 +1402,8 @@ func _step_local_authoritative(delta: float) -> void:
 
 			var item_basis_in_cam := item_in_cam.basis.orthonormalized()
 			var rest_r_hand_in_cam := _make_hand_basis_in_cam(true, Vector3(-0.52, 0.18, -0.83), Vector3(-0.90, -0.40, 0.0))
-			var rest_r_hand_in_item := slot_rest_basis.inverse() * rest_r_hand_in_cam
+			var is_anim_driven_weapon := _uses_weapon_left_hand_follow(held_item)
+			var rest_r_hand_in_item := rest_r_hand_in_cam if is_anim_driven_weapon else (slot_rest_basis.inverse() * rest_r_hand_in_cam)
 			var r_cam_pos_no_hand := item_in_cam * wrist_local_offset
 			var r_cam_basis_no_hand := (item_basis_in_cam * rest_r_hand_in_item).orthonormalized()
 			r_cam_pos = r_cam_pos_no_hand
@@ -1204,7 +1418,13 @@ func _step_local_authoritative(delta: float) -> void:
 			desired_r_grip = 1.0
 			desired_lean = 0.08
 
-			if _is_two_handed_item(held_item):
+			if is_anim_driven_weapon:
+				var actual_item_in_cam: Transform3D = Transform3D(r_cam_basis, r_cam_pos) * _socket_to_palm_xf * _get_held_item_only_xf(held_item)
+				var l_hand_in_cam: Transform3D = actual_item_in_cam * _compute_weapon_left_hand_in_item(held_item)
+				l_cam_pos = l_hand_in_cam.origin
+				l_cam_basis = l_hand_in_cam.basis.orthonormalized()
+				desired_l_grip = 0.96
+			elif _is_two_handed_item(held_item):
 				var rest_l_hand_in_cam := _make_hand_basis_in_cam(false, Vector3(0.42, 0.24, -0.87), Vector3(0.88, -0.45, 0.0))
 				var rest_l_hand_in_item := slot_rest_basis.inverse() * rest_l_hand_in_cam
 				l_cam_pos = item_in_cam * l_wrist_local_offset
@@ -1213,10 +1433,12 @@ func _step_local_authoritative(delta: float) -> void:
 			else:
 				l_cam_pos = Vector3(-0.24, -0.215, -0.31) + up_assist_l
 		elif hover_interact and not interacting_now:
+			_sync_held_item_animation_state(false)
 			_tracked_held_item_id = 0
 			r_cam_pos = Vector3(0.18, -0.13, -0.34)
 			desired_r_grip = 0.25
 		else:
+			_sync_held_item_animation_state(false)
 			_tracked_held_item_id = 0
 
 		if not holding and interacting_now:
@@ -1287,8 +1509,71 @@ func _step_local_authoritative(delta: float) -> void:
 			var talk_wave := sin(_time * 8.5)
 			r_cam_pos += Vector3(-0.015 * _voice_speaking_level, absf(talk_wave) * 0.022 * _voice_speaking_level, -0.025 * _voice_speaking_level)
 
+	# Aplica mixer de animacoes FP IK criadas no FP IK Animator Studio (crossfade, camadas aditivas, mascaras e eventos)
+	_active_anim_item_pos_offset = Vector3.ZERO
+	_active_anim_item_rot_deg = Vector3.ZERO
+	_has_anim_elbows = false
+	if _fp_mixer != null and _fp_mixer.has_active_layers() and not is_piloting:
+		var cur_pose := FPIKPoseState.new()
+		cur_pose.right_hand_pos = r_cam_pos
+		var r_e: Vector3 = r_cam_basis.orthonormalized().get_euler()
+		cur_pose.right_hand_rot_deg = Vector3(rad_to_deg(r_e.x), rad_to_deg(r_e.y), rad_to_deg(r_e.z))
+		cur_pose.left_hand_pos = l_cam_pos
+		var l_e: Vector3 = l_cam_basis.orthonormalized().get_euler()
+		cur_pose.left_hand_rot_deg = Vector3(rad_to_deg(l_e.x), rad_to_deg(l_e.y), rad_to_deg(l_e.z))
+		cur_pose.right_grip = desired_r_grip
+		cur_pose.left_grip = desired_l_grip
+		cur_pose.right_finger_pose = _desired_r_finger_pose
+		cur_pose.left_finger_pose = _desired_l_finger_pose
+		var blended: FPIKPoseState = _fp_mixer.step(delta, cur_pose)
+		var sway_vec := Vector3(_sway_offset.x * 0.75 + bob_x * 0.45, _sway_offset.y * 0.75 - bob_y * 0.45, 0.0)
+		r_cam_pos = blended.right_hand_pos + sway_vec
+		r_cam_basis = Basis.from_euler(Vector3(deg_to_rad(blended.right_hand_rot_deg.x), deg_to_rad(blended.right_hand_rot_deg.y), deg_to_rad(blended.right_hand_rot_deg.z))).orthonormalized()
+		l_cam_pos = blended.left_hand_pos + sway_vec * 0.85
+		l_cam_basis = Basis.from_euler(Vector3(deg_to_rad(blended.left_hand_rot_deg.x), deg_to_rad(blended.left_hand_rot_deg.y), deg_to_rad(blended.left_hand_rot_deg.z))).orthonormalized()
+		# Mantem offsets de both_position/both_rotation e hand_position/hand_rotation do ItemDefinition
+		if holding and hand_holder != null and hand_holder.held_item != null:
+			var hi_anim := hand_holder.held_item
+			if hi_anim.has_method(&"get_both_transform"):
+				var both_t: Transform3D = hi_anim.get_both_transform()
+				r_cam_pos += both_t.origin
+				r_cam_basis = (both_t.basis * r_cam_basis).orthonormalized()
+			if hi_anim.has_method(&"get_hand_position_offset"):
+				r_cam_pos += hi_anim.get_hand_position_offset()
+			if hi_anim.has_method(&"get_hand_rotation_basis"):
+				r_cam_basis = (r_cam_basis * hi_anim.get_hand_rotation_basis()).orthonormalized()
+		_active_anim_item_pos_offset = blended.item_pos_offset
+		_active_anim_item_rot_deg = blended.item_rot_offset_deg
+		_active_anim_r_elbow_rig = cam_xf_local * blended.right_elbow_pos
+		_active_anim_l_elbow_rig = cam_xf_local * blended.left_elbow_pos
+		_has_anim_elbows = true
+		desired_r_grip = blended.right_grip
+		desired_l_grip = blended.left_grip
+		_desired_r_finger_pose = blended.right_finger_pose
+		_desired_l_finger_pose = blended.left_finger_pose
+		if _upper_body_mod != null:
+			_upper_body_mod.use_custom_right_fingers = blended.use_custom_right_fingers
+			_upper_body_mod.use_custom_left_fingers = blended.use_custom_left_fingers
+			_upper_body_mod.right_finger_curls = blended.right_finger_curls
+			_upper_body_mod.left_finger_curls = blended.left_finger_curls
+			_upper_body_mod.right_finger_splays = blended.right_finger_splays
+			_upper_body_mod.left_finger_splays = blended.left_finger_splays
+			_upper_body_mod.use_hand_close_rig = blended.use_hand_close_rig
+			_upper_body_mod.right_hand_close = blended.right_hand_close
+			_upper_body_mod.left_hand_close = blended.left_hand_close
+			_upper_body_mod.finger_bone_offsets_deg = blended.finger_bone_offsets_deg
+	elif _upper_body_mod != null:
+		_upper_body_mod.use_custom_right_fingers = false
+		_upper_body_mod.use_custom_left_fingers = false
+		_upper_body_mod.use_hand_close_rig = false
+		_upper_body_mod.finger_bone_offsets_deg = {}
+
+	var held_now: Grabbable3D = hand_holder.held_item if (holding and hand_holder != null) else null
+	var is_emote_active := _action_timer > 0.0 and _active_gesture >= ActionGesture.EMOTE_WAVE
+	var weapon_left_follow: bool = holding and not is_piloting and not is_emote_active and _uses_weapon_left_hand_follow(held_now)
+	_holding_weapon_two_handed = weapon_left_follow
 	var r_reach := maxf(max_arm_reach_m, 0.78) if holding else max_arm_reach_m
-	var l_reach := maxf(max_arm_reach_m, 0.78) if (holding and hand_holder != null and _is_two_handed_item(hand_holder.held_item)) else max_arm_reach_m
+	var l_reach := maxf(max_arm_reach_m, 0.78) if (holding and _is_two_handed_item(held_now)) else max_arm_reach_m
 	var r_local_pos := _clamp_to_arm_reach(cam_xf_local * r_cam_pos, true, r_reach)
 	var l_local_pos := _clamp_to_arm_reach(cam_xf_local * l_cam_pos, false, l_reach)
 	var r_local_quat := (cam_xf_local.basis * r_cam_basis).orthonormalized().get_rotation_quaternion().normalized()
@@ -1332,13 +1617,26 @@ func _step_local_authoritative(delta: float) -> void:
 		var r_pos_gap := _right_target_pos_cur.distance_to(r_local_pos)
 		var r_rot_gap := cur_q.angle_to(r_local_quat)
 		r_t = 1.0 if (r_pos_gap < 0.28 and r_rot_gap < 0.45) else clampf(delta * maxf(ik_smooth_speed, 38.0), 0.0, 1.0)
-		if _is_two_handed_item(hand_holder.held_item):
-			var cur_lq := _left_target_quat_cur.normalized()
-			var l_pos_gap := _left_target_pos_cur.distance_to(l_local_pos)
-			var l_rot_gap := cur_lq.angle_to(l_local_quat)
-			l_t = 1.0 if (l_pos_gap < 0.28 and l_rot_gap < 0.45) else clampf(delta * maxf(ik_smooth_speed, 38.0), 0.0, 1.0)
 	_right_target_pos_cur = _right_target_pos_cur.lerp(r_local_pos, r_t)
 	_right_target_quat_cur = _right_target_quat_cur.normalized().slerp(r_local_quat, r_t).normalized()
+
+	# Para armas (ou itens com LeftHandGrip), recalcula o alvo esquerdo diretamente a partir do
+	# transform final da arma na mao direita neste frame, garantindo lockstep com mira, sway, recuo e animacoes.
+	if weapon_left_follow and held_now != null:
+		var predicted_item_in_rig: Transform3D = Transform3D(Basis(_right_target_quat_cur).orthonormalized(), _right_target_pos_cur) * _socket_to_palm_xf * _get_held_item_only_xf(held_now) * _get_active_anim_item_xf()
+		var l_hand_in_rig: Transform3D = predicted_item_in_rig * _compute_weapon_left_hand_in_item(held_now)
+		l_local_pos = _clamp_to_arm_reach(l_hand_in_rig.origin, false, l_reach)
+		l_local_quat = l_hand_in_rig.basis.orthonormalized().get_rotation_quaternion().normalized()
+		var cur_lq: Quaternion = _left_target_quat_cur.normalized()
+		var l_pos_gap: float = _left_target_pos_cur.distance_to(l_local_pos)
+		var l_rot_gap: float = cur_lq.angle_to(l_local_quat)
+		l_t = 1.0 if (l_pos_gap < 0.30 and l_rot_gap < 0.55) else clampf(delta * maxf(ik_smooth_speed, 38.0), 0.0, 1.0)
+	elif holding and _is_two_handed_item(held_now):
+		var cur_lq_heavy: Quaternion = _left_target_quat_cur.normalized()
+		var l_pos_gap_heavy: float = _left_target_pos_cur.distance_to(l_local_pos)
+		var l_rot_gap_heavy: float = cur_lq_heavy.angle_to(l_local_quat)
+		l_t = 1.0 if (l_pos_gap_heavy < 0.28 and l_rot_gap_heavy < 0.45) else clampf(delta * maxf(ik_smooth_speed, 38.0), 0.0, 1.0)
+
 	_left_target_pos_cur = _left_target_pos_cur.lerp(l_local_pos, l_t)
 	_left_target_quat_cur = _left_target_quat_cur.normalized().slerp(l_local_quat, l_t).normalized()
 	_right_grip_cur = lerpf(_right_grip_cur, desired_r_grip, t)
@@ -1452,16 +1750,17 @@ func _apply_ik_and_body_modifiers(delta: float, pitch: float, lean: float, voice
 
 	var pitch_drop := clampf(sin(pitch) * 0.14, -0.12, 0.12)
 	if is_instance_valid(_right_elbow_pole):
-		_right_elbow_pole.position = Vector3(0.42, 0.72 + pitch_drop, 0.26)
+		_right_elbow_pole.position = _active_anim_r_elbow_rig if _has_anim_elbows else Vector3(0.42, 0.72 + pitch_drop, 0.26)
 	if is_instance_valid(_left_elbow_pole):
-		_left_elbow_pole.position = Vector3(-0.42, 0.72 + pitch_drop, 0.26)
+		_left_elbow_pole.position = _active_anim_l_elbow_rig if _has_anim_elbows else Vector3(-0.42, 0.72 + pitch_drop, 0.26)
 
 	if _upper_body_mod != null:
 		_upper_body_mod.look_pitch_rad = pitch
 		_upper_body_mod.chest_lean_rad = lerpf(_upper_body_mod.chest_lean_rad, lean, clampf(delta * 10.0, 0.0, 1.0))
 		_upper_body_mod.voice_nod_rad = sin(_time * 13.0) * 0.038 * clampf(voice_level, 0.0, 1.0)
-		var r_ext := clampf((-0.18 - _right_target_pos_cur.z) * 1.15 + maxf(0.0, pitch) * 0.25, 0.08, 0.42)
-		var l_ext := clampf((-0.18 - _left_target_pos_cur.z) * 1.15 + maxf(0.0, pitch) * 0.25, 0.08, 0.42)
+		var r_ext := clampf((-0.18 - _right_target_pos_cur.z) * 1.15 + maxf(0.0, pitch) * 0.25, 0.08, 0.44)
+		var l_max_ext := 0.54 if _holding_weapon_two_handed else 0.42
+		var l_ext := clampf((-0.18 - _left_target_pos_cur.z) * 1.25 + maxf(0.0, pitch) * 0.25, 0.08, l_max_ext)
 		_upper_body_mod.right_shoulder_reach = r_ext
 		_upper_body_mod.left_shoulder_reach = l_ext
 		_upper_body_mod.right_grip = _right_grip_cur
@@ -1514,6 +1813,9 @@ func _get_interaction_reach_local(cam_xf_local: Transform3D) -> Vector3:
 
 func _get_shoulder_local(is_right: bool) -> Vector3:
 	var fallback := Vector3(0.17 if is_right else -0.17, 1.22, -0.02)
+	var ba: BoneAttachment3D = _right_upper_arm_socket if is_right else _left_upper_arm_socket
+	if is_instance_valid(ba) and ba.is_inside_tree():
+		return to_local(ba.global_position)
 	if _skeleton == null or not _skeleton.is_inside_tree():
 		return fallback
 	var idx := _idx_upper_arm_r if is_right else _idx_upper_arm_l
@@ -1521,6 +1823,10 @@ func _get_shoulder_local(is_right: bool) -> Vector3:
 		return fallback
 	var world_pos := _skeleton.global_transform * _skeleton.get_bone_global_pose(idx).origin
 	return to_local(world_pos)
+
+
+func get_left_hand_socket() -> BoneAttachment3D:
+	return _left_hand_socket
 
 
 func _clamp_to_arm_reach(target_in_rig: Vector3, is_right: bool, reach_limit: float = -1.0) -> Vector3:
@@ -1549,9 +1855,74 @@ func _make_hand_basis_in_cam(is_right: bool, finger_dir: Vector3, palm_hint: Vec
 	return Basis(x_axis, y_axis, z_axis).orthonormalized()
 
 
+func _get_held_item_only_xf(item: Grabbable3D) -> Transform3D:
+	if item == null:
+		return Transform3D.IDENTITY
+	var item_rot: Basis = item.get_grip_rotation_basis() if item.has_method(&"get_grip_rotation_basis") else Basis.IDENTITY
+	var item_pos: Vector3 = item.get_grip_position_offset() if item.has_method(&"get_grip_position_offset") else Vector3.ZERO
+	return Transform3D(item_rot, item_pos)
+
+
+func _is_weapon_item(item: Grabbable3D) -> bool:
+	if item == null:
+		return false
+	if item.has_method(&"is_weapon"):
+		return bool(item.call(&"is_weapon"))
+	return item.has_tag(&"weapon") or item.has_tag(&"weapon_ranged") or item.has_tag(&"weapon_melee") or item.has_tag(&"weapon_utility")
+
+
+func _uses_weapon_left_hand_follow(item: Grabbable3D) -> bool:
+	if item == null:
+		return false
+	if _is_weapon_item(item):
+		return true
+	if item.has_method(&"has_left_grip_point") and bool(item.call(&"has_left_grip_point")):
+		return true
+	if item.has_method(&"is_two_handed_definition") and bool(item.call(&"is_two_handed_definition")):
+		return true
+	if item.definition != null and (item.definition.left_hand_position_offset != Vector3.ZERO or item.definition.left_hand_rotation_degrees != Vector3.ZERO):
+		return true
+	return false
+
+
+func _compute_weapon_left_hand_in_item(item: Grabbable3D) -> Transform3D:
+	var left_grip_local: Vector3 = Vector3.ZERO
+	var has_explicit_marker: bool = item != null and item.has_method(&"has_left_grip_point") and bool(item.call(&"has_left_grip_point"))
+	if has_explicit_marker:
+		left_grip_local = item.get_left_grip_local_offset()
+	elif item != null:
+		var r_grip_local: Vector3 = item.get_grip_local_offset() if item.has_method(&"get_grip_local_offset") else Vector3.ZERO
+		if item.has_tag(&"weapon_melee"):
+			left_grip_local = r_grip_local + Vector3(-0.025, -0.14, 0.08)
+		else:
+			left_grip_local = r_grip_local + Vector3(0.0, 0.02, -0.18)
+
+	var finger_dir_in_item: Vector3
+	var palm_hint_in_item: Vector3
+	if item != null and item.has_tag(&"weapon_melee"):
+		finger_dir_in_item = Vector3(0.75, 0.15, -0.64).normalized()
+		palm_hint_in_item = Vector3(0.72, 0.45, 0.52).normalized()
+	else:
+		finger_dir_in_item = Vector3(0.55, 0.45, -0.70).normalized()
+		palm_hint_in_item = Vector3(0.45, 0.88, -0.10).normalized()
+
+	var l_hand_basis_in_item: Basis = _make_hand_basis_in_cam(false, finger_dir_in_item, palm_hint_in_item)
+	if item != null and item.has_method(&"get_left_hand_rotation_basis"):
+		l_hand_basis_in_item = (l_hand_basis_in_item * item.get_left_hand_rotation_basis()).orthonormalized()
+
+	var l_wrist_pos: Vector3 = left_grip_local - l_hand_basis_in_item * LEFT_PALM_CENTER_IN_HAND
+	if item != null and item.has_method(&"get_left_hand_position_offset"):
+		l_wrist_pos += item.get_left_hand_position_offset()
+	return Transform3D(l_hand_basis_in_item, l_wrist_pos)
+
+
 func _is_two_handed_item(item: Grabbable3D) -> bool:
 	if item == null:
 		return false
+	if _uses_weapon_left_hand_follow(item):
+		return true
+	if item.has_method(&"is_two_handed_definition") and bool(item.call(&"is_two_handed_definition")):
+		return true
 	if item.has_tag(&"hull_module_kit") or item.has_tag(&"window_module_kit") or item.has_tag(&"extinguisher"):
 		return true
 	if item.body != null and item.body.mass >= 3.0:

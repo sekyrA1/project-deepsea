@@ -1,0 +1,200 @@
+[gd_resource type="Resource" script_class="AbyssalBiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/environment/biome_environment_module.gd" id="1_36wwm"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/spawners/biome_feature_spawner.gd" id="2_nr7fg"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/spawners/feature_spawner_builtin.gd" id="3_koel1"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/props/biome_prop_layer.gd" id="4_47rs5"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/abyssal_biome_definition.gd" id="5_b3hvy"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/biome_surface_rule.gd" id="6_p6jxm"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/surface_rule_coastline.gd" id="7_to75c"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/surface_rule_height_band.gd" id="8_l1thl"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/biome_terrain_modifier.gd" id="9_ypoly"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/terrain/terrain_mod_canyon.gd" id="10_3no6n"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/terrain/terrain_mod_wave_ridges.gd" id="11_agdbd"]
+
+[sub_resource type="Resource" id="Resource_gmypy"]
+script = ExtResource("1_36wwm")
+effect_kind = 1
+intensity = 0.6
+
+[sub_resource type="Resource" id="Resource_vi0yt"]
+script = ExtResource("3_koel1")
+builtin_kind = 23
+spawner_name = "BiomeLandmark"
+category = 0
+spawn_chance = 1.0
+
+[sub_resource type="Resource" id="Resource_6j6ok"]
+script = ExtResource("3_koel1")
+builtin_kind = 8
+spawner_name = "CarnivorousPlants"
+category = 3
+spawn_chance = 0.55
+
+[sub_resource type="Resource" id="Resource_pg80t"]
+script = ExtResource("3_koel1")
+builtin_kind = 9
+spawner_name = "BioObjects"
+category = 1
+spawn_chance = 1.0
+max_count = 2
+
+[sub_resource type="Resource" id="Resource_8p1x1"]
+script = ExtResource("3_koel1")
+builtin_kind = 12
+spawner_name = "HiddenChests"
+category = 5
+spawn_chance = 0.44
+
+[sub_resource type="Resource" id="Resource_axspn"]
+script = ExtResource("3_koel1")
+builtin_kind = 10
+spawner_name = "MimicChests"
+category = 3
+spawn_chance = 0.18
+
+[sub_resource type="Resource" id="Resource_mugbx"]
+script = ExtResource("3_koel1")
+builtin_kind = 11
+spawner_name = "RareRelicShrine"
+spawn_chance = 0.09
+guaranteed_cells = Array[Vector2i]([Vector2i(1, -2)])
+
+[sub_resource type="Resource" id="Resource_hmgev"]
+script = ExtResource("3_koel1")
+spawner_name = "ReactiveFishSchool"
+category = 1
+spawn_chance = 0.0
+guaranteed_cells = Array[Vector2i]([Vector2i(1, -1)])
+
+[sub_resource type="Resource" id="Resource_nm4y5"]
+script = ExtResource("3_koel1")
+builtin_kind = 3
+spawner_name = "CryoGeyser"
+category = 4
+spawn_chance = 0.6
+
+[sub_resource type="Resource" id="Resource_f1vap"]
+script = ExtResource("3_koel1")
+builtin_kind = 1
+spawner_name = "PassiveManta"
+category = 1
+spawn_chance = 0.0
+guaranteed_cells = Array[Vector2i]([Vector2i(-1, -1)])
+
+[sub_resource type="Resource" id="Resource_n5cpn"]
+script = ExtResource("3_koel1")
+builtin_kind = 5
+spawner_name = "AncientBeacon"
+spawn_chance = 0.0
+guaranteed_cells = Array[Vector2i]([Vector2i(1, -1)])
+
+[sub_resource type="Resource" id="Resource_2tmoe"]
+script = ExtResource("3_koel1")
+builtin_kind = 6
+spawner_name = "HullVault"
+spawn_chance = 0.0
+guaranteed_cells = Array[Vector2i]([Vector2i(0, -2)])
+
+[sub_resource type="Resource" id="Resource_47snb"]
+script = ExtResource("3_koel1")
+builtin_kind = 7
+spawner_name = "VoidPillar"
+spawn_chance = 0.0
+guaranteed_cells = Array[Vector2i]([Vector2i(-1, -2)])
+
+[sub_resource type="Resource" id="Resource_2ot33"]
+script = ExtResource("4_47rs5")
+layer_name = "RocksMultiMesh"
+probability = 0.24
+ignore_slope_check = true
+min_scale = 2.2
+max_scale = 6.2
+height_scale_range = Vector2(0.75, 1.85)
+y_embed_factor = 0.22
+roughness = 0.9
+metallic = 0.06
+
+[sub_resource type="Resource" id="Resource_mvnts"]
+script = ExtResource("4_47rs5")
+layer_name = "CrystalsMultiMesh"
+mesh_preset = 3
+probability = 0.6
+max_y = 118.0
+min_scale = 2.2
+max_scale = 5.8
+height_scale_range = Vector2(1.1, 2.4)
+tilt_radians = 0.35
+roughness = 0.32
+metallic = 0.15
+emission_energy = 1.45
+color_source = 3
+
+[sub_resource type="Resource" id="Resource_eyjw7"]
+script = ExtResource("7_to75c")
+
+[sub_resource type="Resource" id="Resource_amijr"]
+script = ExtResource("8_l1thl")
+tint_color = Color(0.76, 0.92, 0.98, 1)
+blend_weight = 0.55
+min_up_dot = 0.78
+
+[sub_resource type="Resource" id="Resource_7sdcg"]
+script = ExtResource("10_3no6n")
+chasm_depth = 24.0
+wall_height = 68.0
+strength = 0.75
+
+[sub_resource type="Resource" id="Resource_0ntbw"]
+script = ExtResource("11_agdbd")
+wavelength = 72.0
+amplitude = 9.0
+sharpness = 1.4
+
+[resource]
+script = ExtResource("5_b3hvy")
+biome_id = &"glacial_ice_shelf"
+biome_index = 3
+display_name = "Plataforma Glacial"
+subtitle = "Submerged Iceberg Shelf"
+danger_tier_base = 2
+background_color = Color(0.014, 0.04, 0.062, 1)
+ambient_light_color = Color(0.18, 0.36, 0.48, 1)
+ambient_light_energy = 0.21
+fog_light_color = Color(0.09, 0.22, 0.32, 1)
+fog_density = 0.032
+directional_light_color = Color(0.64, 0.86, 1, 1)
+directional_light_energy = 0.15
+use_volumetric_fog = false
+volumetric_fog_density = 0.0
+volumetric_fog_albedo = Color(0.46, 0.72, 0.86, 1)
+volumetric_fog_emission = Color(0.014, 0.036, 0.052, 1)
+god_ray_color = Color(0.65, 0.94, 1, 1)
+god_ray_intensity = 0.4
+god_ray_count = 12
+rock_primary_color = Color(0.48, 0.68, 0.78, 1)
+rock_secondary_color = Color(0.22, 0.38, 0.5, 1)
+bio_moss_color = Color(0.74, 0.9, 0.96, 1)
+metal_rust_color = Color(0.32, 0.44, 0.54, 1)
+accent_glow_color = Color(0.55, 0.94, 1, 1)
+accent_emission_energy = 1.35
+bio_emission_strength = 0.22
+target_seabed_depth = -42.0
+preferred_chunk_indices = PackedInt32Array(0)
+terrain_archetypes = PackedInt32Array(0, 1, 5)
+ambient_heat_multiplier = 0.65
+current_strength = 0.6
+sonar_interference = 0.05
+enemy_scene_paths = PackedStringArray("res://game/submarine_coop/creatures/creature_frost_jelly.tscn", "res://game/submarine_coop/creatures/creature_frost_jelly.tscn", "res://game/submarine_coop/creatures/creature_crystal_angler.tscn")
+hazard_scene_paths = PackedStringArray("res://game/submarine_coop/hazards/hazard_naval_mine.tscn", "res://game/submarine_coop/hazards/hazard_debris_cable.tscn")
+loot_scene_paths = PackedStringArray("res://game/submarine_coop/items/item_abyssal_crystal.tscn", "res://game/submarine_coop/items/item_scrap_pearl.tscn", "res://game/submarine_coop/items/item_hull_kit.tscn", "res://game/submarine_coop/items/item_coal.tscn", "res://game/submarine_coop/items/item_bio_amber.tscn", "res://game/submarine_coop/items/item_ancient_relic.tscn")
+tool_loot_scene_paths = PackedStringArray("res://game/submarine_coop/stations/node_harvestable_crystal.tscn")
+nest_scene_paths = PackedStringArray("res://game/submarine_coop/hazards/creature_nest.tscn")
+hazard_density_mult = 0.95
+loot_density_mult = 1.15
+min_distance_from_bunker = 320.0
+terrain_modifiers = Array[ExtResource("9_ypoly")]([SubResource("Resource_7sdcg"), SubResource("Resource_0ntbw")])
+surface_rules = Array[ExtResource("6_p6jxm")]([SubResource("Resource_eyjw7"), SubResource("Resource_amijr")])
+prop_layers = Array[ExtResource("4_47rs5")]([SubResource("Resource_2ot33"), SubResource("Resource_mvnts")])
+feature_spawners = Array[ExtResource("2_nr7fg")]([SubResource("Resource_vi0yt"), SubResource("Resource_6j6ok"), SubResource("Resource_pg80t"), SubResource("Resource_8p1x1"), SubResource("Resource_axspn"), SubResource("Resource_mugbx"), SubResource("Resource_hmgev"), SubResource("Resource_nm4y5"), SubResource("Resource_f1vap"), SubResource("Resource_n5cpn"), SubResource("Resource_2tmoe"), SubResource("Resource_47snb")])
+environment_modules = Array[ExtResource("1_36wwm")]([SubResource("Resource_gmypy")])

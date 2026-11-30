@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/icon_scrap_pearl.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"tesla_cube"
+icon = ExtResource("2_icon")
+display_name = "Cubo de Tesla"
+tags = Array[StringName]([&"loot", &"currency_scrap", &"rare_relic", &"active_artifact"])
+throw_impulse = 10.5
+use_recoil_impulse = 0.0
+grip_rotation_degrees = Vector3(0, 0, 0)
+base_value = 320
+is_fragile_loot = false
+max_loot_health = 240.0
+impact_speed_threshold = 9.0
+impact_damage_per_mps = 3.0

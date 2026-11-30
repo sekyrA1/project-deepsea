@@ -221,6 +221,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 
 	if event.is_action_pressed(&"ui_cancel"):
+		if hud_layer != null and hud_layer.has_method(&"is_equipment_panel_open") and bool(hud_layer.call(&"is_equipment_panel_open")):
+			hud_layer.call(&"close_equipment_panel")
+			var vp_eq: Viewport = get_viewport()
+			if vp_eq != null:
+				vp_eq.set_input_as_handled()
+			return
 		if hud_layer != null and hud_layer.has_method(&"is_voice_settings_open") and bool(hud_layer.call(&"is_voice_settings_open")):
 			hud_layer.call(&"close_voice_settings")
 			var vp_voice: Viewport = get_viewport()
@@ -246,6 +252,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hud_layer != null and hud_layer.has_method(&"toggle_voice_settings"):
 			hud_layer.call(&"toggle_voice_settings")
 			return
+
+	if event is InputEventKey and not event.echo and event.pressed and (event.keycode == KEY_TAB or event.keycode == KEY_I):
+		if hud_layer != null and hud_layer.has_method(&"toggle_equipment_panel"):
+			hud_layer.call(&"toggle_equipment_panel")
+			var vp_tab: Viewport = get_viewport()
+			if vp_tab != null:
+				vp_tab.set_input_as_handled()
+			return
+
+	if hud_layer != null and hud_layer.has_method(&"is_equipment_panel_open") and bool(hud_layer.call(&"is_equipment_panel_open")):
+		return
 
 	if hud_layer != null and hud_layer.has_method(&"is_voice_settings_open") and hud_layer.call(&"is_voice_settings_open"):
 		return
@@ -275,7 +292,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			elif _try_handle_emote_key(k):
 				return
+			elif k == KEY_B:
+				var eq_inv_b: PlayerEquipmentInventory3D = _get_equipment_inventory()
+				if eq_inv_b != null:
+					eq_inv_b.store_held_item_in_backpack()
+				return
 			elif k == KEY_R:
+				if _try_reload_held_weapon():
+					return
 				if grid_builder != null and grid_builder.is_holding_station_kit():
 					grid_builder.rotate_station_preview()
 					return
@@ -339,11 +363,42 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed(&"use_held_item"):
 			if grid_builder != null and grid_builder.attempt_build_at_aim():
 				return
+			var held_use: Grabbable3D = ray_interactor.hand_holder.held_item if (ray_interactor.hand_holder != null) else null
+			if held_use != null and held_use.is_equippable():
+				var eq_inv_u: PlayerEquipmentInventory3D = _get_equipment_inventory()
+				if eq_inv_u != null and eq_inv_u.equip_held_item():
+					return
 			ray_interactor.use_held()
 			if is_client and item_sync != null:
 				item_sync.call(&"client_request_use_held")
 			if character_ik != null:
 				character_ik.notify_use_held_item()
+
+
+func _get_equipment_inventory() -> PlayerEquipmentInventory3D:
+	if character == null:
+		return null
+	var eq: PlayerEquipmentInventory3D = character.get_node_or_null("PlayerEquipmentInventory3D") as PlayerEquipmentInventory3D
+	if eq != null and not eq.status_message.is_connected(_show_hud_notice):
+		eq.status_message.connect(_show_hud_notice)
+	return eq
+
+
+func _try_reload_held_weapon() -> bool:
+	if ray_interactor == null or ray_interactor.hand_holder == null or not ray_interactor.hand_holder.is_holding_item():
+		return false
+	var held: Grabbable3D = ray_interactor.hand_holder.held_item
+	if held == null or not is_instance_valid(held.body):
+		return false
+	var mw: ModularWeapon3D = held.body.get_node_or_null("ModularWeapon3D") as ModularWeapon3D
+	if mw == null or (not mw.needs_ammo_item() and not mw.uses_water_refill()):
+		return false
+	_get_equipment_inventory() # Garante sinal conectado
+	var res: Dictionary = mw.try_reload(character)
+	var reason: String = String(res.get("reason", ""))
+	if not reason.is_empty():
+		_show_hud_notice(reason)
+	return true
 
 
 func _on_grid_expansion_requested(coord: Vector3i, cell_scene_path: String, rotation_steps_y: int) -> void:

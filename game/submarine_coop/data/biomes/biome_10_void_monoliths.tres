@@ -1,0 +1,176 @@
+[gd_resource type="Resource" script_class="AbyssalBiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/environment/biome_environment_module.gd" id="1_hu226"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/spawners/biome_feature_spawner.gd" id="2_8m22y"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/spawners/feature_spawner_builtin.gd" id="3_b67hn"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/props/biome_prop_layer.gd" id="4_ik032"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/abyssal_biome_definition.gd" id="5_jw5mu"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/biome_surface_rule.gd" id="6_vnspf"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/surface_rule_coastline.gd" id="7_eo7fh"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/surface_rule_accent_veins.gd" id="8_ctkg1"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/biome_terrain_modifier.gd" id="9_po4nj"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/terrain/terrain_mod_noise_layer.gd" id="10_u2inx"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/terrain/terrain_mod_wave_ridges.gd" id="11_wlott"]
+
+[sub_resource type="Resource" id="Resource_otiow"]
+script = ExtResource("1_hu226")
+effect_kind = 1
+intensity = 0.2
+
+[sub_resource type="Resource" id="Resource_yfy35"]
+script = ExtResource("3_b67hn")
+builtin_kind = 28
+spawner_name = "BiomeLandmark"
+category = 0
+spawn_chance = 1.0
+
+[sub_resource type="Resource" id="Resource_k3ges"]
+script = ExtResource("3_b67hn")
+builtin_kind = 8
+spawner_name = "CarnivorousPlants"
+category = 3
+spawn_chance = 0.55
+
+[sub_resource type="Resource" id="Resource_5e55a"]
+script = ExtResource("3_b67hn")
+builtin_kind = 9
+bio_primary_type = 1
+bio_secondary_type = 0
+spawner_name = "BioObjects"
+category = 1
+spawn_chance = 1.0
+max_count = 2
+
+[sub_resource type="Resource" id="Resource_mydcb"]
+script = ExtResource("3_b67hn")
+builtin_kind = 12
+spawner_name = "HiddenChests"
+category = 5
+spawn_chance = 0.44
+
+[sub_resource type="Resource" id="Resource_uvj28"]
+script = ExtResource("3_b67hn")
+builtin_kind = 10
+spawner_name = "MimicChests"
+category = 3
+spawn_chance = 0.18
+
+[sub_resource type="Resource" id="Resource_d7qrr"]
+script = ExtResource("3_b67hn")
+builtin_kind = 11
+spawner_name = "RareRelicShrine"
+spawn_chance = 0.09
+
+[sub_resource type="Resource" id="Resource_g4n4f"]
+script = ExtResource("3_b67hn")
+builtin_kind = 6
+spawner_name = "HullVault"
+spawn_chance = 0.3
+
+[sub_resource type="Resource" id="Resource_dvicj"]
+script = ExtResource("3_b67hn")
+builtin_kind = 7
+spawner_name = "VoidPillar"
+spawn_chance = 0.35
+
+[sub_resource type="Resource" id="Resource_vxmod"]
+script = ExtResource("4_ik032")
+layer_name = "RocksMultiMesh"
+probability = 0.24
+ignore_slope_check = true
+min_scale = 2.2
+max_scale = 6.2
+height_scale_range = Vector2(0.75, 1.85)
+y_embed_factor = 0.22
+roughness = 0.9
+metallic = 0.06
+
+[sub_resource type="Resource" id="Resource_qmmtv"]
+script = ExtResource("4_ik032")
+layer_name = "CrystalsMultiMesh"
+mesh_preset = 3
+probability = 0.6
+max_y = 118.0
+min_scale = 2.2
+max_scale = 5.8
+height_scale_range = Vector2(1.1, 2.4)
+tilt_radians = 0.35
+roughness = 0.32
+metallic = 0.15
+emission_energy = 1.45
+color_source = 3
+
+[sub_resource type="Resource" id="Resource_exsb2"]
+script = ExtResource("7_eo7fh")
+
+[sub_resource type="Resource" id="Resource_4xg2k"]
+script = ExtResource("8_ctkg1")
+noise_threshold = 0.28
+gain = 2.3
+min_biome_emit_strength = 0.18
+
+[sub_resource type="Resource" id="Resource_tijgf"]
+script = ExtResource("10_u2inx")
+amplitude = 7.0
+y_offset = -18.0
+
+[sub_resource type="Resource" id="Resource_2d12l"]
+script = ExtResource("11_wlott")
+wavelength = 120.0
+amplitude = 14.0
+warp_strength = 10.0
+sharpness = 2.2
+
+[resource]
+script = ExtResource("5_jw5mu")
+biome_id = &"void_monoliths"
+biome_index = 10
+display_name = "Monólitos do Vazio"
+subtitle = "Megalithic Void Trench"
+danger_tier_base = 5
+background_color = Color(0.004, 0.004, 0.008, 1)
+ambient_light_color = Color(0.08, 0.07, 0.12, 1)
+ambient_light_energy = 0.11
+fog_light_color = Color(0.025, 0.022, 0.042, 1)
+fog_density = 0.046
+directional_light_color = Color(0.45, 0.38, 0.56, 1)
+directional_light_energy = 0.07
+volumetric_fog_density = 0.042
+volumetric_fog_albedo = Color(0.18, 0.15, 0.24, 1)
+volumetric_fog_emission = Color(0.01, 0.006, 0.018, 1)
+volumetric_fog_anisotropy = 0.25
+volumetric_fog_length = 95.0
+volumetric_fog_detail_spread = 2.4
+volumetric_fog_ambient_inject = 0.18
+volumetric_fog_sky_affect = 0.1
+use_low_cost_god_rays = false
+god_ray_intensity = 0.0
+god_ray_count = 0
+rock_primary_color = Color(0.08, 0.08, 0.11, 1)
+rock_secondary_color = Color(0.03, 0.03, 0.05, 1)
+bio_moss_color = Color(0.18, 0.14, 0.24, 1)
+metal_rust_color = Color(0.1, 0.1, 0.14, 1)
+accent_glow_color = Color(1, 0.84, 0.36, 1)
+accent_emission_energy = 2.35
+bio_emission_strength = 0.45
+target_seabed_depth = -104.0
+preferred_chunk_indices = PackedInt32Array(0)
+terrain_archetypes = PackedInt32Array(7, 7, 1)
+ambient_heat_multiplier = 0.9
+current_strength = 0.2
+sonar_interference = 0.5
+enemy_scene_paths = PackedStringArray("res://game/submarine_coop/creatures/creature_void_watcher.tscn", "res://game/submarine_coop/creatures/creature_void_watcher.tscn", "res://game/submarine_coop/creatures/creature_bone_stalker.tscn")
+hazard_scene_paths = PackedStringArray("res://game/submarine_coop/hazards/hazard_naval_mine.tscn", "res://game/submarine_coop/hazards/hazard_debris_cable.tscn")
+loot_scene_paths = PackedStringArray("res://game/submarine_coop/items/item_abyssal_crystal.tscn", "res://game/submarine_coop/items/item_scrap_pearl.tscn", "res://game/submarine_coop/items/item_hull_kit.tscn", "res://game/submarine_coop/items/item_coal.tscn", "res://game/submarine_coop/items/item_bio_amber.tscn", "res://game/submarine_coop/items/item_ancient_relic.tscn", "res://game/submarine_coop/items/item_void_shard.tscn")
+tool_loot_scene_paths = PackedStringArray("res://game/submarine_coop/stations/node_harvestable_crystal.tscn")
+nest_scene_paths = PackedStringArray("res://game/submarine_coop/hazards/creature_nest.tscn")
+enemy_density_mult = 1.35
+hazard_density_mult = 1.3
+loot_density_mult = 1.45
+has_boss_roaming = true
+min_distance_from_bunker = 1800.0
+terrain_modifiers = Array[ExtResource("9_po4nj")]([SubResource("Resource_tijgf"), SubResource("Resource_2d12l")])
+surface_rules = Array[ExtResource("6_vnspf")]([SubResource("Resource_exsb2"), SubResource("Resource_4xg2k")])
+prop_layers = Array[ExtResource("4_ik032")]([SubResource("Resource_vxmod"), SubResource("Resource_qmmtv")])
+feature_spawners = Array[ExtResource("2_8m22y")]([SubResource("Resource_yfy35"), SubResource("Resource_k3ges"), SubResource("Resource_5e55a"), SubResource("Resource_mydcb"), SubResource("Resource_uvj28"), SubResource("Resource_d7qrr"), SubResource("Resource_g4n4f"), SubResource("Resource_dvicj")])
+environment_modules = Array[ExtResource("1_hu226")]([SubResource("Resource_otiow")])

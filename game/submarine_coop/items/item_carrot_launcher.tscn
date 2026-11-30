@@ -5,11 +5,12 @@
 [ext_resource type="Script" path="res://addons/modular_weapons_3d/modular_weapon_3d.gd" id="3_weap"]
 [ext_resource type="Resource" path="res://game/submarine_coop/data/weapons/weapon_def_carrot_launcher.tres" id="4_wdef"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="5_snd"]
-[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_carrot_launcher.glb" id="7_iy3to"]
+[ext_resource type="PackedScene" path="res://assets/models/items/carrot_launcher/carrot_launcher.glb" id="7_iy3to"]
 [ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_fire.tres" id="7_mat_vfx_fire"]
+[ext_resource type="Script" path="res://addons/modular_weapons_3d/weapon_visual_animator_3d.gd" id="8_anim"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_cl"]
-size = Vector3(0.16, 0.2, 0.62)
+size = Vector3(0.14, 0.27, 0.72)
 
 [sub_resource type="Gradient" id="Grad_launch_puff"]
 offsets = PackedFloat32Array(0, 0.2, 0.65, 1)
@@ -43,13 +44,14 @@ mass = 2.2
 continuous_cd = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=368993242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, -0.04)
 shape = SubResource("BoxShape_cl")
 
 [node name="Muzzle" type="Marker3D" parent="." unique_id=105722270]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0475, -0.415)
 
 [node name="LaunchParticles" type="GPUParticles3D" parent="." unique_id=489414434]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0475, -0.39)
 emitting = false
 amount = 28
 lifetime = 0.4
@@ -70,9 +72,17 @@ script = ExtResource("5_snd")
 preset_id = &"plunger_pop"
 base_volume_db = 0.0
 
-[node name="Grabbable3D" type="Node" parent="." unique_id=1069573012]
+[node name="Grabbable3D" type="Node" parent="." unique_id=1069573012 node_paths=PackedStringArray("grip_point", "left_grip_point")]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
+grip_point = NodePath("../GripPoint")
+left_grip_point = NodePath("../LeftHandGrip")
+
+[node name="GripPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0855, 0.1216)
+
+[node name="LeftHandGrip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, -0.115)
 
 [node name="ModularWeapon3D" type="Node" parent="." unique_id=17373541 node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_particles", "fire_sound", "hit_sound")]
 script = ExtResource("3_weap")
@@ -83,4 +93,11 @@ fire_particles = NodePath("../LaunchParticles")
 fire_sound = NodePath("../FireSound")
 hit_sound = NodePath("../HitSound")
 
-[node name="LowPolyModel" type="Node3D" parent="." unique_id=1243055851 instance=ExtResource("7_iy3to")]
+[node name="Model" parent="." unique_id=1243055851 instance=ExtResource("7_iy3to")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 0, 0, 0)
+
+[node name="WeaponVisualAnimator3D" type="Node" parent="." node_paths=PackedStringArray("weapon", "model_root")]
+script = ExtResource("8_anim")
+weapon = NodePath("../ModularWeapon3D")
+model_root = NodePath("../Model")
+fire_animation = &"Fire_Shot"

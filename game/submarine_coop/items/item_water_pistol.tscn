@@ -6,10 +6,11 @@
 [ext_resource type="Resource" path="res://game/submarine_coop/data/weapons/weapon_def_water_pistol.tres" id="4_wdef"]
 [ext_resource type="Script" path="res://addons/procedural_audio_3d/spatial_sound_emitter_3d.gd" id="5_snd"]
 [ext_resource type="Material" path="res://assets/vfx/materials/mat_vfx_water_spray.tres" id="6_mat_vfx_water"]
-[ext_resource type="PackedScene" path="res://assets/models/lowpoly/items/item_water_pistol.glb" id="7_o715h"]
+[ext_resource type="PackedScene" path="res://assets/models/items/water_pistol/water_pistol.glb" id="7_o715h"]
+[ext_resource type="Script" path="res://addons/modular_weapons_3d/weapon_visual_animator_3d.gd" id="8_anim"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_wp"]
-size = Vector3(0.11, 0.22, 0.42)
+size = Vector3(0.11, 0.25, 0.42)
 
 [sub_resource type="Gradient" id="Grad_spray"]
 offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
@@ -43,13 +44,14 @@ mass = 1.1
 continuous_cd = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=856298928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.04)
 shape = SubResource("BoxShape_wp")
 
 [node name="Muzzle" type="Marker3D" parent="." unique_id=257741585]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -0.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0515, -0.254)
 
 [node name="SprayParticles" type="GPUParticles3D" parent="." unique_id=1705739581]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -0.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0515, -0.245)
 emitting = false
 amount = 34
 lifetime = 0.35
@@ -69,9 +71,17 @@ max_distance = 18.0
 script = ExtResource("5_snd")
 preset_id = &"water_bubbles"
 
-[node name="Grabbable3D" type="Node" parent="." unique_id=1320468378]
+[node name="Grabbable3D" type="Node" parent="." unique_id=1320468378 node_paths=PackedStringArray("grip_point", "left_grip_point")]
 script = ExtResource("1_grab")
 definition = ExtResource("2_def")
+grip_point = NodePath("../GripPoint")
+left_grip_point = NodePath("../LeftHandGrip")
+
+[node name="GripPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0626, 0.1049)
+
+[node name="LeftHandGrip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, -0.095)
 
 [node name="ModularWeapon3D" type="Node" parent="." unique_id=1037835805 node_paths=PackedStringArray("grabbable", "muzzle_marker", "fire_particles", "fire_sound", "hit_sound")]
 script = ExtResource("3_weap")
@@ -82,4 +92,15 @@ fire_particles = NodePath("../SprayParticles")
 fire_sound = NodePath("../FireSound")
 hit_sound = NodePath("../HitSound")
 
-[node name="LowPolyModel" type="Node3D" parent="." unique_id=876339736 instance=ExtResource("7_o715h")]
+[node name="Model" parent="." unique_id=876339736 instance=ExtResource("7_o715h")]
+transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, 0, 0, 0)
+
+[node name="WeaponVisualAnimator3D" type="Node" parent="." node_paths=PackedStringArray("weapon", "model_root")]
+script = ExtResource("8_anim")
+weapon = NodePath("../ModularWeapon3D")
+model_root = NodePath("../Model")
+fire_animation = &"Fire_Squirt"
+ammo_scale_node_name = &"Scale_Water_Liquid"
+ammo_min_scale_y = 0.12
+ammo_max_scale_y = 1.0
+pump_animation = &"Pump_Pressurize"

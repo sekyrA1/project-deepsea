@@ -26,6 +26,13 @@ var _glow_light: OmniLight3D = null
 var _sfx: SpatialSoundEmitter3D = null
 var _time: float = 0.0
 
+static var _shared_base_mat: StandardMaterial3D = null
+static var _shared_base_mesh: CylinderMesh = null
+static var _shared_bulb_mesh: SphereMesh = null
+static var _shared_col_shape: SphereShape3D = null
+static var _shared_inter_shape: SphereShape3D = null
+static var _shared_bulb_mats: Dictionary = {}
+
 
 func _ready() -> void:
 	add_to_group(&"bio_interactables")
@@ -45,8 +52,12 @@ func _process(delta: float) -> void:
 	if _flare_remaining > 0.0:
 		_flare_remaining = maxf(0.0, _flare_remaining - delta)
 		if _glow_light != null:
-			_glow_light.light_energy = 6.5 if _flare_remaining > 0.0 else 0.5
-			_glow_light.omni_range = 42.0 if _flare_remaining > 0.0 else 8.0
+			if _flare_remaining > 0.0:
+				_glow_light.visible = true
+				_glow_light.light_energy = 6.5
+				_glow_light.omni_range = 42.0
+			else:
+				_glow_light.visible = false
 
 	if _bulb_mesh != null and is_ready_to_use:
 		var pulse: float = 1.0 + sin(_time * 3.0) * 0.06
@@ -65,6 +76,18 @@ func _on_interacted(interactor: Node) -> void:
 		BioType.LUMINOUS_SPORE_BULB:
 			is_ready_to_use = false
 			_flare_remaining = 45.0
+			if _glow_light == null:
+				_glow_light = OmniLight3D.new()
+				_glow_light.position = Vector3(0.0, 1.4, 0.0)
+				_glow_light.light_color = Color(1.0, 0.68, 0.22, 1.0)
+				_glow_light.shadow_enabled = false
+				_glow_light.distance_fade_enabled = true
+				_glow_light.distance_fade_begin = 46.0
+				_glow_light.distance_fade_length = 16.0
+				add_child(_glow_light)
+			_glow_light.visible = true
+			_glow_light.light_energy = 6.5
+			_glow_light.omni_range = 42.0
 			if _is_authoritative():
 				_spawn_bio_drop(SCENE_SCRAP_PEARL)
 		BioType.ACID_GLAND_SAC:
@@ -108,7 +131,9 @@ func _spawn_bio_drop(scene_path: String) -> void:
 	if inst == null:
 		return
 	inst.set_meta(&"_dynamic_sync", true)
-	var parent_t: Node = get_tree().current_scene if get_tree() != null else get_parent()
+	var parent_t: Node = get_tree().current_scene if get_tree() != null else null
+	if parent_t == null:
+		parent_t = get_parent()
 	if parent_t != null:
 		parent_t.add_child(inst)
 		inst.global_position = global_position + Vector3(0.0, 1.4, 0.0)
@@ -122,7 +147,7 @@ func _apply_state_visuals() -> void:
 	if _bulb_mesh != null:
 		_bulb_mesh.scale = Vector3.ONE if is_ready_to_use else Vector3(0.62, 0.45, 0.62)
 	if _glow_light != null and _flare_remaining <= 0.0:
-		_glow_light.light_energy = 2.2 if is_ready_to_use else 0.35
+		_glow_light.visible = false
 
 
 func _build_visuals_and_interaction() -> void:
@@ -139,52 +164,52 @@ func _build_visuals_and_interaction() -> void:
 			prompt = "[E] Colher Glândula Ácida (Âmbar / Risco)"
 			col_light = Color(0.55, 1.0, 0.16, 1.0)
 
-	var base_mat := StandardMaterial3D.new()
-	base_mat.albedo_color = Color(0.14, 0.18, 0.18, 1.0)
-	base_mat.roughness = 0.90
+	if _shared_base_mat == null:
+		_shared_base_mat = StandardMaterial3D.new()
+		_shared_base_mat.albedo_color = Color(0.14, 0.18, 0.18, 1.0)
+		_shared_base_mat.roughness = 0.90
+		_shared_col_shape = SphereShape3D.new()
+		_shared_col_shape.radius = 0.85
+		_shared_inter_shape = SphereShape3D.new()
+		_shared_inter_shape.radius = 1.55
+		_shared_base_mesh = CylinderMesh.new()
+		_shared_base_mesh.top_radius = 0.72
+		_shared_base_mesh.bottom_radius = 1.05
+		_shared_base_mesh.height = 0.75
+		_shared_base_mesh.radial_segments = 6
+		_shared_bulb_mesh = SphereMesh.new()
+		_shared_bulb_mesh.radius = 0.72
+		_shared_bulb_mesh.height = 1.3
+		_shared_bulb_mesh.radial_segments = 6
+		_shared_bulb_mesh.rings = 3
 
-	var bulb_mat := StandardMaterial3D.new()
-	bulb_mat.albedo_color = col_light
-	bulb_mat.roughness = 0.38
-	bulb_mat.emission_enabled = true
-	bulb_mat.emission = col_light
-	bulb_mat.emission_energy_multiplier = 2.0
+	var bkey: int = int(bio_type)
+	var bulb_mat: StandardMaterial3D = _shared_bulb_mats.get(bkey, null) as StandardMaterial3D
+	if bulb_mat == null:
+		bulb_mat = StandardMaterial3D.new()
+		bulb_mat.albedo_color = col_light
+		bulb_mat.roughness = 0.38
+		bulb_mat.emission_enabled = true
+		bulb_mat.emission = col_light
+		bulb_mat.emission_energy_multiplier = 2.2
+		_shared_bulb_mats[bkey] = bulb_mat
 
 	var col := CollisionShape3D.new()
-	var sp := SphereShape3D.new()
-	sp.radius = 0.85
-	col.shape = sp
+	col.shape = _shared_col_shape
 	col.position = Vector3(0.0, 0.85, 0.0)
 	add_child(col)
 
 	var base_mi := MeshInstance3D.new()
-	var bm := CylinderMesh.new()
-	bm.top_radius = 0.72
-	bm.bottom_radius = 1.05
-	bm.height = 0.75
-	bm.radial_segments = 6
-	base_mi.mesh = bm
-	base_mi.material_override = base_mat
+	base_mi.mesh = _shared_base_mesh
+	base_mi.material_override = _shared_base_mat
 	base_mi.position = Vector3(0.0, 0.38, 0.0)
 	add_child(base_mi)
 
 	_bulb_mesh = MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.72
-	sm.height = 1.3
-	sm.radial_segments = 6
-	sm.rings = 3
-	_bulb_mesh.mesh = sm
+	_bulb_mesh.mesh = _shared_bulb_mesh
 	_bulb_mesh.material_override = bulb_mat
 	_bulb_mesh.position = Vector3(0.0, 1.15, 0.0)
 	add_child(_bulb_mesh)
-
-	_glow_light = OmniLight3D.new()
-	_glow_light.position = Vector3(0.0, 1.4, 0.0)
-	_glow_light.light_color = col_light
-	_glow_light.light_energy = 2.2
-	_glow_light.omni_range = 14.0
-	add_child(_glow_light)
 
 	_interactable = Interactable3D.new()
 	_interactable.name = "BioInteractable"
@@ -193,9 +218,7 @@ func _build_visuals_and_interaction() -> void:
 	_interactable.action_prompt = prompt
 	_interactable.hold_duration = 0.45
 	var icol := CollisionShape3D.new()
-	var isp := SphereShape3D.new()
-	isp.radius = 1.55
-	icol.shape = isp
+	icol.shape = _shared_inter_shape
 	icol.position = Vector3(0.0, 1.1, 0.0)
 	_interactable.add_child(icol)
 	add_child(_interactable)

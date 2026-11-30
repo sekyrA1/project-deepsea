@@ -19,7 +19,29 @@ var slots: Array[Grabbable3D] = []
 var active_slot: int = 0
 var held_item: Grabbable3D = null
 var network_proxy_mode: bool = false
-var socket_driven: bool = false
+var socket_driven: bool = true
+var hand_socket: Node3D = null
+
+
+func set_hand_socket(socket: Node3D) -> void:
+	hand_socket = socket
+	if held_item != null and is_instance_valid(held_item) and hand_socket != null:
+		held_item.attach_to_hand_socket(hand_socket, _get_item_socket_local_xf(held_item))
+
+
+func _get_item_socket_local_xf(item: Grabbable3D) -> Transform3D:
+	if item == null:
+		return Transform3D.IDENTITY
+	var item_rot: Basis = item.get_grip_rotation_basis() if item.has_method(&"get_grip_rotation_basis") else Basis.IDENTITY
+	var item_pos: Vector3 = item.get_grip_position_offset() if item.has_method(&"get_grip_position_offset") else Vector3.ZERO
+	return Transform3D(item_rot, item_pos)
+
+
+func _attach_active_item_to_socket() -> void:
+	if held_item == null or not is_instance_valid(held_item):
+		return
+	var target_socket: Node3D = hand_socket if (hand_socket != null and is_instance_valid(hand_socket)) else self
+	held_item.attach_to_hand_socket(target_socket, _get_item_socket_local_xf(held_item))
 
 
 func _ready() -> void:
@@ -54,40 +76,17 @@ func _physics_process(delta: float) -> void:
 			changed = true
 			continue
 		if i != active_slot:
-			slot_item.body.global_position = global_position
+			if not slot_item.is_socket_attached():
+				slot_item.body.global_position = global_position
 	if changed:
 		_sync_held_reference()
 		slots_changed.emit()
 
-	if network_proxy_mode or socket_driven or held_item == null:
+	# Objetos na mao sao 100% guiados por socket + animacao, sem fisica ativa enquanto segurados.
+	if network_proxy_mode or held_item == null:
 		return
-
-	var target_xf := get_target_hold_transform(held_item)
-	var clamped_origin := _clamp_position_inside_walls(target_xf.origin, 0.12)
-	var displacement := clamped_origin - held_item.body.global_position
-	# Se o objeto ficou preso atrás de uma parede ou longe demais, solta naturalmente
-	if displacement.length() > max_hold_distance:
-		var is_remote_holder := holder_body != null and multiplayer.has_multiplayer_peer() and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer) and not holder_body.is_multiplayer_authority()
-		if is_remote_holder:
-			held_item.body.global_position = global_position
-			held_item.body.linear_velocity = Vector3.ZERO
-			return
-		drop_current_item()
-		return
-
-	var desired_vel := displacement * follow_stiffness
-	if desired_vel.length() > 18.0:
-		desired_vel = desired_vel.normalized() * 18.0
-	held_item.body.linear_velocity = desired_vel
-	held_item.body.angular_velocity = Vector3.ZERO
-
-	var cur_quat := held_item.body.global_basis.orthonormalized().get_rotation_quaternion()
-	var target_basis := target_xf.basis.orthonormalized()
-	var target_quat := target_basis.get_rotation_quaternion()
-	if cur_quat.dot(target_quat) < 0.0:
-		target_quat = -target_quat
-	var rot_alpha := clampf(1.0 - exp(-rotation_lerp_speed * delta), 0.0, 1.0)
-	held_item.body.global_basis = Basis(cur_quat.slerp(target_quat, rot_alpha)).orthonormalized()
+	if not held_item.is_socket_attached():
+		_attach_active_item_to_socket()
 
 
 func get_target_hold_transform(item: Grabbable3D) -> Transform3D:
@@ -140,10 +139,7 @@ func select_slot(slot_idx: int) -> bool:
 	_sync_held_reference()
 	if held_item != null and is_instance_valid(held_item):
 		held_item.set_stowed(false, network_proxy_mode)
-		if is_instance_valid(held_item.body):
-			held_item.body.global_position = get_target_hold_position(held_item)
-			held_item.body.linear_velocity = Vector3.ZERO
-			held_item.body.angular_velocity = Vector3.ZERO
+		_attach_active_item_to_socket()
 	slots_changed.emit()
 	return true
 
@@ -166,11 +162,9 @@ func grab_item(item: Grabbable3D) -> bool:
 	slots[target_idx] = item
 	item.on_grabbed(holder_body if holder_body != null else self, self)
 	item.set_stowed(target_idx != active_slot, network_proxy_mode)
-	if is_instance_valid(item.body):
-		item.body.global_position = get_target_hold_position(item)
-		item.body.linear_velocity = Vector3.ZERO
-		item.body.angular_velocity = Vector3.ZERO
 	_sync_held_reference()
+	if target_idx == active_slot:
+		_attach_active_item_to_socket()
 	item_grabbed.emit(item)
 	slots_changed.emit()
 	return true
@@ -186,11 +180,14 @@ func drop_current_item(inherited_velocity: Vector3 = Vector3.ZERO) -> Grabbable3
 	if held_item == null:
 		return null
 	var item := held_item
-	if is_instance_valid(item.body):
-		item.body.global_position = _clamp_position_inside_walls(item.body.global_position, 0.18)
-		item.body.reset_physics_interpolation()
+	var release_xf: Transform3D = item.body.global_transform if (is_instance_valid(item.body) and item.body.is_inside_tree()) else global_transform
+	release_xf.origin = _clamp_position_inside_walls(release_xf.origin, 0.18)
 	slots[active_slot] = null
 	_sync_held_reference()
+	if item.is_socket_attached():
+		item.detach_from_hand_socket(null, release_xf, true)
+	elif is_instance_valid(item.body):
+		item.body.global_transform = release_xf
 	item.on_released(inherited_velocity)
 	item_dropped.emit(item)
 	slots_changed.emit()
@@ -294,6 +291,8 @@ func apply_network_slots(new_slots: Array[Grabbable3D], next_active: int) -> voi
 			changed = true
 			if prev_slot != null and is_instance_valid(prev_slot) and not new_slots.has(prev_slot):
 				if prev_slot.current_hand_holder == self:
+					if prev_slot.is_socket_attached():
+						prev_slot.detach_from_hand_socket()
 					prev_slot.current_holder = null
 					prev_slot.current_hand_holder = null
 					prev_slot.set_stowed(false, true)
@@ -304,5 +303,7 @@ func apply_network_slots(new_slots: Array[Grabbable3D], next_active: int) -> voi
 			incoming.set_stowed(i != safe_active, true)
 	active_slot = safe_active
 	_sync_held_reference()
+	if held_item != null and is_instance_valid(held_item):
+		_attach_active_item_to_socket()
 	if changed:
 		slots_changed.emit()

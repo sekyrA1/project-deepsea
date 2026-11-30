@@ -1,8 +1,10 @@
-[gd_resource type="Resource" script_class="ItemDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
 
 [ext_resource type="Script" path="res://addons/fp_interaction_physics/item_definition.gd" id="1_def"]
-
 [ext_resource type="Texture2D" path="res://assets/icons/items/icon_cast_iron_pan.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_hold_weapon_melee.tres" id="3_hold"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_equip_draw.tres" id="4_equip"]
+[ext_resource type="Resource" path="res://game/submarine_coop/data/fp_animations/fp_weapon_melee_swing.tres" id="5_swing"]
 
 [resource]
 script = ExtResource("1_def")
@@ -13,3 +15,7 @@ tags = Array[StringName]([&"weapon", &"weapon_melee", &"heavy"])
 throw_impulse = 13.0
 use_recoil_impulse = 0.0
 grip_rotation_degrees = Vector3(12, 0, 0)
+two_handed = true
+hold_animation_clip = ExtResource("3_hold")
+equip_animation_clip = ExtResource("4_equip")
+melee_swing_clip = ExtResource("5_swing")

@@ -1,3 +1,4 @@
+@tool
 class_name AbyssalBiomeCatalog
 extends RefCounted
 ## Catalogo deterministico dos 11 biomas (reais + irreais, Low-Poly Suspense Semi-Horror Arcade):

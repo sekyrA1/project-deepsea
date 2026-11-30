@@ -1,0 +1,201 @@
+[gd_resource type="Resource" script_class="AbyssalBiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/environment/biome_environment_module.gd" id="1_7nynb"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/spawners/biome_feature_spawner.gd" id="2_hyr8k"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/spawners/feature_spawner_builtin.gd" id="3_nb0jd"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/props/biome_prop_layer.gd" id="4_5f435"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/abyssal_biome_definition.gd" id="5_diwtp"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/biome_surface_rule.gd" id="6_osubg"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/surface_rule_coastline.gd" id="7_uvkru"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/surface/surface_rule_accent_veins.gd" id="8_ucknm"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/biome_terrain_modifier.gd" id="9_rpara"]
+[ext_resource type="Script" path="res://addons/endless_sector_3d/biome_modules/terrain/terrain_mod_radial_island.gd" id="10_ec5qs"]
+
+[sub_resource type="Resource" id="Resource_n41sb"]
+script = ExtResource("1_7nynb")
+effect_kind = 1
+intensity = 0.55
+
+[sub_resource type="Resource" id="Resource_4koo2"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 21
+spawner_name = "BiomeLandmark"
+category = 0
+spawn_chance = 1.0
+
+[sub_resource type="Resource" id="Resource_1ltjg"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 8
+spawner_name = "CarnivorousPlants"
+category = 3
+spawn_chance = 0.55
+
+[sub_resource type="Resource" id="Resource_rkyfs"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 9
+spawner_name = "BioObjects"
+category = 1
+spawn_chance = 1.0
+max_count = 2
+
+[sub_resource type="Resource" id="Resource_w8utb"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 12
+spawner_name = "HiddenChests"
+category = 5
+spawn_chance = 0.44
+
+[sub_resource type="Resource" id="Resource_0uakd"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 10
+spawner_name = "MimicChests"
+category = 3
+spawn_chance = 0.18
+
+[sub_resource type="Resource" id="Resource_x5hup"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 11
+spawner_name = "RareRelicShrine"
+spawn_chance = 0.09
+guaranteed_cells = Array[Vector2i]([Vector2i(1, -2)])
+
+[sub_resource type="Resource" id="Resource_k6ck3"]
+script = ExtResource("3_nb0jd")
+spawner_name = "ReactiveFishSchool"
+category = 1
+spawn_chance = 0.65
+guaranteed_cells = Array[Vector2i]([Vector2i(1, -1)])
+
+[sub_resource type="Resource" id="Resource_sdumr"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 1
+spawner_name = "PassiveManta"
+category = 1
+spawn_chance = 0.0
+guaranteed_cells = Array[Vector2i]([Vector2i(-1, -1)])
+
+[sub_resource type="Resource" id="Resource_tyok6"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 4
+spawner_name = "SurfaceSosFlare"
+spawn_chance = 1.0
+
+[sub_resource type="Resource" id="Resource_eepnh"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 5
+spawner_name = "AncientBeacon"
+spawn_chance = 0.35
+guaranteed_cells = Array[Vector2i]([Vector2i(1, -1)])
+
+[sub_resource type="Resource" id="Resource_0y6l6"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 6
+spawner_name = "HullVault"
+spawn_chance = 0.0
+guaranteed_cells = Array[Vector2i]([Vector2i(0, -2)])
+
+[sub_resource type="Resource" id="Resource_1ojke"]
+script = ExtResource("3_nb0jd")
+builtin_kind = 7
+spawner_name = "VoidPillar"
+spawn_chance = 0.0
+guaranteed_cells = Array[Vector2i]([Vector2i(-1, -2)])
+
+[sub_resource type="Resource" id="Resource_j1hlj"]
+script = ExtResource("4_5f435")
+layer_name = "RocksMultiMesh"
+probability = 0.24
+ignore_slope_check = true
+min_scale = 2.2
+max_scale = 6.2
+height_scale_range = Vector2(0.75, 1.85)
+y_embed_factor = 0.22
+roughness = 0.9
+metallic = 0.06
+
+[sub_resource type="Resource" id="Resource_8ordj"]
+script = ExtResource("4_5f435")
+layer_name = "CoralsMultiMesh"
+mesh_preset = 1
+probability = 0.58
+max_scale = 5.2
+height_scale_range = Vector2(0.9, 1.7)
+roughness = 0.76
+emission_energy = 0.22
+color_source = 1
+
+[sub_resource type="Resource" id="Resource_lkaqa"]
+script = ExtResource("4_5f435")
+layer_name = "KelpMultiMesh"
+mesh_preset = 2
+use_kelp_sway_shader = true
+probability = 0.54
+min_scale = 1.4
+max_scale = 2.6
+height_scale_range = Vector2(1.4, 2.2)
+tilt_radians = 0.0
+color_source = 2
+
+[sub_resource type="Resource" id="Resource_1a82a"]
+script = ExtResource("7_uvkru")
+
+[sub_resource type="Resource" id="Resource_aclvu"]
+script = ExtResource("8_ucknm")
+noise_threshold = 0.28
+gain = 2.3
+min_biome_emit_strength = 0.18
+
+[sub_resource type="Resource" id="Resource_o4jiv"]
+script = ExtResource("10_ec5qs")
+is_surface_archipelago = true
+outer_radius = 240.0
+plateau_radius = 70.0
+enable_satellites = true
+
+[resource]
+script = ExtResource("5_diwtp")
+biome_id = &"fog_archipelago"
+biome_index = 1
+display_name = "Arquipélago Nebuloso"
+subtitle = "Surface Fog Islands"
+background_color = Color(0.018, 0.036, 0.044, 1)
+ambient_light_color = Color(0.18, 0.25, 0.28, 1)
+ambient_light_energy = 0.22
+fog_light_color = Color(0.085, 0.145, 0.165, 1)
+fog_density = 0.026
+directional_light_color = Color(0.52, 0.64, 0.7, 1)
+directional_light_energy = 0.16
+volumetric_fog_density = 0.022
+volumetric_fog_albedo = Color(0.32, 0.44, 0.48, 1)
+volumetric_fog_emission = Color(0.012, 0.022, 0.028, 1)
+volumetric_fog_anisotropy = 0.48
+volumetric_fog_length = 82.0
+volumetric_fog_detail_spread = 2.2
+volumetric_fog_ambient_inject = 0.45
+volumetric_fog_sky_affect = 0.35
+god_ray_color = Color(0.62, 0.8, 0.9, 1)
+rock_primary_color = Color(0.34, 0.36, 0.33, 1)
+rock_secondary_color = Color(0.18, 0.2, 0.21, 1)
+bio_moss_color = Color(0.24, 0.44, 0.24, 1)
+metal_rust_color = Color(0.58, 0.34, 0.18, 1)
+accent_glow_color = Color(1, 0.76, 0.28, 1)
+accent_emission_energy = 1.65
+bio_emission_strength = 0.05
+target_seabed_depth = -12.0
+preferred_chunk_indices = PackedInt32Array(0)
+terrain_archetypes = PackedInt32Array(6, 6, 3)
+ambient_heat_multiplier = 0.95
+current_strength = 0.55
+enemy_scene_paths = PackedStringArray("res://game/submarine_coop/creatures/creature_boxer_crab.tscn", "res://game/submarine_coop/creatures/creature_puffer_chomp.tscn", "res://game/submarine_coop/creatures/creature_rust_barnacle_crawler.tscn")
+hazard_scene_paths = PackedStringArray("res://game/submarine_coop/hazards/hazard_naval_mine.tscn", "res://game/submarine_coop/hazards/hazard_debris_cable.tscn")
+loot_scene_paths = PackedStringArray("res://game/submarine_coop/items/item_abyssal_crystal.tscn", "res://game/submarine_coop/items/item_scrap_pearl.tscn", "res://game/submarine_coop/items/item_hull_kit.tscn", "res://game/submarine_coop/items/item_coal.tscn", "res://game/submarine_coop/items/item_bio_amber.tscn", "res://game/submarine_coop/items/item_ancient_relic.tscn")
+tool_loot_scene_paths = PackedStringArray("res://game/submarine_coop/stations/node_harvestable_crystal.tscn")
+nest_scene_paths = PackedStringArray("res://game/submarine_coop/hazards/creature_nest.tscn")
+hazard_density_mult = 0.95
+loot_density_mult = 1.15
+min_distance_from_bunker = 320.0
+terrain_modifiers = Array[ExtResource("9_rpara")]([SubResource("Resource_o4jiv")])
+surface_rules = Array[ExtResource("6_osubg")]([SubResource("Resource_1a82a"), SubResource("Resource_aclvu")])
+prop_layers = Array[ExtResource("4_5f435")]([SubResource("Resource_j1hlj"), SubResource("Resource_8ordj"), SubResource("Resource_lkaqa")])
+feature_spawners = Array[ExtResource("2_hyr8k")]([SubResource("Resource_4koo2"), SubResource("Resource_1ltjg"), SubResource("Resource_rkyfs"), SubResource("Resource_w8utb"), SubResource("Resource_0uakd"), SubResource("Resource_x5hup"), SubResource("Resource_k6ck3"), SubResource("Resource_sdumr"), SubResource("Resource_tyok6"), SubResource("Resource_eepnh"), SubResource("Resource_0y6l6"), SubResource("Resource_1ojke")])
+environment_modules = Array[ExtResource("1_7nynb")]([SubResource("Resource_n41sb")])

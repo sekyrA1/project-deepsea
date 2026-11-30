@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FPIKAnimationClip" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fp_ik_animator/fp_ik_animation_clip.gd" id="1_clip"]
+
+[resource]
+script = ExtResource("1_clip")
+clip_name = "fp_inspect_item"
+duration_sec = 2.0
+fps = 30
+loop = false
+default_blend_in = 0.2
+default_blend_out = 0.22
+is_additive = false
+limb_mask = 63
+keyframes = Array[Dictionary]([{
+"easing": 3,
+"pose": {
+"camera_punch_deg": Vector3(0, 0, 0),
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(-0.42, -0.45, -0.08),
+"left_finger_pose": 0,
+"left_grip": 0.2,
+"left_hand_pos": Vector3(-0.23, -0.19, -0.315),
+"left_hand_rot_deg": Vector3(-16, -8, 0),
+"left_ik_weight": 1.0,
+"right_elbow_pos": Vector3(0.42, -0.45, -0.08),
+"right_finger_pose": 0,
+"right_grip": 1.0,
+"right_hand_pos": Vector3(0.23, -0.19, -0.315),
+"right_hand_rot_deg": Vector3(-16, 8, 0),
+"right_ik_weight": 1.0
+},
+"time": 0.0
+}, {
+"easing": 3,
+"pose": {
+"camera_punch_deg": Vector3(0.8, 0, 0),
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(-0.32, -0.36, -0.12),
+"left_finger_pose": 0,
+"left_grip": 0.65,
+"left_hand_pos": Vector3(-0.11, -0.10, -0.30),
+"left_hand_rot_deg": Vector3(-8, 36, 18),
+"left_ik_weight": 1.0,
+"right_elbow_pos": Vector3(0.32, -0.36, -0.12),
+"right_finger_pose": 0,
+"right_grip": 1.0,
+"right_hand_pos": Vector3(0.08, -0.09, -0.29),
+"right_hand_rot_deg": Vector3(-10, -48, -28),
+"right_ik_weight": 1.0
+},
+"time": 0.75
+}, {
+"easing": 3,
+"pose": {
+"camera_punch_deg": Vector3(0.5, 0, 0),
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(-0.34, -0.38, -0.12),
+"left_finger_pose": 0,
+"left_grip": 0.55,
+"left_hand_pos": Vector3(-0.12, -0.11, -0.31),
+"left_hand_rot_deg": Vector3(-12, 24, 10),
+"left_ik_weight": 1.0,
+"right_elbow_pos": Vector3(0.34, -0.38, -0.12),
+"right_finger_pose": 0,
+"right_grip": 1.0,
+"right_hand_pos": Vector3(0.09, -0.10, -0.29),
+"right_hand_rot_deg": Vector3(14, 38, 22),
+"right_ik_weight": 1.0
+},
+"time": 1.4
+}, {
+"easing": 3,
+"pose": {
+"camera_punch_deg": Vector3(0, 0, 0),
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(-0.42, -0.45, -0.08),
+"left_finger_pose": 0,
+"left_grip": 0.1,
+"left_hand_pos": Vector3(-0.23, -0.19, -0.315),
+"left_hand_rot_deg": Vector3(-16, -8, 0),
+"left_ik_weight": 1.0,
+"right_elbow_pos": Vector3(0.42, -0.45, -0.08),
+"right_finger_pose": 0,
+"right_grip": 1.0,
+"right_hand_pos": Vector3(0.23, -0.19, -0.315),
+"right_hand_rot_deg": Vector3(-16, 8, 0),
+"right_ik_weight": 1.0
+},
+"time": 2.0
+}])
+events = Array[Dictionary]([{
+"event_name": &"inspect_peak",
+"payload": "",
+"time": 0.75
+}])

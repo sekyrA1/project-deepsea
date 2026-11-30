@@ -1,0 +1,173 @@
+[gd_resource type="Resource" script_class="FPIKAnimationClip" format=3]
+
+[ext_resource type="Script" path="res://addons/fp_ik_animator/fp_ik_animation_clip.gd" id="1_jginf"]
+
+[resource]
+script = ExtResource("1_jginf")
+clip_name = "fp_hold_two_hand_heavy"
+duration_sec = 2.6
+loop = true
+default_blend_in = 0.16
+keyframes = Array[Dictionary]([{
+"easing": 3,
+"pose": {
+"camera_punch_deg": Vector3(0, 0, 0),
+"finger_bone_offsets_deg": {},
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(-0.4, -0.46, -0.02),
+"left_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"left_finger_pose": 0,
+"left_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"left_grip": 1.0,
+"left_hand_close": 0.9400000000000001,
+"left_hand_pos": Vector3(-0.145, -0.205, -0.285),
+"left_hand_rot_deg": Vector3(32.60123, 73.37279, -73.36991),
+"left_ik_weight": 1.0,
+"right_elbow_pos": Vector3(0.4, -0.46, -0.02),
+"right_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"right_finger_pose": 0,
+"right_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"right_grip": 1.0,
+"right_hand_close": 0.9600000000000001,
+"right_hand_pos": Vector3(0.155, -0.205, -0.275),
+"right_hand_rot_deg": Vector3(31.580944, -64.41958, 77.75019),
+"right_ik_weight": 1.0,
+"use_custom_left_fingers": false,
+"use_custom_right_fingers": false,
+"use_hand_close_rig": true
+},
+"time": 0.0
+}, {
+"easing": 3,
+"pose": {
+"camera_punch_deg": Vector3(0, 0, 0),
+"finger_bone_offsets_deg": {},
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(-0.41, -0.45, -0.02),
+"left_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"left_finger_pose": 0,
+"left_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"left_grip": 1.0,
+"left_hand_close": 0.9400000000000001,
+"left_hand_pos": Vector3(-0.148, -0.193, -0.29),
+"left_hand_rot_deg": Vector3(33.60123, 73.37279, -74.36991),
+"left_ik_weight": 1.0,
+"right_elbow_pos": Vector3(0.41, -0.45, -0.02),
+"right_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"right_finger_pose": 0,
+"right_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"right_grip": 1.0,
+"right_hand_close": 0.9600000000000001,
+"right_hand_pos": Vector3(0.158, -0.193, -0.28),
+"right_hand_rot_deg": Vector3(30.536646, -66.8664, 75.23132),
+"right_ik_weight": 1.0,
+"use_custom_left_fingers": false,
+"use_custom_right_fingers": false,
+"use_hand_close_rig": true
+},
+"time": 1.3
+}, {
+"easing": 3,
+"pose": {
+"camera_punch_deg": Vector3(0, 0, 0),
+"finger_bone_offsets_deg": {},
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(-0.4, -0.46, -0.02),
+"left_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"left_finger_pose": 0,
+"left_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"left_grip": 1.0,
+"left_hand_close": 0.9400000000000001,
+"left_hand_pos": Vector3(-0.145, -0.205, -0.285),
+"left_hand_rot_deg": Vector3(32.60123, 73.37279, -73.36991),
+"left_ik_weight": 1.0,
+"right_elbow_pos": Vector3(0.4, -0.46, -0.02),
+"right_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"right_finger_pose": 0,
+"right_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"right_grip": 1.0,
+"right_hand_close": 0.9600000000000001,
+"right_hand_pos": Vector3(0.155, -0.205, -0.275),
+"right_hand_rot_deg": Vector3(31.580944, -64.41958, 77.75019),
+"right_ik_weight": 1.0,
+"use_custom_left_fingers": false,
+"use_custom_right_fingers": false,
+"use_hand_close_rig": true
+},
+"time": 2.6
+}])

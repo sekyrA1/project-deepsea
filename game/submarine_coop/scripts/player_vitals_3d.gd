@@ -58,6 +58,9 @@ const UNDERWATER_POST_SHADER: Shader = preload("res://assets/shaders/underwater_
 
 var current_hp: float = 100.0
 var current_oxygen: float = 100.0
+var armor_damage_reduction: float = 0.0
+var _base_max_oxygen: float = 100.0
+var _base_oxygen_drain_per_sec: float = 1.45
 var is_downed: bool = false
 var downed_reason: String = ""
 var recovery_remaining: float = 0.0
@@ -125,6 +128,8 @@ func _ready() -> void:
 			camera_juice = character.camera_juice
 
 	current_hp = max_hp
+	_base_max_oxygen = max_oxygen
+	_base_oxygen_drain_per_sec = oxygen_drain_per_sec
 	current_oxygen = max_oxygen
 	time_since_last_damage = hp_regen_delay_sec
 
@@ -206,6 +211,16 @@ func get_oxygen_ratio() -> float:
 
 func set_diving_mask(enabled: bool) -> void:
 	has_diving_mask = enabled
+
+
+func apply_equipment_modifiers(bonus_o2: float, drain_mult: float, armor_red: float, diving_mask: bool) -> void:
+	var prev_ratio: float = get_oxygen_ratio()
+	max_oxygen = maxf(25.0, _base_max_oxygen + maxf(0.0, bonus_o2))
+	oxygen_drain_per_sec = maxf(0.25, _base_oxygen_drain_per_sec * clampf(drain_mult, 0.25, 2.0))
+	armor_damage_reduction = clampf(armor_red, 0.0, 0.75)
+	has_diving_mask = diving_mask
+	current_oxygen = clampf(prev_ratio * max_oxygen, 0.0, max_oxygen)
+	oxygen_changed.emit(current_oxygen, max_oxygen, get_oxygen_ratio())
 
 
 func is_submerged() -> bool:
@@ -421,8 +436,12 @@ func _apply_damage_local(amount: float, reason: String, continuous_tick: bool) -
 		var now: float = Time.get_ticks_msec() * 0.001
 		_reason_dedup_until[reason] = now + 0.50
 
+	var eff_amount: float = amount
+	if not continuous_tick and armor_damage_reduction > 0.0:
+		eff_amount = amount * (1.0 - clampf(armor_damage_reduction, 0.0, 0.75))
+
 	var prev_hp: float = current_hp
-	current_hp = maxf(0.0, current_hp - amount)
+	current_hp = maxf(0.0, current_hp - eff_amount)
 
 	if not continuous_tick:
 		_damage_flash_alpha = clampf(_damage_flash_alpha + clampf(amount / 35.0, 0.25, 0.85), 0.0, 0.95)

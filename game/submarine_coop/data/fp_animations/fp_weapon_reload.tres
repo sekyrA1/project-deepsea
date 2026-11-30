@@ -1,0 +1,238 @@
+[gd_resource type="Resource" script_class="FPIKAnimationClip" format=3]
+
+[ext_resource type="Script" path="res://addons/fp_ik_animator/fp_ik_animation_clip.gd" id="1_tskbn"]
+
+[resource]
+script = ExtResource("1_tskbn")
+clip_name = "fp_weapon_reload"
+duration_sec = 1.15
+default_blend_in = 0.08
+default_blend_out = 0.14
+is_additive = true
+limb_mask = 51
+keyframes = Array[Dictionary]([{
+"easing": 2,
+"pose": {
+"camera_punch_deg": Vector3(0, 0, 0),
+"finger_bone_offsets_deg": {},
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(0, 0, 0),
+"left_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"left_finger_pose": 0,
+"left_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"left_grip": 0.0,
+"left_hand_close": 0.0,
+"left_hand_pos": Vector3(0, 0, 0),
+"left_hand_rot_deg": Vector3(0, 0, 0),
+"left_ik_weight": 0.0,
+"right_elbow_pos": Vector3(0, 0, 0),
+"right_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"right_finger_pose": 0,
+"right_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"right_grip": 0.0,
+"right_hand_close": 0.0,
+"right_hand_pos": Vector3(0, 0, 0),
+"right_hand_rot_deg": Vector3(0, 0, 0),
+"right_ik_weight": 0.0,
+"use_custom_left_fingers": false,
+"use_custom_right_fingers": false,
+"use_hand_close_rig": false
+},
+"time": 0.0
+}, {
+"easing": 3,
+"pose": {
+"camera_punch_deg": Vector3(-0.6, 0.4, -0.5),
+"finger_bone_offsets_deg": {},
+"item_pos_offset": Vector3(0, -0.01, 0.01),
+"item_rot_offset_deg": Vector3(8, 6, 18),
+"left_elbow_pos": Vector3(0, 0, 0),
+"left_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"left_finger_pose": 0,
+"left_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"left_grip": 0.0,
+"left_hand_close": 0.0,
+"left_hand_pos": Vector3(-0.09, -0.14, 0.08),
+"left_hand_rot_deg": Vector3(-18, -20, -16),
+"left_ik_weight": 0.0,
+"right_elbow_pos": Vector3(0, 0, 0),
+"right_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"right_finger_pose": 0,
+"right_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"right_grip": 0.0,
+"right_hand_close": 0.0,
+"right_hand_pos": Vector3(-0.035, -0.045, 0.035),
+"right_hand_rot_deg": Vector3(14, 18, 26),
+"right_ik_weight": 0.0,
+"use_custom_left_fingers": false,
+"use_custom_right_fingers": false,
+"use_hand_close_rig": false
+},
+"time": 0.28
+}, {
+"easing": 4,
+"pose": {
+"camera_punch_deg": Vector3(1, -0.3, 0.6),
+"finger_bone_offsets_deg": {},
+"item_pos_offset": Vector3(0, 0.014, -0.008),
+"item_rot_offset_deg": Vector3(12, 0, 10),
+"left_elbow_pos": Vector3(0, 0, 0),
+"left_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"left_finger_pose": 0,
+"left_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"left_grip": 0.0,
+"left_hand_close": 0.0,
+"left_hand_pos": Vector3(-0.01, -0.02, 0.01),
+"left_hand_rot_deg": Vector3(6, 8, 6),
+"left_ik_weight": 0.0,
+"right_elbow_pos": Vector3(0, 0, 0),
+"right_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"right_finger_pose": 0,
+"right_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"right_grip": 0.0,
+"right_hand_close": 0.0,
+"right_hand_pos": Vector3(-0.02, -0.025, 0.02),
+"right_hand_rot_deg": Vector3(10, 12, 18),
+"right_ik_weight": 0.0,
+"use_custom_left_fingers": false,
+"use_custom_right_fingers": false,
+"use_hand_close_rig": false
+},
+"time": 0.68
+}, {
+"easing": 2,
+"pose": {
+"camera_punch_deg": Vector3(0, 0, 0),
+"finger_bone_offsets_deg": {},
+"item_pos_offset": Vector3(0, 0, 0),
+"item_rot_offset_deg": Vector3(0, 0, 0),
+"left_elbow_pos": Vector3(0, 0, 0),
+"left_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"left_finger_pose": 0,
+"left_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"left_grip": 0.0,
+"left_hand_close": 0.0,
+"left_hand_pos": Vector3(0, 0, 0),
+"left_hand_rot_deg": Vector3(0, 0, 0),
+"left_ik_weight": 0.0,
+"right_elbow_pos": Vector3(0, 0, 0),
+"right_finger_curls": {
+&"index": 0.24,
+&"little": 0.24,
+&"middle": 0.24,
+&"ring": 0.24,
+&"thumb": 0.24
+},
+"right_finger_pose": 0,
+"right_finger_splays": {
+&"index": 0.0,
+&"little": 0.0,
+&"middle": 0.0,
+&"ring": 0.0,
+&"thumb": 0.0
+},
+"right_grip": 0.0,
+"right_hand_close": 0.0,
+"right_hand_pos": Vector3(0, 0, 0),
+"right_hand_rot_deg": Vector3(0, 0, 0),
+"right_ik_weight": 0.0,
+"use_custom_left_fingers": false,
+"use_custom_right_fingers": false,
+"use_hand_close_rig": false
+},
+"time": 1.15
+}])
+events = Array[Dictionary]([{
+"event_name": &"sfx_reload_out",
+"payload": "mag_out",
+"time": 0.28
+}, {
+"event_name": &"sfx_reload_snap",
+"payload": "mag_in",
+"time": 0.68
+}])

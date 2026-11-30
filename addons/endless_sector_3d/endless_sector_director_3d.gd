@@ -26,7 +26,9 @@ const BUNKER_LENGTH_Z: float = 90.0
 const BUNKER_ANCHOR_CELL: Vector3i = Vector3i(0, 0, 0)
 const SCENE_BOSS_KRAKEN_PATH: String = "res://game/submarine_coop/creatures/creature_boss_kraken.tscn"
 const SCENE_BOSS_CORE_PATH: String = "res://game/submarine_coop/items/item_boss_core.tscn"
+const DEFAULT_BIOME_REGISTRY_PATH: String = "res://game/submarine_coop/data/biomes/biome_registry.tres"
 
+@export var biome_registry: AbyssalBiomeRegistry = null
 @export var bunker_chunk_scene: PackedScene
 @export var route_chunk_scenes: Array[PackedScene] = []
 @export var boss_chunk_scene: PackedScene
@@ -56,7 +58,11 @@ const SCENE_BOSS_CORE_PATH: String = "res://game/submarine_coop/items/item_boss_
 @export var near_lod_radius: int = 1
 @export var far_lod_radius: int = 3
 @export var recycle_radius: int = 4
-@export var max_chunks_per_frame: int = 2
+@export var max_chunks_per_frame: int = 1
+@export var frame_build_budget_ms: float = 3.5
+@export var max_entities_per_frame: int = 3
+@export var lod0_hysteresis_margin: int = 1
+@export var atmosphere_sample_interval_sec: float = 0.25
 @export var stream_radius_xz: int = 1
 @export var stream_radius_y: int = 1
 @export var recycle_radius_xz: int = 2
@@ -93,19 +99,24 @@ var _is_boss_defeated_in_sector: bool = false
 var _transition_lock: bool = false
 
 var _last_sub_cell_xz: Vector2i = Vector2i(999999, 999999)
+var _chunks_with_pending_spawns: Array[TerrainChunk] = []
+var _atmo_sample_accum: float = 999.0
+var _cached_atmo_sample: Dictionary = {}
+var _cached_atmo_pos: Vector3 = Vector3(999999.0, 0.0, 999999.0)
 var _stream_timer: float = 0.0
 var _creature_sync_timer: float = 0.0
 var _env_effect_time: float = 0.0
 var _env_duplicated: bool = false
 var _fallback_chunks_root: Node3D = null
 var _ocean_surface_mesh: MeshInstance3D = null
+var _volumetric_rays: BiomeVolumetricRays3D = null
 
 
 func _ready() -> void:
 	add_to_group(&"sector_directors")
-	_biomes = BiomeCatalog.create_default_biomes()
+	_load_biomes_from_registry()
 	active_world_seed = world_seed_base if world_seed_base != 0 else 4242
-	terrain_sampler = TerrainSampler.new(active_world_seed, _biomes)
+	terrain_sampler = TerrainSampler.new(active_world_seed, _biomes, biome_registry)
 
 	if economy_manager == null:
 		for n in get_tree().get_nodes_in_group(&"economy_managers"):
@@ -139,6 +150,17 @@ func _ready() -> void:
 		call_deferred(&"generate_current_sector")
 
 
+func _load_biomes_from_registry() -> void:
+	if biome_registry == null and ResourceLoader.exists(DEFAULT_BIOME_REGISTRY_PATH):
+		biome_registry = load(DEFAULT_BIOME_REGISTRY_PATH) as AbyssalBiomeRegistry
+	if biome_registry != null:
+		var reg_biomes: Array[BiomeDef] = biome_registry.get_active_biomes()
+		if not reg_biomes.is_empty():
+			_biomes = reg_biomes
+			return
+	_biomes = BiomeCatalog.create_default_biomes()
+
+
 func _ensure_ocean_surface() -> void:
 	if not show_ocean_surface:
 		return
@@ -158,6 +180,17 @@ func _ensure_ocean_surface() -> void:
 	_ocean_surface_mesh.position = Vector3(0.0, TerrainSampler.SEA_LEVEL_Y, 0.0)
 	var parent_target: Node = get_parent() if get_parent() is Node3D else self
 	parent_target.add_child.call_deferred(_ocean_surface_mesh)
+
+
+func _ensure_volumetric_rays() -> void:
+	if _volumetric_rays != null and is_instance_valid(_volumetric_rays):
+		return
+	if not is_inside_tree():
+		return
+	_volumetric_rays = BiomeVolumetricRays3D.new()
+	_volumetric_rays.name = "BiomeVolumetricRays"
+	var parent_target: Node = get_parent() if get_parent() is Node3D else self
+	parent_target.add_child(_volumetric_rays)
 
 
 func set_ocean_surface_visible(vis: bool) -> void:
@@ -193,7 +226,9 @@ func _process(delta: float) -> void:
 		_stream_timer = 0.0
 		_update_streaming(false)
 
-	_process_chunk_build_queue(max_chunks_per_frame)
+	var frame_deadline_usec: int = Time.get_ticks_usec() + int(maxf(0.5, frame_build_budget_ms) * 1000.0)
+	_process_chunk_build_queue(max_chunks_per_frame, frame_deadline_usec, true)
+	_process_deferred_entity_spawns(max_entities_per_frame, frame_deadline_usec)
 
 	if _is_authoritative() and _has_network_peers() and not multiplayer.get_peers().is_empty():
 		_creature_sync_timer += delta
@@ -312,9 +347,9 @@ func _build_initial_world(sector_idx: int, seed_val: int, is_authority: bool) ->
 	_last_sub_cell_xz = Vector2i(999999, 999999)
 
 	if terrain_sampler == null:
-		terrain_sampler = TerrainSampler.new(active_world_seed, _biomes)
+		terrain_sampler = TerrainSampler.new(active_world_seed, _biomes, biome_registry)
 	else:
-		terrain_sampler.configure(active_world_seed, _biomes)
+		terrain_sampler.configure(active_world_seed, _biomes, biome_registry)
 
 	var parent_target: Node3D = _get_chunks_parent()
 
@@ -351,10 +386,11 @@ func _build_initial_world(sector_idx: int, seed_val: int, is_authority: bool) ->
 func force_stream_update(snap_atmosphere: bool = false, build_all_immediate: bool = false) -> void:
 	_update_streaming(true)
 	if build_all_immediate:
-		_process_chunk_build_queue(9999)
+		_process_chunk_build_queue(9999, 0, false)
+		_process_deferred_entity_spawns(99999, 0)
 	else:
-		# Garante que todo o anel LOD0 proximo seja construido imediatamente no boot/teleporte
-		_build_all_pending_lod0_now()
+		# Garante terreno+colisao LOD0 no boot/teleporte, diferindo entidades pesadas para os proximos frames
+		_build_all_pending_lod0_now(true)
 	_update_atmosphere(1.0, snap_atmosphere)
 
 
@@ -366,16 +402,19 @@ func _update_streaming(force_check: bool) -> void:
 	_last_sub_cell_xz = sub_cell
 
 	var near_r: int = maxi(1, near_lod_radius)
+	var keep_lod0_r: int = near_r + maxi(0, lod0_hysteresis_margin)
 	var far_r: int = maxi(near_r + 1, far_lod_radius)
 	var rec_r: int = maxi(far_r + 1, recycle_radius)
 
-	# 1. Enfileira grade 2D (X, Z) com 2 aneis de LOD (LOD0 proximo, LOD1 horizonte)
+	# 1. Enfileira grade 2D (X, Z) com 2 aneis de LOD + histerese (evita destruir/recriar LOD0 na borda!)
 	for dx: int in range(-far_r, far_r + 1):
 		for dz: int in range(-far_r, far_r + 1):
 			var target_cell := Vector2i(sub_cell.x + dx, sub_cell.y + dz)
 			var cheb: int = maxi(absi(dx), absi(dz))
 			var desired_lod: int = 0 if cheb <= near_r else 1
 			var existing: TerrainChunk = _streamed_chunks.get(target_cell, null) as TerrainChunk
+			if existing != null and existing.current_lod == 0 and desired_lod == 1 and cheb <= keep_lod0_r:
+				continue
 			if existing == null or existing.current_lod != desired_lod:
 				_enqueue_chunk_build(target_cell, desired_lod, false)
 
@@ -427,37 +466,60 @@ func _enqueue_chunk_build(cell: Vector2i, lod: int, force_rebuild: bool) -> void
 	})
 
 
-func _build_all_pending_lod0_now() -> void:
+func _build_all_pending_lod0_now(defer_entities: bool = true) -> void:
 	var is_auth: bool = _is_authoritative()
 	var remaining: Array[Dictionary] = []
 	for item in _pending_chunk_queue:
 		if int(item["lod"]) == 0:
 			var c: Vector2i = item["cell"] as Vector2i
 			_pending_chunk_keys.erase(c)
-			_spawn_or_update_terrain_chunk(c, 0, is_auth, bool(item["force_rebuild"]))
+			_spawn_or_update_terrain_chunk(c, 0, is_auth, bool(item["force_rebuild"]), defer_entities)
 		else:
 			remaining.append(item)
 	_pending_chunk_queue = remaining
 
 
-func _process_chunk_build_queue(budget: int) -> void:
+func _process_chunk_build_queue(budget: int, deadline_usec: int = 0, defer_entities: bool = true) -> void:
 	if _pending_chunk_queue.is_empty() or budget <= 0:
 		return
 	var is_auth: bool = _is_authoritative()
 	var built: int = 0
 	while built < budget and not _pending_chunk_queue.is_empty():
+		if deadline_usec > 0 and built > 0 and Time.get_ticks_usec() >= deadline_usec:
+			break
 		var item: Dictionary = _pending_chunk_queue.pop_front() as Dictionary
 		var c: Vector2i = item["cell"] as Vector2i
 		_pending_chunk_keys.erase(c)
-		_spawn_or_update_terrain_chunk(c, int(item["lod"]), is_auth, bool(item["force_rebuild"]))
+		_spawn_or_update_terrain_chunk(c, int(item["lod"]), is_auth, bool(item["force_rebuild"]), defer_entities)
 		built += 1
+
+
+func _process_deferred_entity_spawns(max_entities: int, deadline_usec: int = 0) -> void:
+	if _chunks_with_pending_spawns.is_empty() or max_entities <= 0:
+		return
+	var remaining_budget: int = max_entities
+	var idx: int = 0
+	while idx < _chunks_with_pending_spawns.size() and remaining_budget > 0:
+		if deadline_usec > 0 and remaining_budget < max_entities and Time.get_ticks_usec() >= deadline_usec:
+			break
+		var chunk: TerrainChunk = _chunks_with_pending_spawns[idx]
+		if chunk == null or not is_instance_valid(chunk) or not chunk.has_pending_spawns():
+			_chunks_with_pending_spawns.remove_at(idx)
+			continue
+		var ran: int = chunk.process_deferred_spawns(remaining_budget, deadline_usec)
+		remaining_budget -= ran
+		if not chunk.has_pending_spawns():
+			_chunks_with_pending_spawns.remove_at(idx)
+		else:
+			idx += 1
 
 
 func _spawn_or_update_terrain_chunk(
 	cell: Vector2i,
 	lod_level: int,
 	spawn_server_entities: bool,
-	force_rebuild: bool
+	force_rebuild: bool,
+	defer_entities: bool = false
 ) -> TerrainChunk:
 	if terrain_sampler == null:
 		terrain_sampler = TerrainSampler.new(active_world_seed, _biomes)
@@ -518,10 +580,13 @@ func _spawn_or_update_terrain_chunk(
 		spawn_server_entities,
 		spawn_loot_now,
 		disable_enemies,
-		disable_hazards
+		disable_hazards,
+		defer_entities
 	)
 
 	if lod_level == 0:
+		if chunk.has_pending_spawns() and not _chunks_with_pending_spawns.has(chunk):
+			_chunks_with_pending_spawns.append(chunk)
 		_active_dynamic_nodes.append_array(chunk.get_owned_dynamic_nodes())
 		if not disable_enemies and spawn_server_entities and biome != null and biome.has_boss_roaming:
 			var rng := RandomNumberGenerator.new()
@@ -917,6 +982,9 @@ func _clear_sector() -> void:
 	_streamed_chunks.clear()
 	_pending_chunk_queue.clear()
 	_pending_chunk_keys.clear()
+	_chunks_with_pending_spawns.clear()
+	_cached_atmo_sample.clear()
+	_atmo_sample_accum = 999.0
 	_visited_loot_cells.clear()
 	if terrain_sampler != null:
 		terrain_sampler.clear_dynamic_stamps()
@@ -944,7 +1012,12 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 		return
 
 	var ref_pos: Vector3 = _get_reference_position()
-	var sample: Dictionary = terrain_sampler.sample_point(ref_pos.x, ref_pos.z) if terrain_sampler != null else BiomeCatalog.sample_biome_at(ref_pos, active_world_seed, _biomes)
+	_atmo_sample_accum += delta
+	if snap_immediate or _cached_atmo_sample.is_empty() or _atmo_sample_accum >= atmosphere_sample_interval_sec or ref_pos.distance_squared_to(_cached_atmo_pos) > 36.0:
+		_atmo_sample_accum = 0.0
+		_cached_atmo_pos = ref_pos
+		_cached_atmo_sample = terrain_sampler.sample_point(ref_pos.x, ref_pos.z) if terrain_sampler != null else BiomeCatalog.sample_biome_at(ref_pos, active_world_seed, _biomes)
+	var sample: Dictionary = _cached_atmo_sample
 	var primary: BiomeDef = sample.get("primary_biome", sample.get("primary", null)) as BiomeDef
 	var secondary: BiomeDef = sample.get("secondary_biome", sample.get("secondary", null)) as BiomeDef
 	if primary == null:
@@ -964,6 +1037,11 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 	var target_vfog_dens: float = lerpf(primary.get_tier_scaled_volumetric_density(tier), secondary.get_tier_scaled_volumetric_density(tier), blend_w)
 	var target_vfog_alb: Color = primary.volumetric_fog_albedo.lerp(secondary.volumetric_fog_albedo, blend_w)
 	var target_vfog_emi: Color = primary.volumetric_fog_emission.lerp(secondary.volumetric_fog_emission, blend_w)
+	var target_vfog_aniso: float = lerpf(primary.volumetric_fog_anisotropy, secondary.volumetric_fog_anisotropy, blend_w)
+	var target_vfog_len: float = lerpf(primary.volumetric_fog_length, secondary.volumetric_fog_length, blend_w)
+	var target_vfog_spread: float = lerpf(primary.volumetric_fog_detail_spread, secondary.volumetric_fog_detail_spread, blend_w)
+	var target_vfog_amb: float = lerpf(primary.volumetric_fog_ambient_inject, secondary.volumetric_fog_ambient_inject, blend_w)
+	var target_vfog_sky: float = lerpf(primary.volumetric_fog_sky_affect, secondary.volumetric_fog_sky_affect, blend_w)
 	var target_dir_col: Color = primary.directional_light_color.lerp(secondary.directional_light_color, blend_w)
 	var target_dir_energy: float = lerpf(primary.directional_light_energy, secondary.directional_light_energy, blend_w)
 
@@ -974,7 +1052,7 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 		target_bg = Color(0.032, 0.048, 0.068, 1.0)
 		target_fog_col = Color(0.075, 0.11, 0.145, 1.0)
 		target_fog_dens = 0.0065
-		target_vfog_dens = 0.0055
+		target_vfog_dens = 0.0055 if primary.use_volumetric_fog else 0.0
 		target_amb_col = Color(0.20, 0.28, 0.36, 1.0)
 		target_amb_energy = 0.45
 		target_dir_col = Color(0.55, 0.68, 0.80, 1.0)
@@ -993,15 +1071,32 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 	if enable_atmosphere_override and world_environment != null and world_environment.environment != null:
 		var env: Environment = world_environment.environment
 		env.fog_enabled = true
-		env.volumetric_fog_enabled = true
 		env.background_color = env.background_color.lerp(target_bg, t)
 		env.ambient_light_color = env.ambient_light_color.lerp(target_amb_col, t)
 		env.ambient_light_energy = lerpf(env.ambient_light_energy, target_amb_energy, t)
 		env.fog_light_color = env.fog_light_color.lerp(target_fog_col, t)
 		env.fog_density = lerpf(env.fog_density, target_fog_dens, t)
-		env.volumetric_fog_density = lerpf(env.volumetric_fog_density, target_vfog_dens, t)
-		env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(target_vfog_alb, t)
-		env.volumetric_fog_emission = env.volumetric_fog_emission.lerp(target_vfog_emi, t)
+		env.volumetric_fog_density = target_vfog_dens if snap_immediate else lerpf(env.volumetric_fog_density, target_vfog_dens, t)
+		env.volumetric_fog_enabled = (env.volumetric_fog_density > 0.0008)
+		if env.volumetric_fog_enabled:
+			env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(target_vfog_alb, t)
+			env.volumetric_fog_emission = env.volumetric_fog_emission.lerp(target_vfog_emi, t)
+			env.volumetric_fog_anisotropy = lerpf(env.volumetric_fog_anisotropy, target_vfog_aniso, t)
+			env.volumetric_fog_length = lerpf(env.volumetric_fog_length, target_vfog_len, t)
+			env.volumetric_fog_detail_spread = lerpf(env.volumetric_fog_detail_spread, target_vfog_spread, t)
+			env.volumetric_fog_ambient_inject = lerpf(env.volumetric_fog_ambient_inject, target_vfog_amb, t)
+			env.volumetric_fog_sky_affect = lerpf(env.volumetric_fog_sky_affect, target_vfog_sky, t)
+
+	# Low-cost volumetric god-rays subaquaticos (1 draw call MultiMesh)
+	_ensure_volumetric_rays()
+	if _volumetric_rays != null and is_instance_valid(_volumetric_rays):
+		var rays_on: bool = (not above_surface) and (primary.use_low_cost_god_rays or (secondary.use_low_cost_god_rays and blend_w > 0.2))
+		var r_col: Color = primary.god_ray_color.lerp(secondary.god_ray_color, blend_w)
+		var r_int_p: float = primary.god_ray_intensity if primary.use_low_cost_god_rays else 0.0
+		var r_int_s: float = secondary.god_ray_intensity if secondary.use_low_cost_god_rays else 0.0
+		var r_int: float = lerpf(r_int_p, r_int_s, blend_w)
+		var r_cnt: int = roundi(lerpf(float(primary.god_ray_count), float(secondary.god_ray_count), blend_w))
+		_volumetric_rays.apply_biome_rays(ref_pos, rays_on, r_col, r_int, r_cnt, t)
 
 	if enable_atmosphere_override and directional_light != null:
 		directional_light.light_color = directional_light.light_color.lerp(target_dir_col, t)
@@ -1013,13 +1108,17 @@ func _update_atmosphere(delta: float, snap_immediate: bool) -> void:
 		current_difficulty_tier = tier
 		biome_changed.emit(current_biome_id, current_biome_name, current_difficulty_tier)
 
-	_apply_biome_environmental_effects(primary, secondary, blend_w, ref_pos)
+	_apply_biome_environmental_effects(primary, secondary, blend_w, ref_pos, delta)
 
 
-func _apply_biome_environmental_effects(primary: BiomeDef, secondary: BiomeDef, blend_w: float, ref_pos: Vector3) -> void:
+func _apply_biome_environmental_effects(primary: BiomeDef, secondary: BiomeDef, blend_w: float, ref_pos: Vector3, delta: float = 0.016) -> void:
 	if not is_inside_tree():
 		return
 	var in_safe_dock: bool = Vector2(ref_pos.x, ref_pos.z).length() < 95.0
+	if not in_safe_dock and primary != null and not primary.environment_modules.is_empty():
+		for env_mod in primary.environment_modules:
+			if env_mod != null and env_mod.enabled:
+				env_mod.apply_environment_tick(self, submarine, delta, 1.0 - blend_w)
 	var heat_mult: float = 1.0 if in_safe_dock else lerpf(primary.ambient_heat_multiplier, secondary.ambient_heat_multiplier, blend_w)
 	var cur_strength: float = 0.0 if in_safe_dock else lerpf(primary.current_strength, secondary.current_strength, blend_w)
 	var sonar_interf: float = 0.0 if in_safe_dock else lerpf(primary.sonar_interference, secondary.sonar_interference, blend_w)
